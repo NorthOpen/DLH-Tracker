@@ -1,0 +1,1559 @@
+[
+ {
+  "type": "weapon",
+  "title": "Active Reload",
+  "slug": "active_reload",
+  "file": "weapon/active_reload.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Active_Reload.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Alchemical Fire",
+  "slug": "alchemical_fire",
+  "file": "weapon/alchemical_fire.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Alchemical_Fire.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Armor Piercer",
+  "slug": "armor_piercer",
+  "file": "weapon/armor_piercer.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Armor_Piercer.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Ballistic Enchantment",
+  "slug": "ballistic_enchantment",
+  "file": "weapon/ballistic_enchantment.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Ballistic_Enchantment.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Berserker",
+  "slug": "berserker",
+  "file": "weapon/berserker.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Berserker.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Blood Tribute",
+  "slug": "blood_tribute",
+  "file": "weapon/blood_tribute.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Blood_Tribute.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Burst Fire",
+  "slug": "burst_fire",
+  "file": "weapon/burst_fire.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Burst_Fire.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Capacitor",
+  "slug": "capacitor",
+  "file": "weapon/capacitor.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Capacitor.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Close Quarters",
+  "slug": "close_quarters",
+  "file": "weapon/close_quarters.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Close_Quarters.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Crippling Headshot",
+  "slug": "crippling_headshot",
+  "file": "weapon/crippling_headshot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Crippling_Headshot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Crushing Fists",
+  "slug": "crushing_fists",
+  "file": "weapon/crushing_fists.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Crushing_Fists.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Cultist Sacrifice",
+  "slug": "cultist_sacrifice",
+  "file": "weapon/cultist_sacrifice.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Cultist_Sacrifice.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Escalating Resilience",
+  "slug": "escalating_resilience",
+  "file": "weapon/escalating_resilience.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Escalating_Resilience.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Express Shot",
+  "slug": "express_shot",
+  "file": "weapon/express_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Express_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Extended Magazine",
+  "slug": "extended_magazine",
+  "file": "weapon/extended_magazine.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extended_Magazine.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Fleetfoot",
+  "slug": "fleetfoot",
+  "file": "weapon/fleetfoot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Fleetfoot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Frenzy",
+  "slug": "frenzy",
+  "file": "weapon/frenzy.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Frenzy.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Glass Cannon",
+  "slug": "glass_cannon",
+  "file": "weapon/glass_cannon.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Glass_Cannon.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Haunting Shot",
+  "slug": "haunting_shot",
+  "file": "weapon/haunting_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Haunting_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Headhunter",
+  "slug": "headhunter",
+  "file": "weapon/headhunter.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Headhunter.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Headshot Booster",
+  "slug": "headshot_booster",
+  "file": "weapon/headshot_booster.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Headshot_Booster.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Heroic Aura",
+  "slug": "heroic_aura",
+  "file": "weapon/heroic_aura.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Heroic_Aura.png"
+ },
+ {
+  "type": "weapon",
+  "title": "High-Velocity Rounds",
+  "slug": "high_velocity_rounds",
+  "file": "weapon/high_velocity_rounds.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/High-Velocity_Rounds.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Hollow Point",
+  "slug": "hollow_point",
+  "file": "weapon/hollow_point.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Hollow_Point.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Hunter's Aura",
+  "slug": "hunter_s_aura",
+  "file": "weapon/hunter_s_aura.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Hunter%27s_Aura.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Infinite Rounds",
+  "slug": "infinite_rounds",
+  "file": "weapon/infinite_rounds.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Infinite_Rounds.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Intensifying Magazine",
+  "slug": "intensifying_magazine",
+  "file": "weapon/intensifying_magazine.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Intensifying_Magazine.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Kinetic Dash",
+  "slug": "kinetic_dash",
+  "file": "weapon/kinetic_dash.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Kinetic_Dash.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Long Range",
+  "slug": "long_range",
+  "file": "weapon/long_range.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Long_Range.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Lucky Shot",
+  "slug": "lucky_shot",
+  "file": "weapon/lucky_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Lucky_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Melee Charge",
+  "slug": "melee_charge",
+  "file": "weapon/melee_charge.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Melee_Charge.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Monster Rounds",
+  "slug": "monster_rounds",
+  "file": "weapon/monster_rounds.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Monster_Rounds.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Mystic Shot",
+  "slug": "mystic_shot",
+  "file": "weapon/mystic_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Opening Rounds",
+  "slug": "opening_rounds",
+  "file": "weapon/opening_rounds.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Opening_Rounds.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Point Blank",
+  "slug": "point_blank",
+  "file": "weapon/point_blank.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Point_Blank.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Rapid Rounds",
+  "slug": "rapid_rounds",
+  "file": "weapon/rapid_rounds.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Rapid_Rounds.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Recharging Rush",
+  "slug": "recharging_rush",
+  "file": "weapon/recharging_rush.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Recharging_Rush.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Restorative Shot",
+  "slug": "restorative_shot",
+  "file": "weapon/restorative_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Restorative_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Ricochet",
+  "slug": "ricochet",
+  "file": "weapon/ricochet.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Ricochet.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Runed Gauntlets",
+  "slug": "runed_gauntlets",
+  "file": "weapon/runed_gauntlets.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Runed_Gauntlets.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Shadow Weave",
+  "slug": "shadow_weave",
+  "file": "weapon/shadow_weave.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Shadow_Weave.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Sharpshooter",
+  "slug": "sharpshooter",
+  "file": "weapon/sharpshooter.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Sharpshooter.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Silencer",
+  "slug": "silencer",
+  "file": "weapon/silencer.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Silencer.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Slowing Bullets",
+  "slug": "slowing_bullets",
+  "file": "weapon/slowing_bullets.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Slowing_Bullets.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Spellslinger",
+  "slug": "spellslinger",
+  "file": "weapon/spellslinger.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spellslinger.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Spirit Rend",
+  "slug": "spirit_rend",
+  "file": "weapon/spirit_rend.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Rend.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Spirit Shredder",
+  "slug": "spirit_shredder",
+  "file": "weapon/spirit_shredder.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Shredder.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Spiritual Overflow",
+  "slug": "spiritual_overflow",
+  "file": "weapon/spiritual_overflow.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spiritual_Overflow.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Split Shot",
+  "slug": "split_shot",
+  "file": "weapon/split_shot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Split_Shot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Stalker",
+  "slug": "stalker",
+  "file": "weapon/stalker.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Stalker.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Swift Striker",
+  "slug": "swift_striker",
+  "file": "weapon/swift_striker.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Swift_Striker.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Tesla Bullets",
+  "slug": "tesla_bullets",
+  "file": "weapon/tesla_bullets.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Tesla_Bullets.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Titanic Magazine",
+  "slug": "titanic_magazine",
+  "file": "weapon/titanic_magazine.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Titanic_Magazine.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Toxic Bullets",
+  "slug": "toxic_bullets",
+  "file": "weapon/toxic_bullets.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Toxic_Bullets.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Weakening Headshot",
+  "slug": "weakening_headshot",
+  "file": "weapon/weakening_headshot.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Weakening_Headshot.png"
+ },
+ {
+  "type": "weapon",
+  "title": "Weighted Shots",
+  "slug": "weighted_shots",
+  "file": "weapon/weighted_shots.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Weighted_Shots.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Arcane Surge",
+  "slug": "arcane_surge",
+  "file": "spirit/arcane_surge.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Arcane_Surge.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Arctic Blast",
+  "slug": "arctic_blast",
+  "file": "spirit/arctic_blast.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Arctic_Blast.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Boundless Spirit",
+  "slug": "boundless_spirit",
+  "file": "spirit/boundless_spirit.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Boundless_Spirit.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Bullet Resist Shredder",
+  "slug": "bullet_resist_shredder",
+  "file": "spirit/bullet_resist_shredder.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Bullet_Resist_Shredder.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Cold Front",
+  "slug": "cold_front",
+  "file": "spirit/cold_front.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Cold_Front.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Compress Cooldown",
+  "slug": "compress_cooldown",
+  "file": "spirit/compress_cooldown.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Compress_Cooldown.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Cursed Relic",
+  "slug": "cursed_relic",
+  "file": "spirit/cursed_relic.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Cursed_Relic.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Decay",
+  "slug": "decay",
+  "file": "spirit/decay.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Decay.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Disarming Hex",
+  "slug": "disarming_hex",
+  "file": "spirit/disarming_hex.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Disarming_Hex.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Duration Extender",
+  "slug": "duration_extender",
+  "file": "spirit/duration_extender.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Duration_Extender.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Echo Shard",
+  "slug": "echo_shard",
+  "file": "spirit/echo_shard.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Echo_Shard.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Escalating Exposure",
+  "slug": "escalating_exposure",
+  "file": "spirit/escalating_exposure.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Escalating_Exposure.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Ethereal Shift",
+  "slug": "ethereal_shift",
+  "file": "spirit/ethereal_shift.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Ethereal_Shift.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Extra Charge",
+  "slug": "extra_charge",
+  "file": "spirit/extra_charge.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extra_Charge.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Extra Spirit",
+  "slug": "extra_spirit",
+  "file": "spirit/extra_spirit.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extra_Spirit.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Focus Lens",
+  "slug": "focus_lens",
+  "file": "spirit/focus_lens.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Focus_Lens.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Frostbite Charm",
+  "slug": "frostbite_charm",
+  "file": "spirit/frostbite_charm.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Frostbite_Charm.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Golden Goose Egg",
+  "slug": "golden_goose_egg",
+  "file": "spirit/golden_goose_egg.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Golden_Goose_Egg.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Greater Expansion",
+  "slug": "greater_expansion",
+  "file": "spirit/greater_expansion.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Greater_Expansion.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Improved Spirit",
+  "slug": "improved_spirit",
+  "file": "spirit/improved_spirit.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Improved_Spirit.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Knockdown",
+  "slug": "knockdown",
+  "file": "spirit/knockdown.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Knockdown.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Lightning Scroll",
+  "slug": "lightning_scroll",
+  "file": "spirit/lightning_scroll.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Lightning_Scroll.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Magic Carpet",
+  "slug": "magic_carpet",
+  "file": "spirit/magic_carpet.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Magic_Carpet.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mercurial Magnum",
+  "slug": "mercurial_magnum",
+  "file": "spirit/mercurial_magnum.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mercurial_Magnum.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Burst",
+  "slug": "mystic_burst",
+  "file": "spirit/mystic_burst.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Burst.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Conduit",
+  "slug": "mystic_conduit",
+  "file": "spirit/mystic_conduit.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Conduit.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Expansion",
+  "slug": "mystic_expansion",
+  "file": "spirit/mystic_expansion.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Expansion.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Regeneration",
+  "slug": "mystic_regeneration",
+  "file": "spirit/mystic_regeneration.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Regeneration.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Reverb",
+  "slug": "mystic_reverb",
+  "file": "spirit/mystic_reverb.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Reverb.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Slow",
+  "slug": "mystic_slow",
+  "file": "spirit/mystic_slow.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Slow.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystic Vulnerability",
+  "slug": "mystic_vulnerability",
+  "file": "spirit/mystic_vulnerability.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystic_Vulnerability.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Mystical Piano",
+  "slug": "mystical_piano",
+  "file": "spirit/mystical_piano.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Mystical_Piano.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Omnicharge Signet",
+  "slug": "omnicharge_signet",
+  "file": "spirit/omnicharge_signet.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Omnicharge_Signet.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Prism Blast",
+  "slug": "prism_blast",
+  "file": "spirit/prism_blast.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Prism_Blast.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Quicksilver Reload",
+  "slug": "quicksilver_reload",
+  "file": "spirit/quicksilver_reload.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Quicksilver_Reload.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Radiant Regeneration",
+  "slug": "radiant_regeneration",
+  "file": "spirit/radiant_regeneration.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Radiant_Regeneration.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Rapid Recharge",
+  "slug": "rapid_recharge",
+  "file": "spirit/rapid_recharge.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Rapid_Recharge.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Refresher",
+  "slug": "refresher",
+  "file": "spirit/refresher.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Refresher.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Rusted Barrel",
+  "slug": "rusted_barrel",
+  "file": "spirit/rusted_barrel.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Rusted_Barrel.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Scourge",
+  "slug": "scourge",
+  "file": "spirit/scourge.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Scourge.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Shrink Ray",
+  "slug": "shrink_ray",
+  "file": "spirit/shrink_ray.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Shrink_Ray.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Silence Wave",
+  "slug": "silence_wave",
+  "file": "spirit/silence_wave.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Silence_Wave.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Slowing Hex",
+  "slug": "slowing_hex",
+  "file": "spirit/slowing_hex.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Slowing_Hex.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Spirit Burn",
+  "slug": "spirit_burn",
+  "file": "spirit/spirit_burn.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Burn.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Spirit Sap",
+  "slug": "spirit_sap",
+  "file": "spirit/spirit_sap.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Sap.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Spirit Snatch",
+  "slug": "spirit_snatch",
+  "file": "spirit/spirit_snatch.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Snatch.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Spirit Strike",
+  "slug": "spirit_strike",
+  "file": "spirit/spirit_strike.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Strike.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Superior Cooldown",
+  "slug": "superior_cooldown",
+  "file": "spirit/superior_cooldown.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Superior_Cooldown.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Superior Duration",
+  "slug": "superior_duration",
+  "file": "spirit/superior_duration.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Superior_Duration.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Suppressor",
+  "slug": "suppressor",
+  "file": "spirit/suppressor.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Suppressor.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Surge of Power",
+  "slug": "surge_of_power",
+  "file": "spirit/surge_of_power.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Surge_of_Power.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Tankbuster",
+  "slug": "tankbuster",
+  "file": "spirit/tankbuster.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Tankbuster.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Torment Pulse",
+  "slug": "torment_pulse",
+  "file": "spirit/torment_pulse.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Torment_Pulse.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Transcendent Cooldown",
+  "slug": "transcendent_cooldown",
+  "file": "spirit/transcendent_cooldown.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Transcendent_Cooldown.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Unstable Concoction",
+  "slug": "unstable_concoction",
+  "file": "spirit/unstable_concoction.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Unstable_Concoction.png"
+ },
+ {
+  "type": "spirit",
+  "title": "Vortex Web",
+  "slug": "vortex_web",
+  "file": "spirit/vortex_web.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Vortex_Web.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Battle Vest",
+  "slug": "battle_vest",
+  "file": "vitality/battle_vest.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Battle_Vest.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Bullet Lifesteal (item)",
+  "slug": "bullet_lifesteal_item",
+  "file": "vitality/bullet_lifesteal_item.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Bullet_Lifesteal.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Bullet Resilience",
+  "slug": "bullet_resilience",
+  "file": "vitality/bullet_resilience.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Bullet_Resilience.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Celestial Blessing",
+  "slug": "celestial_blessing",
+  "file": "vitality/celestial_blessing.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Celestial_Blessing.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Cheat Death",
+  "slug": "cheat_death",
+  "file": "vitality/cheat_death.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Cheat_Death.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Cloak of Opportunity",
+  "slug": "cloak_of_opportunity",
+  "file": "vitality/cloak_of_opportunity.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Cloak_of_Opportunity.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Colossus",
+  "slug": "colossus",
+  "file": "vitality/colossus.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Colossus.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Counterspell",
+  "slug": "counterspell",
+  "file": "vitality/counterspell.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Counterspell.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Debuff Reducer",
+  "slug": "debuff_reducer",
+  "file": "vitality/debuff_reducer.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Debuff_Reducer.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Dispel Magic",
+  "slug": "dispel_magic",
+  "file": "vitality/dispel_magic.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Dispel_Magic.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Divine Barrier",
+  "slug": "divine_barrier",
+  "file": "vitality/divine_barrier.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Divine_Barrier.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Diviner's Kevlar",
+  "slug": "diviner_s_kevlar",
+  "file": "vitality/diviner_s_kevlar.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Diviner%27s_Kevlar.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Electric Slippers",
+  "slug": "electric_slippers",
+  "file": "vitality/electric_slippers.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Electric_Slippers.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Enchanter's Emblem",
+  "slug": "enchanter_s_emblem",
+  "file": "vitality/enchanter_s_emblem.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Enchanter%27s_Emblem.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Enduring Speed",
+  "slug": "enduring_speed",
+  "file": "vitality/enduring_speed.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Enduring_Speed.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Eternal Gift",
+  "slug": "eternal_gift",
+  "file": "vitality/eternal_gift.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Eternal_Gift.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Extra Health",
+  "slug": "extra_health",
+  "file": "vitality/extra_health.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extra_Health.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Extra Regen",
+  "slug": "extra_regen",
+  "file": "vitality/extra_regen.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extra_Regen.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Extra Stamina",
+  "slug": "extra_stamina",
+  "file": "vitality/extra_stamina.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Extra_Stamina.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Fortitude",
+  "slug": "fortitude",
+  "file": "vitality/fortitude.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Fortitude.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Fury Trance",
+  "slug": "fury_trance",
+  "file": "vitality/fury_trance.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Fury_Trance.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Grit",
+  "slug": "grit",
+  "file": "vitality/grit.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Grit.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Guardian Ward",
+  "slug": "guardian_ward",
+  "file": "vitality/guardian_ward.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Guardian_Ward.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Healbane",
+  "slug": "healbane",
+  "file": "vitality/healbane.webp",
+  "w": 200,
+  "h": 201,
+  "src": "https://cdn.deadlock.wiki/Healbane.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Healing Booster",
+  "slug": "healing_booster",
+  "file": "vitality/healing_booster.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Healing_Booster.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Healing Nova",
+  "slug": "healing_nova",
+  "file": "vitality/healing_nova.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Healing_Nova.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Healing Rite",
+  "slug": "healing_rite",
+  "file": "vitality/healing_rite.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Healing_Rite.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Healing Tempo",
+  "slug": "healing_tempo",
+  "file": "vitality/healing_tempo.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Healing_Tempo.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Indomitable",
+  "slug": "indomitable",
+  "file": "vitality/indomitable.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Indomitable.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Infuser",
+  "slug": "infuser",
+  "file": "vitality/infuser.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Infuser.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Inhibitor",
+  "slug": "inhibitor",
+  "file": "vitality/inhibitor.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Inhibitor.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Juggernaut",
+  "slug": "juggernaut",
+  "file": "vitality/juggernaut.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Juggernaut.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Leech",
+  "slug": "leech",
+  "file": "vitality/leech.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Leech.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Lifestrike",
+  "slug": "lifestrike",
+  "file": "vitality/lifestrike.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Lifestrike.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Majestic Leap",
+  "slug": "majestic_leap",
+  "file": "vitality/majestic_leap.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Majestic_Leap.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Melee Lifesteal",
+  "slug": "melee_lifesteal",
+  "file": "vitality/melee_lifesteal.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Melee_Lifesteal.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Metal Skin",
+  "slug": "metal_skin",
+  "file": "vitality/metal_skin.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Metal_Skin.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Nullification Burst",
+  "slug": "nullification_burst",
+  "file": "vitality/nullification_burst.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Nullification_Burst.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Phantom Strike",
+  "slug": "phantom_strike",
+  "file": "vitality/phantom_strike.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Phantom_Strike.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Plated Armor",
+  "slug": "plated_armor",
+  "file": "vitality/plated_armor.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Plated_Armor.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Reactive Barrier",
+  "slug": "reactive_barrier",
+  "file": "vitality/reactive_barrier.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Reactive_Barrier.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Rebuttal",
+  "slug": "rebuttal",
+  "file": "vitality/rebuttal.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Rebuttal.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Rescue Beam",
+  "slug": "rescue_beam",
+  "file": "vitality/rescue_beam.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Rescue_Beam.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Restorative Locket",
+  "slug": "restorative_locket",
+  "file": "vitality/restorative_locket.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Restorative_Locket.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Return Fire",
+  "slug": "return_fire",
+  "file": "vitality/return_fire.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Return_Fire.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Seraphim Wings",
+  "slug": "seraphim_wings",
+  "file": "vitality/seraphim_wings.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Seraphim_Wings.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Shadow Strike",
+  "slug": "shadow_strike",
+  "file": "vitality/shadow_strike.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Shadow_Strike.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Siphon Bullets",
+  "slug": "siphon_bullets",
+  "file": "vitality/siphon_bullets.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Siphon_Bullets.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Spellbreaker",
+  "slug": "spellbreaker",
+  "file": "vitality/spellbreaker.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spellbreaker.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Spirit Lifesteal (item)",
+  "slug": "spirit_lifesteal_item",
+  "file": "vitality/spirit_lifesteal_item.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Lifesteal.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Spirit Resilience",
+  "slug": "spirit_resilience",
+  "file": "vitality/spirit_resilience.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Resilience.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Spirit Shielding",
+  "slug": "spirit_shielding",
+  "file": "vitality/spirit_shielding.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Spirit_Shielding.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Sprint Boots",
+  "slug": "sprint_boots",
+  "file": "vitality/sprint_boots.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Sprint_Boots.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Stamina Mastery",
+  "slug": "stamina_mastery",
+  "file": "vitality/stamina_mastery.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Stamina_Mastery.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Trophy Collector",
+  "slug": "trophy_collector",
+  "file": "vitality/trophy_collector.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Trophy_Collector.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Unstoppable",
+  "slug": "unstoppable",
+  "file": "vitality/unstoppable.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Unstoppable.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Vampiric Burst",
+  "slug": "vampiric_burst",
+  "file": "vitality/vampiric_burst.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Vampiric_Burst.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Veil Walker",
+  "slug": "veil_walker",
+  "file": "vitality/veil_walker.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Veil_Walker.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Warp Stone",
+  "slug": "warp_stone",
+  "file": "vitality/warp_stone.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Warp_Stone.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Weapon Shielding",
+  "slug": "weapon_shielding",
+  "file": "vitality/weapon_shielding.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Weapon_Shielding.png"
+ },
+ {
+  "type": "vitality",
+  "title": "Witchmail",
+  "slug": "witchmail",
+  "file": "vitality/witchmail.webp",
+  "w": 200,
+  "h": 200,
+  "src": "https://cdn.deadlock.wiki/Witchmail.png"
+ }
+]

@@ -1,0 +1,40 @@
+# ===== 系统与编辑器杂项 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ===== Node =====
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ===== 构建与调试产物 =====
+# build.py 先写 .tmp 再替换；截图/渲染脚本输出到 preview/debug/
+*.tmp
+*.log
+preview/debug/
+# fetch_icons.py --raw 保留的原始 PNG 缓存
+icons_src/
+
+# ===== 本地私有文件 =====
+# 导出的卡库 / 桌面备份含个人数据，不要提交
+backups/
+*.bak
+.env
+.env.*
+!.env.example
+
+# ===== 第三方网页参考存档（仅作视觉参考，不参与构建和部署） =====
+Deadlock - City Never Sleeps.htm
+Deadlock - City Never Sleeps_files/

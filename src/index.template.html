@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>异锁之心 · Deadlock Heart</title>
+<meta name="theme-color" content="#100f0d">
+<link rel="icon" href="{{MARK}}">
+<style>
+{{CSS}}
+{{DESK_CSS}}
+</style>
+</head>
+<body>
+<div id="desk" class="dlh">
+  <div class="city" aria-hidden="true"><img alt="" draggable="false"></div>
+  <div id="seal" aria-hidden="true"></div>
+  <div class="logotype" aria-label="Deadlock Heart"><img alt="" src="{{MARK}}"><img alt="Deadlock Heart" src="{{WORD}}"></div>
+  <div class="toolbar">
+    <button type="button" id="roster" data-do="roster" aria-label="主持人面板" title="主持人面板 · 玩家与敌方编队"></button>
+    <button type="button" id="battle" data-do="battle" aria-pressed="false"></button>
+    <button type="button" id="statsToggle" data-do="toggle-stats" aria-controls="scene" aria-keyshortcuts="H"></button>
+    <button type="button" id="gear" data-do="menu" aria-label="设置" title="设置" aria-expanded="false" aria-controls="options"></button>
+    <nav id="options" hidden aria-label="桌面设置"></nav>
+  </div>
+  <section id="heat" aria-label="热度"></section>
+  <section class="wing left" aria-label="关系轴">
+    <div class="wing-head" id="relHead"></div>
+    <div class="ledger" id="relations"></div>
+  </section>
+  <section id="scene" aria-label="角色"></section>
+  <button id="back" data-do="back" aria-label="前面的角色" hidden>‹</button>
+  <button id="forward" data-do="forward" aria-label="后面的角色" hidden>›</button>
+  <section class="wing right" aria-label="倒计时">
+    <div class="wing-head" id="clockHead"></div>
+    <div class="ledger" id="clocks"></div>
+  </section>
+  <section id="hand" aria-label="全队共用的守护神恩惠">
+    <div id="patron"></div>
+    <div id="fan"></div>
+  </section>
+  <div class="dust" aria-hidden="true"></div>
+</div>
+<dialog class="dlh" id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="app" hidden data-view="edit">
+  <header class="topbar">
+    <button class="btn ghost" data-top="desk" title="返回桌面">← 桌面</button>
+    <div class="brand"><img src="{{MARK}}" alt=""><h1>卡片制作器</h1></div>
+    <span id="saveState" role="status"></span>
+    <div class="spacer"></div>
+    <details class="project-menu">
+      <summary class="btn ghost">工程 ▾</summary>
+      <div class="project-items">
+        <button class="btn" data-top="json-in">导入工程</button>
+        <button class="btn" data-top="json-out">导出工程</button>
+        <select id="samples" aria-label="载入示例">
+          <option value="">载入示例</option><option value="weapon">武器</option><option value="spirit">灵识</option><option value="vitality">生命</option>
+        </select>
+        <button class="btn" data-top="reset">重置当前卡</button>
+      </div>
+    </details>
+    <button class="btn ghost" data-top="copy">复制图片</button>
+    <details class="project-menu">
+      <summary class="btn">导出 ▾</summary>
+      <div class="project-items">
+        <button class="btn" data-top="png">导出 PNG</button>
+        <button class="btn" data-top="jpg">导出 JPG</button>
+        <button class="btn" data-top="sheet">拼盘与设置</button>
+      </div>
+    </details>
+    <button class="btn primary" data-top="grant"><span data-glyph="eye"></span>发放<span class="long">至桌面</span></button>
+  </header>
+  <main id="workspace">
+    <aside id="library" aria-label="卡片库">
+      <div class="shelf-title"><span data-glyph="cards"></span><h2>卡片库</h2><span id="libCount"></span></div>
+      <div class="shelf-new">
+        <button class="btn" data-act="lib-new" data-mode="wiki">＋ 装备卡</button>
+        <button class="btn" data-act="lib-new" data-mode="dlh">＋ DLH 卡</button>
+      </div>
+      <input type="search" id="libSearch" placeholder="搜索卡名或英文名" aria-label="搜索卡片">
+      <div class="shelf-filter" role="group" aria-label="卡片类型筛选">
+        <button data-filter="all" aria-pressed="true">全部</button>
+        <button data-filter="wiki" aria-pressed="false">装备</button>
+        <button data-filter="dlh" aria-pressed="false">DLH</button>
+      </div>
+      <div id="libraryList"></div>
+      <div class="shelf-tools">
+        <button class="btn" data-act="lib-dup">复制当前卡</button>
+        <button class="btn ghost" data-act="lib-del">删除当前卡</button>
+      </div>
+    </aside>
+    <section class="stage" id="stage" aria-label="卡片预览">
+      <img class="stage-city" alt="">
+      <div class="stage-seal"></div>
+      <div class="canvas-wrap">
+        <canvas id="card" width="1500" height="2100" aria-label="实时预览"></canvas>
+      </div>
+      <div class="stage-bar">
+        <div class="pill" id="status"><i class="dot"></i>就绪</div>
+        <div class="zoom" role="group" aria-label="预览缩放">
+          <button data-zoom="fit" class="on">适应窗口</button>
+          <button data-zoom="35">35%</button>
+          <button data-zoom="50">50%</button>
+          <button data-zoom="100">100%</button>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector" aria-label="编辑卡片">
+      <nav id="editTabs" aria-label="编辑分区">
+        <button data-part="face">卡面</button>
+        <button data-part="effects">能力</button>
+        <button data-part="icon">图标</button>
+        <button data-part="type">排版</button>
+        <button data-part="sheet">导出</button>
+      </nav>
+      <div class="panel" id="panel"></div>
+    </aside>
+    <nav id="views" aria-label="切换工作区">
+      <button data-view="library">卡片库</button>
+      <button data-view="preview">预览</button>
+      <button data-view="edit">编辑</button>
+    </nav>
+  </main>
+  <dialog id="confirmCard">
+    <form method="dialog"><h2></h2><p></p>
+      <div><button class="btn ghost" value="cancel" autofocus>取消</button><button class="btn primary" value="ok">确定</button></div>
+    </form>
+  </dialog>
+</div>
+<script>window.__DL_ASSETS__ = {{ASSETS}};
+/* Bootstrap Icons 1.13.1
+{{ICON_LICENSE}}*/
+window.__DESK_ART__ = {{ART}};
+window.__DL_ICON_LIST__ = {{ICONS}};</script>
+<script>
+{{JS}}
+</script>
+<script>
+{{DESK_JS}}
+</script>
+</body>
+</html>
