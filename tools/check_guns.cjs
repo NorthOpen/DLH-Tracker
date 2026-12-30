@@ -23,26 +23,10 @@ async function verify(browser) {
   await click('[data-act=lib-new][data-mode=gun]');
   assert.equal((await state()).title,'');
   assert.equal((await state()).gunArt,'');
-  assert.equal(await p.inputValue('#gunPreset'),'blank');
-  assert.equal(await p.locator('#gunPreset optgroup').count(),5);
-  assert.equal(await p.locator('#gunPreset optgroup option').count(),20);
-  for (let i=0;i<20;i++) {
-    await p.selectOption('#gunPreset',String(i));
-    const result = await p.evaluate(async () => {
-      const api=window.__DL__, card=api.readCard(api.getState());
-      await api.preview(document.createElement('canvas'),card);
-      const image = document.querySelector('.lib-item.on img');
-      await image.decode();
-      return [card.mode,!!card.gunNotes,api.render().overflow,image.naturalWidth>0];
-    });
-    assert.deepEqual(result,['gun',i>=15,false,true],'预设 '+i);
-  }
-  await p.selectOption('#gunPreset','blank');
+  assert.equal(await p.locator('#gunPreset').count(),0);
   await p.fill('[data-bind=title]','测试火器');
   await p.fill('[data-bind=gunAttr]','本能或知识');
   await p.fill('[data-bind=gunDamage]','3');
-  await p.selectOption('#gunPreset','0');
-  await p.keyboard.press('Escape');
   assert.equal((await state()).title,'测试火器');
   await tab('effects');
   await click('[data-tag=贯穿]');
@@ -55,10 +39,14 @@ async function verify(browser) {
   await click('.switch:has([data-bind=gunSummary]) .track');
   assert.equal((await state()).gunSummary,false);
   await tab('icon');
-  await click('[data-art=gun_spectre]');
-  assert.equal((await state()).gunArt,'gun_spectre');
+  assert.equal(await p.locator('.gun-gallery button').count(),15);
+  assert.equal(await p.locator('.gun-gallery button:not([data-art^=gun_photo_])').count(),0);
+  await click('[data-art=gun_photo_11]');
+  assert.equal((await state()).gunArt,'gun_photo_11');
+  await click('[data-art=""]');
+  assert.equal((await state()).gunArt,'');
   const [dialog] = await Promise.all([p.waitForEvent('filechooser'),click('[data-act=upload]')]);
-  await dialog.setFiles(path.join(root,'assets/img/gun_shiv.webp'));
+  await dialog.setFiles(path.join(root,'art/armory/05.webp'));
   await p.waitForFunction(()=>window.__DL__.getState().gunData);
   await tab('face');
   await click('[data-act=mode][data-mode=dlh]');
@@ -111,6 +99,85 @@ async function verify(browser) {
   assert.equal(await p.locator('#sheet select[name=index] option').count(),1);
   assert(!(await p.locator('#sheet select[name=index]').innerText()).includes('测试火器'));
   assert.deepEqual(errors,[]);
-  console.log('通过 20 款预设、标签、插画、筛选、模式切换、存档、工程往返、单卡与拼盘导出、窄屏及恩惠列表排除枪械');
+  console.log('通过空白枪械卡、标签、配图、筛选、模式切换、存档、工程往返、单卡与拼盘导出、窄屏及恩惠列表排除枪械');
 }
-run(verify).catch(error => { console.error(error); process.exitCode = 1; });
+async function verifyPack(browser) {
+  const p = await browser.newPage({viewport:{width:1280,height:800}});
+  const errors = [];
+  p.on('pageerror',e=>errors.push(e.message));
+  const cards = () => p.evaluate(()=>window.__DL__.store().cards);
+  const open = async () => {
+    await p.click('#openPacks');
+    await p.click('#packSelect [data-pack=gun]');
+    await p.waitForSelector('#packExport:enabled');
+    assert.equal(await p.locator('#packList h3').count(),5);
+    assert.equal(await p.locator('#packList button').count(),20);
+  };
+  await p.goto(url,{timeout:60000});
+  await p.click('#workshop');
+  await open();
+  assert.equal(await p.locator('#officialPacks [data-act=lib-del]').count(),0);
+  const titles = await p.locator('#packList button').allTextContents();
+  await p.fill('#packSearch','no-such-gun');
+  assert(await p.isDisabled('#packCopy'));
+  assert(await p.isDisabled('#packExport'));
+  await p.fill('#packSearch','m1906');
+  assert.equal(await p.locator('#packList button').count(),1);
+  await p.waitForSelector('#packExport:enabled');
+  assert.equal(await p.locator('#packCredit a').count(),2);
+  const [file] = await Promise.all([p.waitForEvent('download'),p.click('#packExport')]);
+  const bytes = await fs.readFile(await file.path());
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[2100,1500]);
+  assert.equal((await cards()).length,0);
+  await p.click('#packCopy');
+  const [first] = await cards();
+  assert.equal(first.title,titles[0].trim());
+  await p.fill('[data-bind=title]','只改副本');
+  await p.click('[data-top=desk]');
+  await p.reload({timeout:60000});
+  await p.click('#workshop');
+  assert.equal((await cards())[0].title,'只改副本');
+  await open();
+  assert.deepEqual(await p.locator('#packList button').allTextContents(),titles);
+  p.once('dialog',dialog=>dialog.accept());
+  await p.click('#packAll');
+  const all = await cards();
+  assert.equal(new Set(all.map(c=>c.id)).size,21);
+  assert.equal(all[0].title,'只改副本');
+  assert.deepEqual(all.slice(1).map(c=>c.title),titles.map(s=>s.trim()));
+  assert.equal(all.filter(c=>c.gunArt.startsWith('gun_photo_')).length,16);
+  assert.equal(all.filter(c=>c.gunArt==='').length,5);
+  assert(all.filter(c=>c.gunGroup==='玄冥军火').every(c=>c.gunArt===''));
+  for (let i=1;i<=20;i++) {
+    await p.click('.lib-item[data-i="'+i+'"]');
+    const result = await p.evaluate(async () => {
+      const api=window.__DL__, card=api.readCard(api.getState());
+      await api.preview(document.createElement('canvas'),card);
+      const image = document.querySelector('.lib-item.on img');
+      if (image) await image.decode();
+      return [card.mode,!!card.gunNotes,api.render().overflow,card.gunArt,image?.naturalWidth>0];
+    });
+    const noArt = [6,7,14,15,17].includes(i);
+    const art = noArt ? '' : 'gun_photo_'+String(i).padStart(2,'0');
+    assert.deepEqual(result,['gun',i>=16,false,art,!noArt],'官方枪械卡 '+i);
+  }
+  await p.click('[data-act=lib-del]');
+  await p.click('#confirmCard [value=ok]');
+  await p.waitForFunction(()=>window.__DL__.store().cards.length===20);
+  await p.setViewportSize({width:390,height:844});
+  await p.click('#views [data-view=library]');
+  await open();
+  await p.fill('#packSearch','玄冥军火');
+  assert.equal(await p.locator('#packList button').count(),2);
+  assert.equal(await p.locator('#packList img').count(),0);
+  assert(await p.isHidden('#packCredit'));
+  await p.click('#packCopy');
+  assert.equal((await cards()).at(-1).gunGroup,'玄冥军火');
+  assert.deepEqual(errors,[]);
+  await p.close();
+  console.log('通过官方卡包只读浏览、搜索、图片来源、导出、独立复制与删除、整包复制、重新加载和手机操作');
+}
+run(async browser => {
+  await verifyPack(browser);
+  await verify(browser);
+}).catch(error => { console.error(error); process.exitCode = 1; });

@@ -1446,7 +1446,7 @@
     list.innerHTML = filtered.map(({c,i}) => {
       const th = c.mode === 'gun' ? THEMES.weapon : THEMES[c.theme] || THEMES.weapon;
       const src = cardImageData(c) && /^custom:/.test(cardImage(c)) ? cardImageData(c) : IMG[cardImage(c)];
-      const icon = src ? `<img loading="lazy" src="${esc(src)}" alt="">` : glyph('cards');
+      const icon = src ? `<img loading="lazy" class="${gunPhotos[cardImage(c)]?.flip?'facing-left':''}" src="${esc(src)}" alt="">` : glyph('cards');
       const move = c.mode === 'dlh' ? '' : `<div class="lib-move">
         <button data-act="lib-up" data-i="${i}" title="上移">↑</button>
         <button data-act="lib-down" data-i="${i}" title="下移">↓</button></div>`;
@@ -1697,13 +1697,12 @@
         const k = t.dataset.bind;
         state[k] = t.type === 'checkbox' ? t.checked : t.value;
         if (k === 'cjkFont') { _wc.clear(); _mtc.clear(); }
-        if (state.mode === 'gun' && (k.startsWith('gun') || k === 'title')) {
-          $('#gunPreset').value = '';
+        if (state.mode === 'gun' && k.startsWith('gun')) {
           if (k === 'gunTags') {
             const selected = gunTags(state);
             p.querySelectorAll('[data-tag]').forEach(b => b.setAttribute('aria-pressed',selected.includes(b.dataset.tag)));
           }
-          if (k !== 'title') renderLibrary();
+          renderLibrary();
         }
         if (k === 'title') {
           /* 卡片库里的名字跟着实时变，但不动输入框焦点 */
@@ -1738,23 +1737,6 @@
 
     p.addEventListener('change', e => {
       const t = e.target;
-      if (t.id === 'gunPreset') {
-        if (!t.value) return;
-        const i = +t.value;
-        const preset = GUNS[i];
-        const apply = () => {
-          Object.assign(state,preset || blankGun());
-          delete state.gunData;
-          renderPanel();
-          scheduleRender();
-        };
-        if (gunPresetIndex(state) >= 0 || isBlankGun(state)) apply();
-        else {
-          t.value = '';
-          confirmEdit('用「'+(preset?.title || '空白枪械卡')+'」替换当前枪械？',apply);
-        }
-        return;
-      }
       if (t.tagName === 'SELECT' && t.dataset.bind) {
         state[t.dataset.bind] = t.value;
         if (t.dataset.bind === 'cjkFont') { _wc.clear(); _mtc.clear(); }
@@ -1826,7 +1808,6 @@
           state.gunTags = (tags.includes(tag) ? tags.filter(x=>x!==tag) : [...tags,tag]).join(' ');
           btn.setAttribute('aria-pressed',!tags.includes(tag));
           $('[data-bind="gunTags"]').value = state.gunTags;
-          $('#gunPreset').value = '';
           renderLibrary(); scheduleRender(); break;
         }
         case 'gun-art':
@@ -2481,6 +2462,7 @@
     $('.stage-city').src = window.__DESK_ART__.background;
     $('.stage-seal').innerHTML = occultSeal();
     $('#panel').style.setProperty('--foil', 'url(' + IMG.pricetag_legendary + ')');
+    bindOfficialPacks();
     preview3D = bindCardPreview();
     const closeMenus = except => {
       for (const m of document.querySelectorAll('.project-menu[open]')) if (m !== except) m.open = false;

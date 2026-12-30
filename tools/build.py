@@ -62,7 +62,8 @@ def read(p):
 
 def main():
     css = "\n".join(read(os.path.join(SRC, name)) for name in ("app.css", "desk.css"))
-    js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", read(os.path.join(SRC, "firearms.js")))
+    guns = read(os.path.join(SRC, "firearms.js"))
+    js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", guns + "\n" + read(os.path.join(SRC, "packs.js")))
     tpl = read(os.path.join(SRC, "index.template.html"))
 
     for ph, name in FONT_FILES.items():
@@ -122,6 +123,16 @@ def main():
         else:
             print("缺少标志:", path)
 
+    domain_cards = json.loads(read(os.path.join(SRC, "dlh-cards.json")))
+    for card in domain_cards:
+        if card["mode"] != "dlh" or card["dlhTier"] not in range(1, 6) or card["iconSrc"] not in assets:
+            raise ValueError("请检查异锁领域卡的类型、位阶与图标：" + card["title"])
+    domain_json = json.dumps(domain_cards, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    armory = os.path.join(ROOT, "art", "armory")
+    credits = json.loads(read(os.path.join(armory, "credits.json")))
+    for number in credits:
+        assets["gun_photo_" + number] = b64(os.path.join(armory, number + ".webp"), "image/webp")
+    tpl = tpl.replace("{{PHOTO_CREDITS}}", json.dumps(credits, ensure_ascii=False).replace("<", "\\u003c"))
     assets_json = json.dumps(assets, ensure_ascii=False, separators=(",", ":"))
     icon_json = json.dumps(icon_list, ensure_ascii=False, separators=(",", ":"))
 
@@ -135,7 +146,7 @@ def main():
               .replace("{{ICONS}}", icon_json).replace("{{JS}}", js) \
               .replace("{{MARK}}", assets["dlh_mark"]).replace("{{WORD}}", assets["dlh_word"]) \
               .replace("{{ART}}", json.dumps(art)) \
-              .replace("{{DESK_JS}}", desk_js)
+              .replace("{{DESK_JS}}", desk_js).replace("{{DOMAIN_CARDS}}", domain_json)
     with open(OUT + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     os.replace(OUT + ".tmp", OUT)

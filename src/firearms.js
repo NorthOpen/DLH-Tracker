@@ -20,44 +20,98 @@
     "转轮结构": "经典左轮手枪的机械特征，且机械结构极其可靠。",
     "伪装": "没人规定你必须把你的家伙赤裸裸地背在背上！只要花费少量金钱或巧思，玩家可以为显眼武器配置一套伪装，使其具有伪装叙事标签。例如定制的乐器盒、高尔夫球袋或是粗麻布卷。处于伪装状态下时，该武器不触发显眼的负面效果；但在突发战斗中，你需要先花费 1 压力点，或耗费一次聚焦解开伪装，才能拔出武器迎战。"
   };
+  // 每张照片的取景框左上角、完整宽度、顺时针角度、是否只在卡面翻转。
+  const gunFrames = {
+    '01':[876,156,866,5], '02':[849,156,924,5], '03':[835,157,924,5],
+    '04':[819,158,1010,5.2], '05':[726,167,1640,4,true],
+    '08':[745,175,1260,4], '09':[681,184,1695,3.6], '10':[686,148,1650,4,true],
+    '11':[711,157,1580,1.9,true], '12':[708,154,1060,4,true],
+    '13':[705,160,1510,3], '16':[792,173,1130,5],
+    '18':[908,177,773,-16,true], '19':[925,169,796,5,true], '20':[685,166,1610,4,true]
+  };
+  const gunPhotos = {};
+  const edgeWidths = {'05':4.6, '11':4.1, '12':3.8};
+  for (const [number,source] of Object.entries(window.__PHOTO_CREDITS__)) {
+    const key = 'gun_photo_'+number;
+    const [x,y,width,angle,flip=false] = gunFrames[number];
+    gunPhotos[key] = {...source,x,y,width,angle,flip,edge:edgeWidths[number] ?? 2.2,redSpill:number==='12'};
+  }
+
+  // 只压暗透明轮廓内侧，保留细部的覆盖率。按原图缓存，编辑时直接重绘。
+  const photoSurfaces = new WeakMap();
+  function framedPhoto(image, {edge,redSpill}) {
+    if (photoSurfaces.has(image)) return photoSurfaces.get(image);
+    const surface = document.createElement('canvas');
+    const w = surface.width = image.naturalWidth, h = surface.height = image.naturalHeight;
+    const ctx = surface.getContext('2d');
+    ctx.drawImage(image,0,0);
+    const pixels = ctx.getImageData(0,0,w,h), rgba = pixels.data;
+    const stride = w+2, dist = new Float32Array(stride*(h+2));
+    // 两次扫描计算到透明区的距离，含扳机护圈等内孔和紧贴图边的部分。
+    for (let y=0; y<h; y++) {
+      let i=(y+1)*stride+1, a=y*w*4+3;
+      for (let x=0; x<w; x++,i++,a+=4) {
+        if (!rgba[a]) continue;
+        dist[i] = rgba[a]/255 + Math.min(dist[i-1],dist[i-stride],
+          dist[i-stride-1]+.414,dist[i-stride+1]+.414);
+      }
+    }
+    for (let y=h-1; y>=0; y--) {
+      let i=(y+1)*stride+w, p=((y+1)*w-1)*4;
+      for (let x=w-1; x>=0; x--,i--,p-=4) {
+        if (!rgba[p+3]) continue;
+        dist[i] = Math.min(dist[i],rgba[p+3]/255 + Math.min(dist[i+1],dist[i+stride],
+          dist[i+stride-1]+.414,dist[i+stride+1]+.414));
+        if (redSpill && dist[i]<edge+3) {
+          const limit = rgba[p+1]+Math.max(6,rgba[p+1]-rgba[p+2]);
+          rgba[p] = Math.min(rgba[p],limit);
+        }
+        if (dist[i]>=edge+.5) continue;
+        const t = Math.min(1,(edge+.5-dist[i])/(edge*.7));
+        const ink = .91*t*t*(3-2*t);
+        for (let c=p; c<p+3; c++) rgba[c] -= Math.max(0,rgba[c]-15)*ink;
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    photoSurfaces.set(image,surface);
+    return surface;
+  }
   const GUNS = [
-    [0,'勃朗宁 M1906 袖珍手枪','.25 ACP','敏捷','单手','邻近',1,'贴身 抛壳 快拔','vampirebat'],
-    [0,'柯尔特“警探特装型”左轮','Colt Detective Special .38','本能或敏捷','单手','近距离',1,'贴身 转轮 轰鸣 快拔','bull'],
-    [0,'瓦尔特 PPK 半自动手枪','7.65mm 勃朗宁口径','敏捷或风度','单手','近距离',1,'贴身 抛壳','vampirebat'],
-    [0,'柯尔特 M1911A1 军用手枪','.45 ACP','力量或敏捷','单手','近距离',2,'遮罩 制止力 抛壳 轰鸣','vampirebat'],
-    [1,'温彻斯特 M1897','12号口径泵动霰弹枪','力量','双手','近距离',2,'显眼 毁伤 抛壳 轰鸣','werewolf'],
-    [1,'伊萨卡 M37 警用霰弹枪','Ithaca 37 “Stakeout” 12号口径','力量或本能','双手','近距离',2,'显眼 毁伤 制止力 抛壳 轰鸣','digger'],
-    [1,'“卢帕拉”锯短双管猎枪','Sawed-off Double Barrel','力量或本能','双手','邻近',2,'遮罩 毁伤 双管 违禁 轰鸣','shiv'],
-    [1,'M1 卡宾枪伞兵折叠型','M1A1 Carbine .30 口径','敏捷','双手','近距离',2,'遮罩 抛壳 轰鸣','ivy'],
-    [1,'M1“加兰德”半自动步枪','M1 Garand .30-06 口径','力量或敏捷','双手','远距离',2,'显眼 贯穿 制止力 抛壳 轰鸣','fathom'],
-    [1,'温彻斯特 M70 猎鹿步枪','Winchester Model 70','敏捷或知识','双手','极远',2,'显眼 精准 贯穿 轰鸣','hornet'],
-    [2,'汤姆逊 M1928A1 冲锋枪','.45 ACP','力量','双手','近距离',2,'显眼 倾泻 制止力 抛壳 违禁 轰鸣','wraith'],
-    [2,'M3 冲锋枪','.45 ACP','敏捷或力量','双手','近距离',2,'遮罩 倾泻 抛壳 违禁 轰鸣','haze'],
-    [2,'勃朗宁 M1918 自动步枪','BAR .30-06 口径','力量','双手','远距离',3,'显眼 倾泻 贯穿 制止力 抛壳 违禁 轰鸣','engineer'],
-    [3,'邪异战术解决方案 Mk.IV 卡宾枪','Fairfax “Soul-Breaker”','知识或本能','双手','近距离',2,'遮罩 元灵蚀刻 制止力 违禁','priest'],
-    [3,'“塞勒姆的宽恕”断头台猎魔弩枪','Consecrated Crossbow Arrow','力量或本能','双手','近距离',2,'遮罩 消音 贯穿 元灵蚀刻 违禁','archer'],
-    [4,'威尔洛德 Mk.II 栓动微声手枪','Welrod Mk.II .32 ACP','敏捷或知识','单手','邻近',1,'遮罩 消音 违禁 贴身 快拔','mirage',
+    [0,'勃朗宁 M1906 袖珍手枪','.25 ACP','敏捷','单手','邻近',1,'贴身 抛壳 快拔','photo_01'],
+    [0,'柯尔特“警探特装型”左轮','Colt Detective Special .38','本能或敏捷','单手','近距离',1,'贴身 转轮 轰鸣 快拔','photo_02'],
+    [0,'瓦尔特 PPK 半自动手枪','7.65mm 勃朗宁口径','敏捷或风度','单手','近距离',1,'贴身 抛壳','photo_03'],
+    [0,'柯尔特 M1911A1 军用手枪','.45 ACP','力量或敏捷','单手','近距离',2,'遮罩 制止力 抛壳 轰鸣','photo_04'],
+    [1,'温彻斯特 M1897','12号口径泵动霰弹枪','力量','双手','近距离',2,'显眼 毁伤 抛壳 轰鸣','photo_05'],
+    [1,'伊萨卡 M37 警用霰弹枪','Ithaca 37 “Stakeout” 12号口径','力量或本能','双手','近距离',2,'显眼 毁伤 制止力 抛壳 轰鸣',''],
+    [1,'“卢帕拉”锯短双管猎枪','Sawed-off Double Barrel','力量或本能','双手','邻近',2,'遮罩 毁伤 双管 违禁 轰鸣',''],
+    [1,'M1 卡宾枪伞兵折叠型','M1A1 Carbine .30 口径','敏捷','双手','近距离',2,'遮罩 抛壳 轰鸣','photo_08'],
+    [1,'M1“加兰德”半自动步枪','M1 Garand .30-06 口径','力量或敏捷','双手','远距离',2,'显眼 贯穿 制止力 抛壳 轰鸣','photo_09'],
+    [1,'温彻斯特 M70 猎鹿步枪','Winchester Model 70','敏捷或知识','双手','极远',2,'显眼 精准 贯穿 轰鸣','photo_10'],
+    [2,'汤姆逊 M1928A1 冲锋枪','.45 ACP','力量','双手','近距离',2,'显眼 倾泻 制止力 抛壳 违禁 轰鸣','photo_11'],
+    [2,'M3 冲锋枪','.45 ACP','敏捷或力量','双手','近距离',2,'遮罩 倾泻 抛壳 违禁 轰鸣','photo_12'],
+    [2,'勃朗宁 M1918 自动步枪','BAR .30-06 口径','力量','双手','远距离',3,'显眼 倾泻 贯穿 制止力 抛壳 违禁 轰鸣','photo_13'],
+    [3,'邪异战术解决方案 Mk.IV 卡宾枪','Fairfax “Soul-Breaker”','知识或本能','双手','近距离',2,'遮罩 元灵蚀刻 制止力 违禁',''],
+    [3,'“塞勒姆的宽恕”断头台猎魔弩枪','Consecrated Crossbow Arrow','力量或本能','双手','近距离',2,'遮罩 消音 贯穿 元灵蚀刻 违禁',''],
+    [4,'威尔洛德 Mk.II 栓动微声手枪','Welrod Mk.II .32 ACP','敏捷或知识','单手','邻近',1,'遮罩 消音 违禁 贴身 快拔','photo_16',
       "拧栓闭锁｜采用独特的手动旋转后拉枪机，无自动抛壳动作，但每次射击后必须用双手拧动枪尾旋钮手动上膛。\n极致静音｜由于特制结构与次抛型消音枪管，正常情况下，人群很难认为其制造出的响动是一声枪响。"],
-    [4,'韦伯利-福斯贝里自动转轮','Webley-Fosbery Auto-Revolver .455','本能或风度','单手','近距离',2,'遮罩 转轮结构 制止力 轰鸣','spectre',
+    [4,'韦伯利-福斯贝里自动转轮','Webley-Fosbery Auto-Revolver .455','本能或风度','单手','近距离',2,'遮罩 转轮结构 制止力 轰鸣','',
       "后座回转｜依靠开火时的后坐力驱动上枪身滑行，自动旋转弹巢并扳倒击锤。使用此枪进行速射拨锤时，还能使本次攻击掷骰获得 +1 修正。"],
-    [4,'毛瑟 M1932 速射型盒子炮','Mauser C96 “Schnellfeuer” 7.63mm','力量或敏捷','单手','近距离',2,'遮罩 倾泻 贯穿 抛壳 违禁 轰鸣','astro',
+    [4,'毛瑟 M1932 速射型盒子炮','Mauser C96 “Schnellfeuer” 7.63mm','力量或敏捷','单手','近距离',2,'遮罩 倾泻 贯穿 抛壳 违禁 轰鸣','photo_18',
       "横握扫射｜由于结构问题，枪身过于大幅度的上跳迫使老练的枪手在开启全自动模式时，必须将枪身横置90度平端扫射，借助后坐力自然拉出一条水平扇面火线。当你触发#倾泻的横扫时，无需标记 1 压力点即可免费波及目标邻近的另一名敌人；但开火后武器立即陷入空膛。"],
-    [4,'雷明顿 M1866 双管德林杰','Remington Double Derringer .41','风度或敏捷','单手','近战',1,'贴身 双管 轰鸣','doorman',
+    [4,'雷明顿 M1866 双管德林杰','Remington Double Derringer .41','风度或敏捷','单手','近战',1,'贴身 双管 轰鸣','photo_19',
       "攻其不备｜上下叠管结构的掌心雷使此枪还没有一包好彩香烟大。当你在假装投降、握手、敬酒或递烟的瞬间突然从袖口滑出此枪射击时，目标无法做出闪避或标记护甲槽减伤。"],
-    [4,'温彻斯特 M1895 杠杆步枪','Winchester 1895 .405 口径','力量或本能','双手','远距离',3,'显眼 制止力 贯穿 抛壳 轰鸣','viper',
+    [4,'温彻斯特 M1895 杠杆步枪','Winchester 1895 .405 口径','力量或本能','双手','远距离',3,'显眼 制止力 贯穿 抛壳 轰鸣','photo_20',
       "杠杆大药｜不同于传统管状弹仓，它使用盒式弹仓装填硕大的尖头猎象弹。哪怕面对体型庞大的猎物，其#制止力依然能够生效。"]
   ].map(([group,title,gunModel,gunAttr,gunGrip,gunRange,damage,gunTags,art,gunNotes='']) => ({
     mode:'gun',theme:'weapon',title,gunGroup:GUN_GROUPS[group],gunModel,gunAttr,gunGrip,gunRange,
-    gunDamage:String(damage),gunTags,gunArt:'gun_'+art,gunNotes,gunSummary:true
+    gunDamage:String(damage),gunTags,gunArt:art ? 'gun_'+art : '',gunNotes,gunSummary:true
   }));
 
   const blankGun = () => ({
     mode:'gun',theme:'weapon',title:'',gunModel:'',gunAttr:'',gunDamage:'',gunArt:'',
     gunGroup:GUN_GROUPS[0],gunGrip:'单手',gunRange:'近距离',gunTags:'',gunNotes:'',gunSummary:true
   });
-  const isBlankGun = st => Object.entries(blankGun()).every(([key,value]) => st[key] === value);
   const gunTags = st => [...new Set(String(st.gunTags || '').split(/[\s#＃,，、|｜]+/).filter(Boolean))];
-  const gunPresetIndex = st => GUNS.findIndex(g => Object.keys(g).every(k => g[k]===st[k]));
   // 部分原图在枪托处截断，贴齐卡边展示。
   const croppedGuns = new Set(['wraith','viper','engineer','hornet','werewolf','ivy','gigawatt','haze','fathom','bull','bebop','chrono','warden']);
   const gunKeys = Object.keys(IMG).filter(k => k.startsWith('gun_'));
@@ -71,13 +125,7 @@
       `<select data-bind="${key}">${options(list,st[key])}</select>` :
       `<input type="text" data-bind="${key}" value="${esc(st[key])}">`}</div>`;
     const selected = gunTags(st);
-    const model = gunPresetIndex(st);
     return `<section class="sec gun-face">
-      <h2>枪械目录</h2>
-      <select id="gunPreset" aria-label="枪械预设"><option value="" disabled${model < 0 && !isBlankGun(st) ? ' selected' : ''}>自定义</option><option value="blank"${isBlankGun(st) ? ' selected' : ''}>空白枪械卡</option>
-      ${GUN_GROUPS.map(group => `<optgroup label="${group}">${GUNS.map((g,i)=>g.gunGroup===group?
-        `<option value="${i}"${model===i?' selected':''}>${esc(g.title)}</option>`:'').join('')}</optgroup>`).join('')}
-      </select>
       ${field('名称','title')}${field('型号 / 口径','gunModel')}
       ${field('类别','gunGroup',GUN_GROUPS)}
       <div class="gun-fields">${field('属性','gunAttr')}${field('握持','gunGrip',['单手','双手'])}
@@ -93,9 +141,13 @@
     <section class="sec" data-part="effects"><h2>专属效果</h2>
       <textarea aria-label="专属效果" data-bind="gunNotes" rows="5" placeholder="标签名｜效果描述，每行一条">${esc(st.gunNotes)}</textarea>
     </section>
-    <section class="sec" data-part="icon"><h2>枪械插画</h2>
-      <button class="btn" data-act="upload">上传插画</button>
-      <div class="gun-gallery">${gunKeys.map(key=>`<button data-act="gun-art" data-art="${key}" title="${key.slice(4)}" aria-pressed="${key===st.gunArt}"><img src="${IMG[key]}" alt="${key.slice(4)}"></button>`).join('')}</div>
+    <section class="sec" data-part="icon"><h2>枪械配图</h2>
+      <button class="btn" data-act="upload">上传图片</button>
+      <button class="btn ghost" data-act="gun-art" data-art=""${st.gunArt?'':' disabled'}>移除配图</button>
+      <div class="gun-gallery">${Object.keys(gunPhotos).sort().map(key=>{
+        const name = esc(gunPhotos[key].title);
+        return `<button data-act="gun-art" data-art="${key}" title="${name}" aria-pressed="${key===st.gunArt}"><img class="${gunPhotos[key]?.flip?'facing-left':''}" src="${IMG[key]}" alt="${name}"></button>`;
+      }).join('')}</div>
     </section>`;
   }
 
@@ -177,7 +229,7 @@
     while (st.autoFit && header+plan.height+45>PH && k>.34) plan=layout(k-=.02);
     const {lineH,f,bf,columns,height}=plan;
     const overflow=header+height+36>PH;
-    const top=rows.length ? Math.max(header,Math.min(PH-height-45,PH*.75)) : PH-167;
+    const top=rows.length ? Math.max(header,Math.min(PH-height-45,PH*(gunArtKey(st) ? .75 : .42))) : PH-167;
     const bg=od.createLinearGradient(0,0,PW,0);
     bg.addColorStop(0,'#493516');
     bg.addColorStop(1,'#271904');
@@ -195,7 +247,18 @@
       od.save();
       od.shadowColor='#180f08cc'; od.shadowBlur=25; od.shadowOffsetY=15;
       od.beginPath();od.rect(0,0,PW,top);od.clip();
-      od.drawImage(gun,cropped?PW-w+2:PW-w-42,cropped?top-h+3:(top+90-h)/2,w,h);
+      const photo = gunPhotos[gunArtKey(st)];
+      if (photo) {
+        const width = photo.width * PW / 2024;
+        od.translate(photo.x * PW / 2024, photo.y + Math.max(0,top-565)*.31);
+        od.rotate(photo.angle*Math.PI/180);
+        if (photo.flip) { od.translate(width,0); od.scale(-1,1); }
+        od.shadowColor='#120a05ed'; od.shadowBlur=20; od.shadowOffsetY=13;
+        od.imageSmoothingQuality='high';
+        od.drawImage(framedPhoto(gun,photo),0,0,width,width*gun.naturalHeight/gun.naturalWidth);
+      } else {
+        od.drawImage(gun,cropped?PW-w+2:PW-w-42,cropped?top-h+3:(top+140-h)/2,w,h);
+      }
       od.restore();
     }
     od.save();

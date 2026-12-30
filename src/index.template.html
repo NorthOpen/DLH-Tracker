@@ -72,6 +72,7 @@
     <aside id="library" aria-label="卡片库">
       <div class="workshop-start"><img src="{{MARK}}" alt=""><h2>卡牌工坊</h2></div>
       <div class="shelf-title"><span data-glyph="cards"></span><h2>卡片库</h2><span id="libCount"></span></div>
+      <button id="openPacks" aria-haspopup="dialog" aria-controls="officialPacks"><span data-glyph="cards"></span>官方卡包<span class="pack-count"></span></button>
       <div class="shelf-new">
         <button class="btn" data-act="lib-new" data-mode="wiki">＋ 装备卡</button>
         <button class="btn" data-act="lib-new" data-mode="dlh">＋ 异锁领域卡</button>
@@ -132,6 +133,26 @@
       <button data-view="edit">编辑</button>
     </nav>
   </main>
+  <dialog id="officialPacks" aria-labelledby="packHeading">
+    <header><img src="{{MARK}}" alt=""><h2 id="packHeading">官方卡包</h2>
+      <div id="packSelect" role="group" aria-label="选择官方卡包"></div>
+      <button class="btn ghost" id="packClose" aria-label="关闭官方卡包">×</button>
+    </header>
+    <div class="pack-index">
+      <input type="search" id="packSearch" placeholder="搜索卡名、型号或标签" aria-label="搜索官方卡片">
+      <div id="packList"></div>
+    </div>
+    <section class="pack-stage">
+      <div class="pack-seal" aria-hidden="true"></div>
+      <div class="pack-canvas"><canvas id="packCard" aria-label="官方卡片预览"></canvas></div>
+      <details id="packCredit"><summary>图片来源</summary><div></div></details>
+    </section>
+    <footer>
+      <button class="btn ghost" id="packAll">整包复制</button>
+      <button class="btn" id="packExport">导出 PNG</button>
+      <button class="btn primary" id="packCopy">复制到卡片库</button>
+    </footer>
+  </dialog>
   <dialog id="confirmCard">
     <form method="dialog"><h2></h2><p></p>
       <div><button class="btn ghost" value="cancel" autofocus>取消</button><button class="btn primary" value="ok">确定</button></div>
@@ -140,6 +161,8 @@
 </div>
 <div id="toast" role="status"></div>
 <script>window.__DL_ASSETS__ = {{ASSETS}};
+window.__PHOTO_CREDITS__ = {{PHOTO_CREDITS}};
+window.__DOMAIN_CARDS__ = {{DOMAIN_CARDS}};
 /* Bootstrap Icons 1.13.1
 {{ICON_LICENSE}}*/
 window.__DESK_ART__ = {{ART}};

@@ -1,0 +1,50 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {run,url} = require('./browser.cjs');
+const cards = require('../src/dlh-cards.json');
+
+run(async browser => {
+  const p = await browser.newPage({viewport:{width:1280,height:800}});
+  const errors = [];
+  p.on('pageerror',e=>errors.push(e.message));
+  const library = () => p.evaluate(()=>window.__DL__.library().cards);
+  await p.goto(url,{timeout:60000});
+  await p.click('#workshop');
+  await p.click('#openPacks');
+  assert.equal(await p.locator('#packList h3').count(),5);
+  assert.deepEqual(await p.locator('#packList button span:nth-child(2)').allTextContents(),cards.map(c=>c.title));
+  await p.locator('#packList img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+  await p.fill('#packSearch','神秘钢琴');
+  await p.waitForSelector('#packExport:enabled');
+  assert.equal(await p.locator('#packList button').count(),1);
+  assert(await p.isHidden('#packCredit'));
+  const [file] = await Promise.all([p.waitForEvent('download'), p.click('#packExport')]);
+  const bytes = await fs.readFile(await file.path());
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1500,2100]);
+  assert.deepEqual(await library(),[]);
+  await p.click('#packCopy');
+  await p.fill('[data-bind=title]','个人副本');
+  await p.click('#openPacks');
+  await p.click('[data-pack=gun]');
+  await p.click('[data-pack=dlh]');
+  p.once('dialog',d=>d.accept());
+  await p.click('#packAll');
+  const all = await library();
+  assert.equal(new Set(all.map(c=>c.id)).size,cards.length+1);
+  assert.equal(all[0].title,'个人副本');
+  assert.deepEqual(all.slice(1).map(({id,...c})=>c),cards);
+  for (let i=0; i<cards.length; i++) {
+    await p.click('.lib-item[data-i="'+(i+1)+'"]');
+    const overflow = await p.evaluate(()=>window.__DL__.render().overflow);
+    assert.equal(overflow,false,cards[i].title);
+  }
+  await p.setViewportSize({width:390,height:844});
+  await p.click('#views [data-view=library]');
+  await p.click('#openPacks');
+  await p.fill('#packSearch','震慑');
+  await p.waitForSelector('#packExport:enabled');
+  assert(await p.isVisible('#packList button'));
+  assert(await p.locator('#officialPacks').evaluate(d=>d.scrollWidth<=d.clientWidth));
+  assert.deepEqual(errors,[]);
+  console.log('通过 '+cards.length+' 张异锁领域卡核对、图标解码、版面、PNG、复制、卡包切换及窄屏搜索');
+}).catch(e=>{ console.error(e); process.exitCode=1; });
