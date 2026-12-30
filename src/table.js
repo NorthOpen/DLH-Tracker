@@ -9,22 +9,10 @@ const Campaign = (() => {
     ['heart', '生命', '#ff7668'], ['shield', '护甲', '#83dadd'],
     ['stress', '压力', '#d8acf6'], ['hope', '希望', '#ffd575']
   ];
-  const sampleCards = [
-    ['weapon','幽灵子弹','haunting_shot','Phantom Shot',2,'能力','远程攻击命中时，让子弹穿过目标的影子。\n\n选取目标近距离内的另一名敌人，对其造成 **1d8** 点魔法伤害。'],
-    ['spirit','回响碎片','echo_shard','Echo Shard',2,'瞬间','当你或近距离内的盟友进行一次行动掷骰后，可以重掷其中的一枚二元骰。\n\n你必须接受新结果。'],
-    ['vitality','治疗仪式','healing_rite','Healing Rite',1,'法术','你唤来一道温暖的玄冥微光。选择你自己或近距离内的一名盟友，恢复 **1d4 点生命**。'],
-    ['spirit','以太转移','ethereal_shift','Ethereal Shift',3,'瞬间','当你即将遭受伤害时，短暂遁入灵界。\n\n本次伤害降低一个等级，然后移动到近距离内一处你能看见的空地。'],
-    ['vitality','神圣屏障','divine_barrier','Divine Barrier',1,'法术','为一名近距离内的盟友展开屏障。\n\n该盟友在本场景中下一次受到伤害时，可免费抵消 **1 点生命损失**。']
-  ].map(([theme,title,slug,dlhEn,dlhTier,dlhKind,dlhBody]) => ({
-    ...window.__DL__.defaultState(), id: 'example-' + slug, mode: 'dlh', title, theme, dlhTier, dlhEn,
-    dlhKind, dlhTags:'异锁｜' + dlhKind, dlhBody, codename:'', iconSrc: 'p_' + theme + '_' + slug
-  }));
-  const names = ['薇拉·凯恩','马洛','艾琳','老车','丧钟先生','黑纱夫人'];
   function actor(enemy, n, demo = false) {
-    const index = (n + (enemy ? 4 : 0)) % names.length;
-    const name = demo ? names[index] : (enemy ? '敌人 ' : '代行者 ') + (n + 1);
+    const name = (demo ? (enemy ? '示范敌人' : '示范人物') : (enemy ? '敌人 ' : '代行者 ')) + (n + 1);
     const values = enemy ? [[8,8],[2,2],[0,5],[4,12]] : [[6,6],[3,3],[0,6],[2,6]];
-    if (demo && !enemy) {
+    if (demo && !enemy && n < 4) {
       values[0] = [[6,6],[7,8],[4,5],[8,9]][n];
       values[1][0] = [3,2,1,3][n];
       values[2][0] = [2,1,4,0][n];
@@ -76,18 +64,12 @@ const Campaign = (() => {
   }
   function fresh(demo = false) {
     return {
-      hand:demo ? sampleCards.map((card,i) => ({card,count:[2,1,3,1,2][i]})) : [],
-      squads:[], heat: demo ? 3 : 1, battle:false,
+      demo, hand:[], squads:[], heat:1, battle:false,
       playerCount:demo ? 4 : 1, enemyCount:1, selected:0,
       players:Array.from({length:demo ? 4 : 1}, (_,i) => actor(false,i,demo)),
       enemies:[actor(true,0,demo)],
-      relations:demo ? [
-        ['码头工会','anchor',2],['玄冥学会','eye',1],['费尔法克斯工业','temple',0],
-        ['纽约警局','badge',-2],['金冠帮','crown',-1]
-      ].map(([name,icon,value]) => ({name,icon,value,limit:3,hostile:false})) : [],
-      clocks:demo ? [
-        ['警局取证',4,2,true], ['幕后黑手',6,2,true], ['仪式降临',8,3,false]
-      ].map(([name,total,marks,raise]) => ({name,total,marks,raise,timed:false,end:0})) : []
+      relations:demo ? [{name:'示范项目',icon:'anchor',value:0,limit:3,hostile:false}] : [],
+      clocks:demo ? [{name:'示范项目',total:4,marks:0,raise:true,timed:false,end:0}] : []
     };
   }
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
@@ -227,5 +209,5 @@ const Campaign = (() => {
     } catch { /* 临时存储不可用时仍可从数据库恢复。 */ }
     return {initial, save};
   }
-  return {heatNames, emblemGroups, ratings, sampleCards, actor, grant, fresh, clamp, remaining, finish, validated, connect};
+  return {heatNames, emblemGroups, ratings, actor, grant, fresh, clamp, remaining, finish, validated, connect};
 })();

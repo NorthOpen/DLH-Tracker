@@ -8,7 +8,6 @@
 <link rel="icon" href="{{MARK}}">
 <style>
 {{CSS}}
-{{DESK_CSS}}
 </style>
 </head>
 <body>
@@ -18,8 +17,9 @@
   <div class="logotype" aria-label="Deadlock Heart"><img alt="" src="{{MARK}}"><img alt="Deadlock Heart" src="{{WORD}}"></div>
   <div class="toolbar">
     <button type="button" id="roster" data-do="roster" aria-label="主持人面板" title="主持人面板 · 玩家与敌方编队"></button>
-    <button type="button" id="battle" data-do="battle" aria-pressed="false"></button>
+    <button type="button" id="battle" data-do="battle" aria-label="敌人模式" aria-pressed="false"></button>
     <button type="button" id="statsToggle" data-do="toggle-stats" aria-controls="scene" aria-keyshortcuts="H"></button>
+    <button type="button" id="workshop" data-do="editor" aria-label="卡牌工坊" title="卡牌工坊" aria-controls="app" disabled></button>
     <button type="button" id="gear" data-do="menu" aria-label="设置" title="设置" aria-expanded="false" aria-controls="options"></button>
     <nav id="options" hidden aria-label="桌面设置"></nav>
   </div>
@@ -45,7 +45,7 @@
 <div id="app" hidden data-view="edit">
   <header class="topbar">
     <button class="btn ghost" data-top="desk" title="返回桌面">← 桌面</button>
-    <div class="brand"><img src="{{MARK}}" alt=""><h1>卡片制作器</h1></div>
+    <div class="brand"><img src="{{MARK}}" alt=""><h1>卡牌工坊</h1></div>
     <span id="saveState" role="status"></span>
     <div class="spacer"></div>
     <details class="project-menu">
@@ -53,9 +53,7 @@
       <div class="project-items">
         <button class="btn" data-top="json-in">导入工程</button>
         <button class="btn" data-top="json-out">导出工程</button>
-        <select id="samples" aria-label="载入示例">
-          <option value="">载入示例</option><option value="weapon">武器</option><option value="spirit">灵识</option><option value="vitality">生命</option>
-        </select>
+        <button class="btn" data-top="library-out">导出卡库</button>
         <button class="btn" data-top="reset">重置当前卡</button>
       </div>
     </details>
@@ -72,16 +70,20 @@
   </header>
   <main id="workspace">
     <aside id="library" aria-label="卡片库">
+      <div class="workshop-start"><img src="{{MARK}}" alt=""><h2>卡牌工坊</h2></div>
       <div class="shelf-title"><span data-glyph="cards"></span><h2>卡片库</h2><span id="libCount"></span></div>
       <div class="shelf-new">
         <button class="btn" data-act="lib-new" data-mode="wiki">＋ 装备卡</button>
-        <button class="btn" data-act="lib-new" data-mode="dlh">＋ DLH 卡</button>
+        <button class="btn" data-act="lib-new" data-mode="dlh">＋ 异锁领域卡</button>
+        <button class="btn" data-act="lib-new" data-mode="gun">＋ 枪械卡</button>
       </div>
+      <button class="btn ghost workshop-import" data-act="import">导入工程</button>
       <input type="search" id="libSearch" placeholder="搜索卡名或英文名" aria-label="搜索卡片">
       <div class="shelf-filter" role="group" aria-label="卡片类型筛选">
         <button data-filter="all" aria-pressed="true">全部</button>
         <button data-filter="wiki" aria-pressed="false">装备</button>
-        <button data-filter="dlh" aria-pressed="false">DLH</button>
+        <button data-filter="dlh" aria-pressed="false">异锁领域卡</button>
+        <button data-filter="gun" aria-pressed="false">枪械</button>
       </div>
       <div id="libraryList"></div>
       <div class="shelf-tools">
@@ -93,10 +95,19 @@
       <img class="stage-city" alt="">
       <div class="stage-seal"></div>
       <div class="canvas-wrap">
-        <canvas id="card" width="1500" height="2100" aria-label="实时预览"></canvas>
+        <div id="cardPose">
+          <div id="cardTurn">
+            <canvas id="card" width="1500" height="2100" aria-label="实时预览"></canvas>
+            <div class="preview-back"><img alt="卡背" draggable="false"></div>
+          </div>
+        </div>
       </div>
       <div class="stage-bar">
         <div class="pill" id="status"><i class="dot"></i>就绪</div>
+        <div class="preview-tools">
+          <button id="toggle3D" aria-pressed="true" title="切换立体预览">3D</button>
+          <button id="flipCard" aria-pressed="false" title="点击或左右滑动卡片翻面">翻面</button>
+        </div>
         <div class="zoom" role="group" aria-label="预览缩放">
           <button data-zoom="fit" class="on">适应窗口</button>
           <button data-zoom="35">35%</button>
@@ -127,6 +138,7 @@
     </form>
   </dialog>
 </div>
+<div id="toast" role="status"></div>
 <script>window.__DL_ASSETS__ = {{ASSETS}};
 /* Bootstrap Icons 1.13.1
 {{ICON_LICENSE}}*/

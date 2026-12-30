@@ -1,11 +1,11 @@
-import sys, os
+from pathlib import Path
 from fontTools.ttLib import TTFont
 
-base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "font")
-for fn in sorted(os.listdir(base)):
+base = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+for p in sorted(base.rglob("*")):
+    fn = p.name
     if not fn.lower().endswith((".ttf", ".woff2", ".otf")):
         continue
-    p = os.path.join(base, fn)
     try:
         f = TTFont(p, lazy=True, fontNumber=0)
     except Exception as e:

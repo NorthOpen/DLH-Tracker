@@ -24,8 +24,15 @@ yarn-error.log*
 *.tmp
 *.log
 preview/debug/
+preview/acl-recovery/
 # fetch_icons.py --raw 保留的原始 PNG 缓存
 icons_src/
+
+# ===== 进行中的工作（暂不入库） =====
+# 本地代理工作区的技能与状态
+.dsh/
+# 枪械实拍素材试做：仍在验收返工，尚未接入卡面或构建
+art/gun-photos/
 
 # ===== 本地私有文件 =====
 # 导出的卡库 / 桌面备份含个人数据，不要提交

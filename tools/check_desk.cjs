@@ -2,11 +2,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs/promises');
-const { pathToFileURL } = require('node:url');
-const { chromium } = require('playwright');
-
-const root = path.join(__dirname, '..');
-const url = pathToFileURL(path.join(root, 'index.html')).href;
+const { root,url,run } = require('./browser.cjs');
 
 async function verify(browser) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -18,6 +14,11 @@ async function verify(browser) {
   const act = key => click('[data-do="' + key + '"]');
   const value = selector => p.locator(selector).first().innerText();
   const field = (name, val) => p.fill('#sheet [name="' + name + '"]', String(val));
+  const selectTestCard = async () => {
+    const select = p.locator('#sheet [name=index]');
+    const option = select.locator('option').filter({hasText:'测试卡'});
+    await select.selectOption(await option.getAttribute('value'));
+  };
   const save = async () => {
     await click('#sheet [type=submit]');
     await p.waitForSelector('#sheet', { state: 'hidden' });
@@ -31,6 +32,8 @@ async function verify(browser) {
     if (players + enemies <= 8) assert(await p.isHidden('#forward'));
   };
   const library = () => p.evaluate(() => localStorage.getItem('dlcard.store.v2'));
+  const framePaths = () => p.locator('.actor .paper > svg').evaluateAll(frames =>
+    frames.map(svg => svg.querySelector('path').getAttribute('d')));
   const refresh = async () => {
     await p.reload();
     await p.waitForSelector('.actor');
@@ -38,6 +41,23 @@ async function verify(browser) {
 
   await p.goto(url);
   await p.waitForSelector('.actor');
+  const checkDemo = async () => {
+    assert.deepEqual(await p.locator('.actor-name b').allInnerTexts(),['示范人物1','示范人物2','示范人物3','示范人物4']);
+    assert.deepEqual(await p.locator('.read-rel b').allInnerTexts(),['示范项目']);
+    assert.deepEqual(await p.locator('.read-clock b').allInnerTexts(),['示范项目']);
+    assert.equal(await value('.heat-caption strong'),'1');
+    assert.equal(await value('.heat-name'),'隐匿');
+    assert.equal(await p.locator('.fires .lit').count(),1);
+    assert.equal(await p.locator('.hand-slot').count(),0);
+  };
+  await checkDemo();
+  assert.equal(await library(),null);
+  await act('grant');
+  assert.equal(await p.locator('#sheet select').count(),0);
+  await save();
+  assert(await p.isVisible('.workshop-start'));
+  await click('[data-top=desk]');
+  assert.equal(await library(),null);
   const background = await fs.readFile(path.join(root,'background.jpg'));
   assert(await p.locator('.city img').evaluate(async (img,size) => {
     await img.decode();
@@ -54,6 +74,21 @@ async function verify(browser) {
   });
   const original = await library();
   await refresh();
+  // 分页和升温测试在临时上下文内准备数据，不依赖内置手牌。
+  const fixture = await p.evaluate(() => {
+    const table = Campaign.fresh(true);
+    table.heat = 3;
+    table.clocks[0].marks = 2;
+    table.hand = Array.from({length:5},(_,i) => ({
+      card:{ ...window.__DL__.defaultState(), mode:'dlh', id:'test-'+i, title:'测试手牌'+i }, count:1
+    }));
+    return {format:'DLH-1',table,library:{cards:[]}};
+  });
+  await act('menu');
+  const loadFixture = p.waitForEvent('filechooser');
+  await act('restore');
+  await (await loadFixture).setFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await save();
   // 主持人草稿取消、换位、资源、编队和上传。
   const hostButton = (side,action,index = 0) => p.locator('.squad[data-side="' + side + '"] [data-do="' + action + '"]').nth(index).click();
   assert.equal(await p.locator('.photo.unassigned .silhouette').count(), 4);
@@ -62,7 +97,7 @@ async function verify(browser) {
   await field('p0v0',1);
   await field('size1',2);
   await p.keyboard.press('Escape');
-  assert.equal(await value('.actor-name'),'薇拉·凯恩');
+  assert.equal(await value('.actor-name'),'示范人物1');
   assert.equal(await p.locator('.enemy').count(),0);
   await act('roster');
   await field('p0name','调查员');
@@ -118,13 +153,15 @@ async function verify(browser) {
   await refresh();
   assert.equal(await last.locator('strong').innerText(),'3');
   await mark();
-  assert.equal(await p.locator('.clock').count(),3);
+  assert.equal(await p.locator('.clock').count(),1);
   assert.equal(await value('.heat-caption strong'),'3');
   await p.keyboard.press('Control+z');
   assert.equal(await last.locator('strong').innerText(),'3');
   await mark();
 
   await roster(4, 4);
+  const frames = await framePaths();
+  assert.equal(new Set(frames).size,8);
   // 显隐只改变本窗口的竖卡，阵容变化、刷新和编辑都应保留选择。
   const visibleStats = () => p.locator('.actor .stats:visible').count();
   assert.equal(await visibleStats(),8);
@@ -160,20 +197,22 @@ async function verify(browser) {
   await p.setInputFiles('#sheet [type=file]', path.join(root,'assets/covers/02-broadway.jpg'));
   await save();
   await click('.player[data-pos="2"] .portrait-hit');
-  assert.equal(await value('.chosen .actor-name'), '艾琳');
+  assert.deepEqual(await framePaths(),frames);
+  assert.equal(await value('.chosen .actor-name'), '示范人物3');
   assert.equal(await p.locator('.hand-slot').count(),5);
   await act('grant');
   assert.equal(await p.locator('[name=recipient]').count(),0);
-  await p.selectOption('#sheet [name=index]', '1');
+  await selectTestCard();
   await field('count', 5);
   await save();
-  assert.equal(await value('.chosen .actor-name'), '艾琳');
+  assert.equal(await value('.chosen .actor-name'), '示范人物3');
   assert.equal(await value('.hand-slot strong'),'×5');
   await click('.player[data-pos="0"] .portrait-hit');
   assert.equal(await value('.hand-slot strong'),'×5');
   assert.equal(await p.locator('.hand-slot canvas').first().getAttribute('aria-label'),'测试卡');
   await roster(8, 0);
   await roster(1, 0);
+  assert.deepEqual(await framePaths(),frames.slice(0,1));
   assert.equal(await value('.hand-slot strong'),'×5');
   await refresh();
   await roster(3, 5);
@@ -192,11 +231,12 @@ async function verify(browser) {
   await p.mouse.move(5, 5);
   assert.equal(await value('.hand-slot strong'), '×4');
   await act('grant');
-  await p.selectOption('#sheet [name=index]', '1');
+  await selectTestCard();
   await field('count', 2);
   await save();
   assert.equal(await value('.hand-slot strong'),'×6');
   await roster(6, 6);
+  assert.deepEqual(await framePaths(),[...frames,...frames.slice(0,4)]);
   assert(await p.isVisible('#forward'));
   await act('forward');
   await p.waitForSelector('#back');
@@ -217,13 +257,12 @@ async function verify(browser) {
   await save();
   await p.locator('.clock .dial').last().click();
   await refresh();
-  assert.equal(await p.locator('.clock').count(), 4);
+  assert.equal(await p.locator('.clock').count(), 2);
   await p.locator('.clock .dial').last().click();
   await refresh();
-  await p.waitForFunction(() => document.querySelectorAll('.clock').length === 3);
+  await p.waitForFunction(() => document.querySelectorAll('.clock').length === 1);
   assert.equal(await value('.heat-caption strong'), '4');
 
-  await act('menu');
   await act('editor');
   assert.equal(await p.inputValue('[data-bind=title]'), '测试卡');
   await click('[data-act=lib-new][data-mode=dlh]');
@@ -276,6 +315,14 @@ async function verify(browser) {
   await save();
   assert.equal(await p.locator('.hand-slot').count(), 0);
   assert.equal(await p.getAttribute('#desk','data-heat'),'1');
+  assert.equal(await value('.heat-name'),'隐匿');
+  await act('menu');
+  await act('demo');
+  await save();
+  await checkDemo();
+  await refresh();
+  await checkDemo();
+  assert.equal(JSON.parse(await library()).cards.length,3);
   await act('menu');
   const picker = p.waitForEvent('filechooser');
   await act('restore');
@@ -302,6 +349,7 @@ async function verify(browser) {
       };
     });
     assert.equal(level.index,String(n));
+    assert.equal(await value('.heat-name'),['隐匿','瞩目','盘查','侦办','拘捕','肃清'][n-1]);
     assert.equal(level.active,String(n));
     assert.equal(level.count,n);
     assert.equal(level.fire,level.number);
@@ -318,7 +366,10 @@ async function verify(browser) {
   await p.keyboard.press('Control+z');
   assert.equal(await p.getAttribute('#desk','data-heat'),'4');
   const other = await context.newPage();
-  await other.goto(url);
+  await other.goto(new URL('DL卡片制作器.html?from=bookmark#desk',url).href);
+  await other.waitForSelector('.actor');
+  assert.equal(other.url(),url+'?from=bookmark#desk');
+  assert.equal(await other.locator('.actor-name').first().innerText(),'调查员');
   await act('toggle-stats');
   await other.click('#heat [data-n="2"]');
   await p.waitForFunction(() => document.querySelector('.heat-caption strong').textContent === '2');
@@ -329,11 +380,4 @@ async function verify(browser) {
   console.log('通过：卡库兼容、主持人、编队、立绘、关系图标、资源与双方数值显隐、全队恩惠与迁移、六档热度、标记与读秒、旧存档升级、备份恢复、标签页同步');
 }
 
-(async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.BROWSER_EXE || undefined,
-    headless: true
-  });
-  try { await verify(browser); }
-  finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+run(verify).catch(error => { console.error(error); process.exitCode = 1; });

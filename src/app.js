@@ -1,21 +1,23 @@
 /* ============================================================
    DL 卡片制作器 — 渲染器 + 编辑器
-   1500 × 2100 · Deadlock Wiki 装备卡（武器 / 灵识 / 生命）
+   1500 × 2100 · Deadlock Wiki 装备卡（武器 / 元灵 / 活力）
    ============================================================ */
 (function () {
   'use strict';
 
   /* ---------- 资源（由构建脚本注入） ---------- */
   const IMG = window.__DL_ASSETS__ || {};
+  const EQUIPMENT_ENABLED = false;
+  const visibleCard = card => card && (EQUIPMENT_ENABLED || card.mode === 'dlh' || card.mode === 'gun');
 
   const CARD_W = 1500, CARD_H = 2100, MARGIN = 38;
   let MARGIN_NOW = MARGIN;
   let PW = CARD_W - MARGIN * 2, PH = CARD_H - MARGIN * 2;
 
   const THEMES = {
-    weapon:   { cn: '武器', tag: '武装', en: 'Weapon',   bg: '#432d15', accent: '#e3b478', backer: 'backer_weapon',   header: 'header_weapon',   swatch: '#8a5a1e' },
-    spirit:   { cn: '灵识', tag: '元灵', en: 'Spirit',   bg: '#392233', accent: '#b79ce8', backer: 'backer_spirit',   header: 'header_spirit',   swatch: '#6b4f8f' },
-    vitality: { cn: '生命', tag: '活力', en: 'Vitality', bg: '#2a3416', accent: '#a3c973', backer: 'backer_vitality', header: 'header_vitality', swatch: '#4c6132' }
+    weapon:   { cn: '武器', tag: '武器', en: 'Weapon',   bg: '#432d15', accent: '#e3b478', backer: 'backer_weapon',   header: 'header_weapon',   swatch: '#8a5a1e' },
+    spirit:   { cn: '元灵', tag: '元灵', en: 'Spirit',   bg: '#392233', accent: '#b79ce8', backer: 'backer_spirit',   header: 'header_spirit',   swatch: '#6b4f8f' },
+    vitality: { cn: '活力', tag: '活力', en: 'Vitality', bg: '#2a3416', accent: '#a3c973', backer: 'backer_vitality', header: 'header_vitality', swatch: '#4c6132' }
   };
 
   /* ---------- Deadlock Heart：Tier 档位与配色 ---------- */
@@ -24,10 +26,20 @@
     { n: 2, color: '#6FD3A8' },
     { n: 3, color: '#6FA8F0' },
     { n: 4, color: '#B98CF0' },
-    { n: 5, color: '#FF8A5C' }
+    { n: 5, color: '#FFCE70' }
   ];
   /* DLH 标签：固定 “异锁” + 三选一后缀 */
   const DLH_KINDS = ['法术', '能力', '瞬间'];
+  const DLH_EFFECTS = {
+    震慑: '陷入震慑的敌人被视为短暂的击晕或被压制。若正在执行动作或维持某项特性，该行动将会中断。当主持人下一次聚焦该敌人时，如果不额外消耗1点恐惧，只能消耗这次聚焦来解除震慑状态。',
+    沉默: '陷入沉默的敌人体内的元灵回路被截断。若其正在施法或触发法术特性，该行动立即中断。在状态持续期间，该敌人无法使用任何法术、秘术、特殊能力或需要游戏主持人花费恐惧点触发的特性，仅能进行常规移动与物理攻击。',
+    迟缓: '陷入迟缓的敌人身如灌铅、移速骤降。在状态持续期间，该敌人无法使用任何冲锋、飞行、攀爬或传送特性；当它尝试移动时，移动距离缩短一个量级。',
+    隐形: '敌人无法将处于隐形状态的角色选为单体攻击或特性的目标。当你主动发起攻击或施法时，给予你隐形的效应结束。若你在隐形期间受到范围伤害，你的轮廓会短暂暴露，直至你转移至新的位置。'
+  };
+  function dlhEffects(card) {
+    const selected = card.dlhEffects;
+    return Object.keys(DLH_EFFECTS).filter(name => Array.isArray(selected) && selected.includes(name));
+  }
 
   function normalizeDLH(c) {
     const parts = String(c.dlhTags || '').split('｜').map(x => x.trim()).filter(Boolean);
@@ -35,7 +47,16 @@
     if (fromTags) c.dlhKind = fromTags;
     else if (DLH_KINDS.indexOf(c.dlhKind) < 0) c.dlhKind = '法术';
     c.dlhTags = '异锁｜' + c.dlhKind;
+    c.dlhEffects = dlhEffects(c);
     return c;
+  }
+
+  function tierLabel(n, short = false) {
+    return Number(n) === 5 ? 'Legendary' : (short ? 'T' : 'Tier ') + n;
+  }
+
+  function themeIcon(key) {
+    return `<span class="shop-icon" aria-hidden="true" style="--icon:url(${IMG['shop_icon_' + key]})"></span>`;
   }
 
   function tierColor(n) {
@@ -78,7 +99,7 @@
   function isPreset(key) {
     return !!PRESET_BY_KEY[key];
   }
-  /* 每种类型默认选中的图标（优先三张示例卡用的那件） */
+  /* 按主题切换时使用的默认图标 */
   const DEFAULT_PRESET = {
     weapon: 'p_weapon_runed_gauntlets',
     spirit: 'p_spirit_omnicharge_signet',
@@ -118,29 +139,18 @@
   function defaultState() {
     return {
       theme: 'weapon',
-      title: 'Runed Gauntlets',
-      iconSrc: 'p_weapon_runed_gauntlets',
-      /* 每种类型各自记住最后选的图标；跟随主题时切模板会自动切换 */
-      iconByTheme: { weapon: 'p_weapon_runed_gauntlets', spirit: 'p_spirit_omnicharge_signet', vitality: 'p_vitality_eternal_gift' },
+      title: '',
+      iconSrc: '',
+      iconByTheme: {},
       iconFollow: true,
       iconLocked: false,
       rarityText: 'Legendary',
       rarityColor: '#FFD277',
       badgeText: '',
       badgeColor: '#3FDCFF',
-      stats: ['+150% Heavy Melee Distance', '+50% **Melee Resist**', '+30% Melee Damage'],
-      blocks: [
-        { kind: 'passive', cooldown: '10s', cdIcon: 'cooldown', desc: 'Pierces through parry.', boxes: [] },
-        {
-          kind: 'passive', cooldown: '', cdIcon: 'cooldown',
-          desc: 'Every time you land a heavy melee, your existing cooldowns get reduced.',
-          boxes: [
-            { icon: 'cooldown', value: '16%', label: 'Cooldown Reduction on Hit' },
-            { icon: 'cooldown', value: '4s', label: 'Min Reduction' }
-          ]
-        }
-      ],
-      codename: 'Development name: upgrade_runed_gauntlets',
+      stats: [],
+      blocks: [],
+      codename: '',
       showType: true,
       typeText: '',
       cjkFont: 'SGH',
@@ -154,77 +164,10 @@
       dlhKind: '法术',
       dlhTags: '异锁｜法术',
       dlhEn: '',
-      dlhBody: [
-        '当你或近距离内的一名盟友未处于近战交锋中时，你可以消耗 1 次恩惠次数，引导一阵温柔的玄冥微光笼罩目标。',
-        '目标立即恢复 **1d8 + 你的位阶点** 生命点或压力点（由目标选择并分配）。',
-        '若目标在享受该优势前受到来自敌人的伤害，该移动优势立即终止。'
-      ].join(String.fromCharCode(10, 10)),
+      dlhEffects: [],
+      dlhBody: ''
     };
   }
-
-  const SAMPLES = {
-    weapon: () => ({
-      mode: 'wiki', theme: 'weapon', title: 'Runed Gauntlets', iconSrc: 'p_weapon_runed_gauntlets',
-      rarityText: 'Legendary', rarityColor: '#FFD277', badgeText: '', badgeColor: '#3FDCFF',
-      stats: ['+150% Heavy Melee Distance', '+50% Melee Resist', '+30% Melee Damage'],
-      blocks: [
-        { kind: 'passive', cooldown: '10s', cdIcon: 'cooldown', desc: 'Pierces through parry.', boxes: [] },
-        {
-          kind: 'passive', cooldown: '', cdIcon: 'cooldown',
-          desc: 'Every time you land a heavy melee, your existing cooldowns get reduced.',
-          boxes: [
-            { icon: 'cooldown', value: '16%', label: 'Cooldown Reduction on Hit' },
-            { icon: 'cooldown', value: '4s', label: 'Min Reduction' }
-          ]
-        }
-      ],
-      codename: 'Development name: upgrade_runed_gauntlets'
-    }),
-    spirit: () => ({
-      mode: 'wiki', theme: 'spirit', title: 'Omnicharge Signet', iconSrc: 'p_spirit_omnicharge_signet',
-      rarityText: 'Legendary', rarityColor: '#FFD277', badgeText: '', badgeColor: '#3FDCFF',
-      stats: ['+70% Faster Time Between Charges', '+30% Cooldown Reduction For Charged Abilities', '+50 Bonus Spirit Power for Charged Abilities'],
-      blocks: [
-        {
-          kind: 'passive', cooldown: '', cdIcon: 'cooldown',
-          desc: 'Imbue any active non-ultimate ability with **Bonus Ability Charges**. Already charged abilities receive more bonus charges.',
-          boxes: [
-            { icon: 'charges', value: '+4', label: 'Charged Ability' },
-            { icon: 'charges', value: '+2', label: 'Non Charged Ability' }
-          ]
-        }
-      ],
-      codename: 'Development name: upgrade_omnicharge_pendant'
-    }),
-    vitality: () => ({
-      mode: 'wiki', theme: 'vitality', title: 'Eternal Gift', iconSrc: 'p_vitality_eternal_gift',
-      rarityText: 'Legendary', rarityColor: '#FFD277', badgeText: '', badgeColor: '#3FDCFF',
-      stats: [],
-      blocks: [
-        {
-          kind: 'passive', cooldown: '', cdIcon: 'cooldown',
-          desc: 'Periodically gain a random permanent stat buff.',
-          boxes: [{ icon: 'duration', value: '2s', label: 'Buff Frequency' }]
-        },
-        {
-          kind: 'passive', cooldown: '165s', cdIcon: 'cooldown',
-          desc: 'Reduces your next death\u2019s respawn timer.',
-          boxes: [{ icon: 'cooldown', value: '-70%', label: 'Respawn Time' }]
-        }
-      ],
-      codename: 'Development name: upgrade_eternal_gift'
-    }),
-    dlh: () => ({
-      mode: 'dlh', theme: 'weapon', title: '治疗仪式', iconSrc: '',
-      dlhTier: 1, dlhKind: '法术', dlhTags: '异锁｜法术', dlhEn: 'Ritual of Mending',
-      dlhBody: [
-        '当你或近距离内的一名盟友未处于近战交锋中时，你可以消耗 1 次恩惠次数，引导一阵温柔的玄冥微光笼罩目标。',
-        '目标立即恢复 **1d8 + 你的位阶点** 生命点或压力点（由目标选择并分配）。',
-        '若目标在享受该优势前受到来自敌人的伤害，该移动优势立即终止。'
-      ].join(String.fromCharCode(10, 10)),
-      codename: ''
-    })
-  };
 
   let state = defaultState();
 
@@ -388,7 +331,7 @@
     const jobs = [];
     for (const k in IMG) {
       if (!IMG[k] || typeof IMG[k] !== 'string') continue;
-      if (k.indexOf('p_') === 0) continue;   /* 预设图标按需加载 */
+      if (k.startsWith('p_') || k.startsWith('gun_')) continue;   /* 预设图标按需加载 */
       jobs.push(new Promise(res => {
         const im = new Image();
         im.onload = () => { IMAGES[k] = im; res(); };
@@ -883,10 +826,10 @@
       od.globalCompositeOperation = 'source-over';
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, CARD_W, CARD_H);
+    ctx.clearRect(0, 0, off.width, off.height);
     if (BG_BLACK) {
       ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, CARD_W, CARD_H);
+      ctx.fillRect(0, 0, off.width, off.height);
     }
     ctx.save();
     if (!st.fullBleed) {
@@ -943,6 +886,7 @@
 
     const dens = Math.max(0.7, Math.min(1.3, Number(st.density) || 1));
     const kindNow = DLH_KINDS.indexOf(st.dlhKind) >= 0 ? st.dlhKind : '法术';
+    const effects = dlhEffects(st);
     const tags = ['异锁', (theme.tag || theme.cn), kindNow];
     const tier = Math.max(1, Math.min(5, parseInt(st.dlhTier, 10) || 1));
     const tColor = tierColor(tier);
@@ -977,10 +921,16 @@
       }
       const chipH = 34 * S;
       const metaRow = chipH + 24 * S;
-      const codeH = st.codename ? 21 * S : 0;
+      const codeH = !effects.length && st.codename ? 21 * S : 0;
       const footH = codeH + 34 * S;
-      const total = HEADER_H + 22 * S + metaRow + bodyH + footH;
+      const noteSize = 12.5 * Sb, noteLH = noteSize * 1.46;
+      const noteFont = font(noteSize, 500), noteBold = font(noteSize, 600);
+      const notes = effects.map(name => wrap('**' + name + '：**' + DLH_EFFECTS[name], noteFont, noteBold, cw - noteSize));
+      const noteH = notes.length ? 30 * Sb + (notes.length - 1) * 9 * Sb +
+        notes.reduce((h, lines) => h + lines.length * noteLH, 0) : 0;
+      const total = HEADER_H + 22 * S + metaRow + bodyH + noteH + footH;
       return { S: S, Sb: Sb, HEADER_H: HEADER_H, PADX: PADX, cw: cw, fsBody: fsBody, lhBody: lhBody,
+               notes, noteH, noteLH, noteFont, noteBold,
                fB: fB, fBB: fBB, paras: paras, bodyH: bodyH, chipH: chipH, metaRow: metaRow,
                codeH: codeH, footH: footH, total: total };
     }
@@ -1095,7 +1045,7 @@
     let y = P.HEADER_H + 22 * S;
     od.save();
     od.beginPath();
-    od.rect(0, P.HEADER_H, PW, Math.max(1, footY - 10 * S - P.HEADER_H));
+    od.rect(0, P.HEADER_H, PW, Math.max(1, footY - P.noteH - 10 * S - P.HEADER_H));
     od.clip();
 
     const fChip = font(13.5 * S, 600);
@@ -1104,7 +1054,7 @@
     let cx = P.PADX;
 
     /* 位阶框 */
-    const tierTxt = 'Tier ' + tier;
+    const tierTxt = tier === 5 ? 'LEGENDARY' : tierLabel(tier);
     const wTier = tw(fChip, tierTxt) + chipPad * 2;
     od.fillStyle = 'rgba(10,12,9,0.34)';
     od.beginPath();
@@ -1113,7 +1063,16 @@
     od.font = fChip;
     od.fillStyle = tColor;
     od.textAlign = 'left';
-    od.fillText(tierTxt, cx + chipPad, y + (P.chipH - (mtC.asc + mtC.desc)) / 2 + mtC.asc);
+    const tierY = y + (P.chipH - (mtC.asc + mtC.desc)) / 2 + mtC.asc;
+    if (tier === 5) {
+      od.save();
+      od.strokeStyle = '#0d0c09';
+      od.lineWidth = 3 * S;
+      od.lineJoin = 'round';
+      od.strokeText(tierTxt, cx + chipPad, tierY);
+      od.restore();
+    }
+    od.fillText(tierTxt, cx + chipPad, tierY);
     cx += wTier + 9 * S;
 
     /* 标签框 */
@@ -1161,48 +1120,46 @@
     }
     od.restore();
 
-    /* ---- 页脚 ---- */
-    if (st.codename) {
+    if (P.notes.length) {
+      od.save();
+      od.shadowColor = 'rgba(0,0,0,.65)';
+      od.shadowBlur = P.Sb * 1.2;
+      od.shadowOffsetY = P.Sb * .55;
+      y = footY - P.noteH + 30 * P.Sb;
+      P.notes.forEach((lines, i) => {
+        if (i) y += 9 * P.Sb;
+        drawLines(od, lines, P.PADX, y, P.noteLH, '#C6C6C6', '#C6C6C6',
+          { font: P.noteFont, boldFont: P.noteBold });
+        y += lines.length * P.noteLH;
+      });
+      od.restore();
+    } else if (st.codename) {
       const fC = font(14 * S, 500);
       const lines = wrap(st.codename, fC, fC, P.cw);
       drawLines(od, lines, P.PADX, footY, 14 * S * 1.32, 'rgba(198,198,198,0.92)', C.descHigh, { font: fC });
-    }
-
-    /* ---- 两个标志撑版面 ---- */
-    const freeTop = y + 26 * S;
-    const freeBottom = footY - 16 * S;
-    const freeH = freeBottom - freeTop;
-    const markImg = IMAGES['dlh_mark'];
-    const wordImg = IMAGES['dlh_word'];
-    if (markImg && wordImg && freeH > 60 * S) {
-      /* 按剩余高度反算徽记边长，能放下就徽记 + 字样一起出场 */
-      const E = Math.min((freeH - 18 * S) / 1.36, PW * 0.72);
-      if (E >= 46 * S) {
-        const wordW = E * 0.88;
-        const wordH = wordW * 310 / 772;
-        const blockH = E + 18 * S + wordH;
-        const by = freeTop + (freeH - blockH) * 0.56;
-        od.save();
-        od.globalAlpha = 0.3;
-        od.drawImage(markImg, (PW - E) / 2, by, E, E);
-        od.globalAlpha = 0.55;
-        od.drawImage(wordImg, (PW - wordW) / 2, by + E + 18 * S, wordW, wordH);
-        od.restore();
-      } else if (wordImg && freeH > 34 * S) {
-        const wordW = Math.min(PW * 0.42, freeH * 2.6);
-        const wordH = wordW * 310 / 772;
-        od.save();
-        od.globalAlpha = 0.24;
-        od.drawImage(wordImg, (PW - wordW) / 2, freeBottom - wordH, wordW, wordH);
-        od.restore();
-      }
     }
 
     endPaper(ctx, od, st, backer);
     return { overflow: overflow, k: k };
   }
 
+  /* FIREARMS */
+
+  function cardSize(card) {
+    return card.mode === 'gun' ? [CARD_H,CARD_W] : [CARD_W,CARD_H];
+  }
+
   function paintCard(ctx, st) {
+    const [w,h] = cardSize(st);
+    for (const surface of [ctx.canvas,off]) {
+      if (surface.width !== w) surface.width = w;
+      if (surface.height !== h) surface.height = h;
+    }
+    if (ctx.canvas === canvas && preview3D) preview3D.sync(st);
+    if (ctx.canvas === canvas && $('.canvas-wrap')?.classList.contains('magnified')) {
+      canvas.style.width = w * Number($('.zoom .on').dataset.zoom) / 100 + 'px';
+    }
+    if (st?.mode === 'gun') return paintGun(ctx, st);
     if (st && st.mode === 'dlh') return paintDLH(ctx, st);
     return paintWiki(ctx, st);
   }
@@ -1278,6 +1235,7 @@
   const $ = s => document.querySelector(s);
   const canvas = document.getElementById('card');
   const ctx = canvas.getContext('2d');
+  let preview3D;
   let lastInfo = { overflow: false, k: 1 };
 
   let rafPending = false;
@@ -1286,6 +1244,7 @@
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
+      if (store.active < 0) return;
       try {
         lastInfo = paintCard(ctx, state);
         updateStatus();
@@ -1299,11 +1258,12 @@
   function updateStatus() {
     const el = $('#status');
     if (!el) return;
-    const theme = THEMES[state.theme];
+    const theme = THEMES[state.mode === 'gun' ? 'weapon' : state.theme];
+    $('#stage').style.setProperty('--glint',theme.accent);
     el.className = 'pill' + (lastInfo.overflow ? ' warn' : '');
     el.innerHTML = '<i class="dot"></i>' + (lastInfo.overflow
-      ? '内容超出 · 已缩放至 ' + Math.round(lastInfo.k * 100) + '%'
-      : '就绪 · ' + (state.mode === 'dlh' ? 'Deadlock Heart' : theme.cn) + ' · 1500×2100');
+      ? (state.mode === 'gun' ? '内容超出 · 请精简标签或效果' : '内容超出 · 已缩放至 ' + Math.round(lastInfo.k * 100) + '%')
+      : '就绪 · ' + (state.mode === 'dlh' ? '异锁领域卡' : state.mode === 'gun' ? '枪械' : theme.cn) + ' · ' + cardSize(state).join('×'));
   }
 
   function toast(msg) {
@@ -1317,10 +1277,6 @@
   /* =========================================================
      面板
      ========================================================= */
-  function iconThumbs() {
-    return ['p_weapon_runed_gauntlets', 'p_spirit_omnicharge_signet', 'p_vitality_eternal_gift'];
-  }
-
   /* 图标库的筛选状态（不进 state，避免污染工程文件） */
   let pickerTab = '';
   let pickerQuery = '';
@@ -1353,8 +1309,8 @@
     if (q) pool = PRESETS.filter(x => x.n.toLowerCase().indexOf(q) >= 0);
     let html = '';
     for (const it of pool) {
-      html += '<div class="pk' + (state.iconSrc === it.k ? ' on' : '') + '" data-act="icon" data-src="' + it.k + '" title="' + esc(it.n) + '">' +
-        '<img src="' + (IMG[it.k] || '') + '" alt="" loading="lazy"><span>' + esc(it.n) + '</span></div>';
+      html += '<button class="pk' + (state.iconSrc === it.k ? ' on' : '') + '" data-act="icon" data-src="' + it.k + '" title="' + esc(it.n) + '">' +
+        '<img src="' + (IMG[it.k] || '') + '" alt="" loading="lazy"><span>' + esc(it.n) + '</span></button>';
     }
     box.innerHTML = html || '<div class="pk-empty">没有匹配的图标</div>';
   }
@@ -1381,14 +1337,14 @@
     for (const k in THEMES) {
       const list = presetsOf(k);
       html += '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-act="pick-tab" data-tab="' + k + '">' +
-        THEMES[k].cn + '<i>' + list.length + '</i></button>';
+        themeIcon(k) + THEMES[k].cn + '<i>' + list.length + '</i></button>';
     }
     html += '</div>';
-    html += '<input type="search" class="pk-search" id="pkSearch" data-picker="q" value="' + esc(pickerQuery) + '" placeholder="搜索名字，如 Sword / 剑">';
+    html += '<input type="search" class="pk-search" id="pkSearch" data-picker="q" value="' + esc(pickerQuery) + '" placeholder="搜索全部图标，如 Gauntlet" aria-label="搜索预设图标">';
     html += '<div class="pk-grid" id="pkGrid">';
     for (const it of pool) {
-      html += '<div class="pk' + (st.iconSrc === it.k ? ' on' : '') + '" data-act="icon" data-src="' + it.k + '" title="' + esc(it.n) + '">' +
-        '<img src="' + (IMG[it.k] || '') + '" alt="" loading="lazy"><span>' + esc(it.n) + '</span></div>';
+      html += '<button class="pk' + (st.iconSrc === it.k ? ' on' : '') + '" data-act="icon" data-src="' + it.k + '" title="' + esc(it.n) + '">' +
+        '<img src="' + (IMG[it.k] || '') + '" alt="" loading="lazy"><span>' + esc(it.n) + '</span></button>';
     }
     if (!pool.length) html += '<div class="pk-empty">没有匹配的图标</div>';
     html += '</div></div>';
@@ -1400,37 +1356,41 @@
   function dlhPanelHTML(st) {
     const theme = THEMES[st.theme] || THEMES.weapon;
     let html = '';
-    html += '<section class="sec"><h2>Deadlock Heart <span class="cn">TRPG</span></h2>';
-    html += '<div class="field"><label>名称</label><input type="text" data-bind="title" value="' + esc(st.title) + '" placeholder="治疗仪式"></div>';
+    html += '<section class="sec"><h2>异锁领域卡 <span class="cn">TRPG</span></h2>';
+    html += '<div class="field"><label>名称</label><input type="text" data-bind="title" value="' + esc(st.title) + '" placeholder="卡牌名称"></div>';
 
     html += '<div class="field"><label>Tier <span class="sub">角标档位</span></label><div class="tier-row">';
     for (const t of TIERS) {
-      html += '<button class="tier-btn' + (Number(st.dlhTier) === t.n ? ' on' : '') + '" data-act="tier" data-n="' + t.n + '" style="--tc:' + t.color + '">Tier ' + t.n + '</button>';
+      html += '<button class="tier-btn' + (Number(st.dlhTier) === t.n ? ' on' : '') + '" data-act="tier" data-n="' + t.n + '" style="--tc:' + t.color + '">' + tierLabel(t.n) + '</button>';
     }
     html += '</div></div>';
 
     const kind = DLH_KINDS.indexOf(st.dlhKind) >= 0 ? st.dlhKind : '法术';
-    html += '<div class="field"><label>标签 <span class="sub">固定 异锁 + 后缀</span></label>';
+    html += '<div class="field"><label>类型</label>';
     html += '<div class="tag-edit"><span class="tag-fixed">异锁</span>';
     html += '<select data-bind="dlhKind">' + DLH_KINDS.map(k => '<option value="' + k + '"' + (kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>';
     html += '</div></div>';
-    html += '<div class="tag-preview">｜异锁｜' + esc(theme.tag || theme.cn) + '｜' + esc(kind) + '｜</div>';
 
     const autoEn = isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '';
     html += '<div class="field"><label>英文名 <span class="sub">留空则自动取图标英文名</span></label>' +
-      '<input type="text" data-bind="dlhEn" value="' + esc(st.dlhEn) + '" placeholder="' + esc(autoEn || 'Ritual of Mending') + '"></div>';
+      '<input type="text" data-bind="dlhEn" value="' + esc(st.dlhEn) + '" placeholder="' + esc(autoEn) + '"></div>';
 
+    const selected = dlhEffects(st);
+    html += '<div class="field"><label>页脚效应标签</label><div class="effect-tags" role="group" aria-label="效应标签">' +
+      Object.entries(DLH_EFFECTS).map(([name, rule]) =>
+        `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}">${name}</button>`
+      ).join('') + '</div></div>';
     html += '<div class="field"><label>正文 <span class="sub">空行分段，**加粗**</span></label>';
-    html += '<textarea data-bind="dlhBody" rows="11" placeholder="当你或近距离内的一名盟友……">' + esc(st.dlhBody) + '</textarea></div>';
+    html += '<textarea data-bind="dlhBody" rows="11" placeholder="输入卡牌正文">' + esc(st.dlhBody) + '</textarea></div>';
     html += '</section>';
-    html += '<section class="sec"><h2>图标 <span class="cn">Icon</span></h2>' + iconBlockHTML(st) + '</section>';
     return html;
   }
 
-  /* 卡片库顺序：装备卡按手动顺序在前，DLH 卡跟在后面并按 Tier 1→5 自动排序 */
+  /* 卡片库顺序：装备卡按手动顺序在前，异锁领域卡跟在后面并按 Tier 1→4、Legendary 自动排序 */
   function orderedCards() {
     return store.cards
       .map((c, i) => ({ c: c, i: i }))
+      .filter(({c}) => visibleCard(c))
       .sort((a, b) => {
         const da = a.c.mode === 'dlh' ? 1 : 0;
         const db = b.c.mode === 'dlh' ? 1 : 0;
@@ -1446,58 +1406,81 @@
 
   /* 卡片库 / 拼盘列表里的小徽章：类别用类别色，位阶用档位色单独一个框 */
   function cardBadges(c, small) {
+    if (c.mode === 'gun') return '<span class="lib-tag th-weapon">枪械</span>';
     const th = THEMES[c.theme] || THEMES.weapon;
     const isDlh = c.mode === 'dlh';
     const t = Math.max(1, Math.min(5, parseInt(c.dlhTier, 10) || 1));
     let h = '<span class="lib-tag th-' + (THEMES[c.theme] ? c.theme : 'weapon') + '">' + (th.tag || th.cn) + '</span>';
-    if (isDlh) h += '<span class="lib-tier" style="--tc:' + tierColor(t) + '">T' + t + '</span>';
+    if (isDlh) h += '<span class="lib-tier' + (t === 5 ? ' legendary' : '') + '" style="--tc:' + tierColor(t) + '">' + tierLabel(t, true) + '</span>';
     return h;
   }
 
-  function renderPanel() {
-    const st = state;
+  let editing = 'face', libFilter = 'all';
+  function editorView(view) {
+    $('#app').dataset.view = view;
+    document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed',b.dataset.view === view));
+  }
+  function editorPart(part, reset = true) {
+    const effects = state.mode !== 'dlh';
+    $('#editTabs [data-part="effects"]').textContent = state.mode === 'gun' ? '标签' : '能力';
+    $('#editTabs [data-part="icon"]').textContent = state.mode === 'gun' ? '插画' : '图标';
+    $('#editTabs [data-part="effects"]').hidden = !effects;
+    editing = !effects && part === 'effects' ? 'face' : part;
+    document.querySelectorAll('#editTabs button').forEach(b => b.setAttribute('aria-pressed',b.dataset.part === editing));
+    for (const section of $('#panel').children) {
+      section.hidden = (section.dataset.part || 'face') !== editing ||
+        (section.id === 'codeFooter' && state.mode === 'dlh' && dlhEffects(state).length > 0);
+    }
+    if (reset) $('#panel').scrollTop = 0;
+  }
+  function renderLibrary(reveal = false) {
+    const list = $('#libraryList'), oldScroll = list.scrollTop;
+    const q = $('#libSearch').value.trim().toLowerCase();
+    const available = orderedCards();
+    const filtered = available.filter(({c}) =>
+      (libFilter === 'all' || libFilter === c.mode) &&
+      (!q || (c.mode === 'gun' ? [c.title,c.gunModel,c.gunGroup,c.gunTags] : [c.title,c.dlhEn,isPreset(c.iconSrc) && PRESET_BY_KEY[c.iconSrc].n,c.codename,c.mode === 'dlh' && c.dlhEffects]).some(x => x && String(x).toLowerCase().includes(q))));
+    $('#libCount').textContent = (filtered.length === available.length ? '' : filtered.length + ' / ') + available.length + ' 张';
+    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',b.dataset.filter === libFilter));
+    $('#library [data-act=lib-del]').disabled = !available.length;
+    list.innerHTML = filtered.map(({c,i}) => {
+      const th = c.mode === 'gun' ? THEMES.weapon : THEMES[c.theme] || THEMES.weapon;
+      const src = cardImageData(c) && /^custom:/.test(cardImage(c)) ? cardImageData(c) : IMG[cardImage(c)];
+      const icon = src ? `<img loading="lazy" src="${esc(src)}" alt="">` : glyph('cards');
+      const move = c.mode === 'dlh' ? '' : `<div class="lib-move">
+        <button data-act="lib-up" data-i="${i}" title="上移">↑</button>
+        <button data-act="lib-down" data-i="${i}" title="下移">↓</button></div>`;
+      return `<div class="entry">
+        <button class="lib-item${i===store.active?' on':''}" aria-pressed="${i===store.active}" data-act="lib-open" data-i="${i}">
+          <span class="thumb${c.mode==='gun'?' gun-thumb':''}" style="background:${th.bg};color:${th.accent}">${icon}</span>
+          <span class="lib-detail"><span class="lib-name">${esc(c.title || '未命名')}</span>
+          <span class="lib-meta">${cardBadges(c)} ${c.mode === 'dlh' ? esc(c.dlhKind) : c.mode === 'gun' ? esc(c.gunGroup) : '装备卡'}</span></span>
+        </button>${move}</div>`;
+    }).join('') || '<p class="no-card">没有匹配的卡片</p>';
+    list.scrollTop = oldScroll;
+    if (reveal) list.querySelector('.on')?.scrollIntoView({block:'nearest'});
+  }
+  function confirmEdit(title, action) {
+    const dialog = $('#confirmCard'), original = state;
+    dialog.querySelector('h2').textContent = title;
+    dialog.querySelector('p').textContent = '当前卡片「' + (state.title || '未命名') + '」';
+    dialog.returnValue = '';
+    dialog.onclose = () => {
+      if (dialog.returnValue !== 'ok') return;
+      if (state !== original) return toast('卡库已更改，请重新操作');
+      action();
+    };
+    dialog.showModal();
+  }
+  function standardPanel(st) {
     const theme = THEMES[st.theme];
-    const p = $('#panel');
-
     let html = '';
-
-    /* 卡片库 */
-    html += '<section class="sec"><h2>卡片库 <span class="cn">Library · ' + store.cards.length + ' 张</span></h2><div class="lib">';
-    orderedCards().forEach(e => {
-      const c = e.c, i = e.i;
-      const on = i === store.active;
-      const th = THEMES[c.theme] || THEMES.weapon;
-      const mv = c.mode === 'dlh'
-        ? ''
-        : '<b class="lib-x lib-mv" data-act="lib-up" data-i="' + i + '" title="上移">↑</b>' +
-          '<b class="lib-x lib-mv" data-act="lib-down" data-i="' + i + '" title="下移">↓</b>';
-      html += '<div class="lib-item' + (on ? ' on' : '') + '" data-act="lib-open" data-i="' + i + '">' +
-        '<i class="lib-dot" style="background:' + th.swatch + '"></i>' +
-        '<span class="lib-name">' + esc(c.title || '未命名') + '</span>' +
-        cardBadges(c) + mv +
-        '<b class="lib-x" data-act="lib-del" data-i="' + i + '" title="删除这张">✕</b>' +
-        '</div>';
-    });
-    html += '</div>';
-    html += '<div class="tools-inline" style="margin-top:8px">' +
-      '<button class="btn sm" data-act="lib-new" data-mode="wiki">＋ 装备卡</button>' +
-      '<button class="btn sm" data-act="lib-new" data-mode="dlh">＋ DLH 卡</button>' +
-      '<button class="btn sm ghost" data-act="lib-dup">＋ 复制当前</button></div>';
-    html += '<div class="hint">改动自动保存，点一行即可切换；✕ 删除该卡。</div></section>';
-
-    /* 模式 */
-    html += '<section class="sec"><h2>模式 <span class="cn">Mode</span></h2><div class="modes">';
-    html += '<button class="mode-btn' + (st.mode === 'dlh' ? '' : ' on') + '" data-act="mode" data-mode="wiki">装备卡</button>';
-    html += '<button class="mode-btn' + (st.mode === 'dlh' ? ' on' : '') + '" data-act="mode" data-mode="dlh">Deadlock Heart</button>';
-    html += '</div></section>';
-
     /* 模板 */
-    html += '<section class="sec"><h2>模板 <span class="cn">卡片类型</span></h2><div class="themes">';
+    html += '<section class="sec"><h2>主题</h2><div class="themes">';
     for (const k in THEMES) {
       const t = THEMES[k];
-      html += '<div class="theme-btn' + (st.theme === k ? ' on' : '') + '" data-act="theme" data-theme="' + k + '">' +
-        '<div class="sw" style="background:' + t.bg + '"><i style="background:radial-gradient(ellipse at 30% 20%, ' + t.swatch + ', ' + t.bg + ' 70%)"></i></div>' +
-        '<div class="t">' + t.cn + '</div><div class="e">' + t.en + '</div></div>';
+      html += `<button class="theme-btn${st.theme===k?' on':''}" style="--tone:${t.accent};--base:${t.bg}" data-act="theme" data-theme="${k}">
+        ${themeIcon(k)}${t.cn}</button>`;
     }
     html += '</div></section>';
 
@@ -1507,12 +1490,11 @@
 
     /* 基本信息 */
     html += '<section class="sec"><h2>基本信息 <span class="cn">Header</span></h2>';
-    html += '<div class="field"><label>名称</label><input type="text" data-bind="title" value="' + esc(st.title) + '" placeholder="Runed Gauntlets"></div>';
+    html += '<div class="field"><label>名称</label><input type="text" data-bind="title" value="' + esc(st.title) + '" placeholder="卡牌名称"></div>';
     html += '<div class="row">';
     html += '<div class="field" style="flex:1 1 auto"><label>品质</label><input type="text" data-bind="rarityText" value="' + esc(st.rarityText) + '" placeholder="Legendary"></div>';
     html += '<div class="field" style="flex:0 0 auto"><label>颜色</label><input type="color" data-bind="rarityColor" value="' + st.rarityColor + '"></div>';
     html += '</div>';
-    html += iconBlockHTML(st);
     html += '<div class="row">';
     html += '<div class="field" style="flex:1 1 auto"><label>角标（可选）</label><input type="text" data-bind="badgeText" value="' + esc(st.badgeText) + '" placeholder="ENHANCED"></div>';
     html += '<div class="field" style="flex:0 0 auto"><label>颜色</label><input type="color" data-bind="badgeColor" value="' + st.badgeColor + '"></div>';
@@ -1524,7 +1506,7 @@
     html += '</section>';
 
     /* 属性行 */
-    html += '<section class="sec"><h2>属性行 <span class="cn">Base stats</span></h2><div class="slist" id="statList">';
+    html += '<section class="sec" data-part="effects"><h2>属性行 <span class="cn">Base stats</span></h2><div class="slist" id="statList">';
     st.stats.forEach((s, i) => {
       html += '<div class="srow"><span class="num">' + (i + 1) + '</span>' +
         '<input type="text" data-stat="' + i + '" value="' + esc(s) + '" placeholder="+30% Melee Damage">' +
@@ -1538,7 +1520,7 @@
     html += '<div class="hint">用 <code>**文字**</code> 包住的部分会以高亮色显示。</div></section>';
 
     /* 能力块 */
-    html += '<section class="sec"><h2>被动 / 主动 <span class="cn">' + st.blocks.length + ' 组</span></h2><div class="blocks">';
+    html += '<section class="sec" data-part="effects"><h2>被动 / 主动 <span class="cn">' + st.blocks.length + ' 组</span></h2><div class="blocks">';
     st.blocks.forEach((b, bi) => {
       html += '<div class="block">';
       html += '<div class="block-head">';
@@ -1577,12 +1559,46 @@
 
     }
 
+    html += '<section class="sec" data-part="icon"><h2>图标</h2>' + iconBlockHTML(st) + '</section>';
     /* 页脚 */
-    html += '<section class="sec"><h2>页脚 <span class="cn">Footer</span></h2>';
+    html += '<section id="codeFooter" class="sec" data-part="type"><h2>页脚 <span class="cn">Footer</span></h2>';
     html += '<div class="field"><label>开发代号 / 备注行</label><input type="text" data-bind="codename" value="' + esc(st.codename) + '" placeholder="Development name: upgrade_xxx"></div></section>';
 
+    return html;
+  }
+
+  function renderPanel() {
+    const st = state;
+    $('#app').classList.toggle('empty-library', store.active < 0);
+    $('[data-top="grant"]').hidden = st.mode === 'gun' || store.active < 0;
+    const p = $('#panel');
+    if (store.active < 0) {
+      p.replaceChildren();
+      renderLibrary();
+      return;
+    }
+    const changed = p.dataset.card !== st.id;
+    const iconScroll = $('#pkGrid')?.scrollTop || 0;
+    if (changed) {
+      p.dataset.card = st.id;
+      p.scrollTop = 0;
+      pickerTab = st.theme;
+      pickerQuery = '';
+    }
+    renderLibrary(changed);
+    let html = '';
+
+    /* 模式 */
+    html += '<section class="sec"><h2>卡片模式</h2><div class="modes">';
+    if (EQUIPMENT_ENABLED) html += '<button class="mode-btn' + (st.mode === 'wiki' ? ' on' : '') + '" data-act="mode" data-mode="wiki">装备卡</button>';
+    html += '<button class="mode-btn' + (st.mode === 'dlh' ? ' on' : '') + '" data-act="mode" data-mode="dlh">异锁领域卡</button>';
+    html += '<button class="mode-btn' + (st.mode === 'gun' ? ' on' : '') + '" data-act="mode" data-mode="gun">枪械卡</button>';
+    html += '</div></section>';
+
+    html += st.mode === 'gun' ? gunPanel(st) : standardPanel(st);
+
     /* 排版 */
-    html += '<section class="sec"><h2>排版 <span class="cn">Type</span></h2>';
+    html += '<section class="sec" data-part="type"><h2>排版 <span class="cn">Type</span></h2>';
     html += '<div class="row" style="margin-bottom:10px">';
     html += '<div class="field" style="flex:1 1 auto"><label>中文字体</label><select data-bind="cjkFont">';
     for (const k in FONT_SETS) html += '<option value="' + k + '"' + (st.cjkFont === k ? ' selected' : '') + '>' + FONT_SETS[k].cn + '（' + k + '）</option>';
@@ -1591,18 +1607,17 @@
     html += '<label class="switch" style="margin-top:10px"><input type="checkbox" data-bind="fullBleed"' + (st.fullBleed ? ' checked' : '') + '><span class="track"></span><span class="lbl">满版（不留边、无投影）</span></label>';
     html += '<div class="field" style="margin-top:12px"><label>内容大小 <b id="densVal" style="color:#ffd277">' + Math.round((Number(st.density)||1)*100) + '%</b></label>' +
       '<input type="range" min="85" max="115" step="1" value="' + Math.round((Number(st.density)||1)*100) + '" data-range="density" style="width:100%"></div>';
-    if (st.mode === 'dlh') {
-      html += '<div class="hint">正文短的时候，圆形徽记与 DEADLOCK HEART 字样会自动放大填满下方空区，不会留大片空白。</div>';
-    } else {
+    if (st.mode === 'wiki') {
       html += '<div class="hint">中文用 SGH，英文与符号用 Oracle（VALVE Oracle），与 wiki 保持同一套字形。</div>';
     }
     html += '</section>';
 
     /* 导出 */
-    html += '<section class="sec"><h2>导出 <span class="cn">Export</span></h2>';
+    html += '<section class="sec" data-part="sheet"><h2>导出 <span class="cn">Export</span></h2>';
     html += '<label class="switch"><input type="checkbox" data-global="bgBlack"' + (BG_BLACK ? ' checked' : '') + '><span class="track"></span><span class="lbl">导出带黑底（单张与拼盘共用）</span></label>';
     html += '<div class="field" style="margin-top:12px"><label>拼盘导出 <span class="sub">多张合成一张</span></label>';
-    const pickAll = store.cards.filter(c => sheetSel[c.id] !== false);
+    const options = orderedCards();
+    const pickAll = options.filter(({c}) => sheetSel[c.id] !== false);
     const pickCount = Math.min(pickAll.length, SHEET_COUNT);
     html += '<div class="sheet-head">';
     html += '<select id="sheetCount">' + [4, 6, 8, 9, 12].map(n => '<option value="' + n + '"' + (n === SHEET_COUNT ? ' selected' : '') + '>' + n + ' 张</option>').join('') + '</select>';
@@ -1610,14 +1625,14 @@
     const rSel = pickRows(pickCount, SHEET_ROWS);
     html += '<select id="sheetRows">' + rOk.map(n => '<option value="' + n + '"' + (n === rSel ? ' selected' : '') + '>' + n + ' 行</option>').join('') + '</select>';
     html += '</div>';
-    html += '<div class="sheet-head" style="grid-template-columns:1fr"><span class="sheet-pick">勾选 <b>' + pickAll.length + '</b> / ' + store.cards.length + ' 张，本次排 <b>' + pickCount + '</b> 张</span></div>';
+    html += '<div class="sheet-head" style="grid-template-columns:1fr"><span class="sheet-pick">勾选 <b>' + pickAll.length + '</b> / ' + options.length + ' 张，本次排 <b>' + pickCount + '</b> 张</span></div>';
     html += '<div class="sheet-bar"><button class="btn sm ghost" data-act="sheet-all">全选</button>' +
       '<button class="btn sm ghost" data-act="sheet-none">清空</button></div>';
     html += '<div class="lib sheet-list">';
-    orderedCards().forEach(e => {
+    options.forEach(e => {
       const c = e.c;
       const on = sheetSel[c.id] !== false;
-      const th = THEMES[c.theme] || THEMES.weapon;
+      const th = c.mode === 'gun' ? THEMES.weapon : THEMES[c.theme] || THEMES.weapon;
       html += '<label class="sheet-item' + (on ? ' on' : '') + '">' +
         '<input type="checkbox" data-sheet="' + esc(c.id) + '"' + (on ? ' checked' : '') + '>' +
         '<i class="lib-dot" style="background:' + th.swatch + '"></i>' +
@@ -1630,6 +1645,16 @@
     html += '<div class="hint" id="sheetInfo">' + sheetInfo(pickCount, rSel) + '</div></div></section>';
 
     p.innerHTML = html;
+    editorPart(editing,false);
+    if (!changed && $('#pkGrid')) $('#pkGrid').scrollTop = iconScroll;
+    for (const field of p.querySelectorAll('.field')) {
+      const label = field.querySelector(':scope > label:not(.switch)');
+      const input = field.querySelector('input[data-bind],textarea[data-bind],select[data-bind]');
+      if (label && input) {
+        input.id = 'edit-' + input.dataset.bind;
+        label.htmlFor = input.id;
+      }
+    }
   }
 
   function iconSelectHTML(cur, attrs) {
@@ -1647,8 +1672,20 @@
 
   /* ---------- 交互 ---------- */
   function bindPanel() {
-    const p = $('#panel');
-
+    const p = $('#workspace');
+    $('#libSearch').oninput = () => renderLibrary();
+    editorView('edit');
+    $('#views').onclick = e => {
+      if (e.target.dataset.view) editorView(e.target.dataset.view);
+    };
+    $('#editTabs').onclick = e => {
+      if (e.target.dataset.part) editorPart(e.target.dataset.part);
+    };
+    $('.shelf-filter').onclick = e => {
+      if (!e.target.dataset.filter) return;
+      libFilter = e.target.dataset.filter;
+      renderLibrary();
+    };
     p.addEventListener('input', e => {
       const t = e.target;
       if (t.dataset.picker === 'q') {
@@ -1660,10 +1697,19 @@
         const k = t.dataset.bind;
         state[k] = t.type === 'checkbox' ? t.checked : t.value;
         if (k === 'cjkFont') { _wc.clear(); _mtc.clear(); }
+        if (state.mode === 'gun' && (k.startsWith('gun') || k === 'title')) {
+          $('#gunPreset').value = '';
+          if (k === 'gunTags') {
+            const selected = gunTags(state);
+            p.querySelectorAll('[data-tag]').forEach(b => b.setAttribute('aria-pressed',selected.includes(b.dataset.tag)));
+          }
+          if (k !== 'title') renderLibrary();
+        }
         if (k === 'title') {
           /* 卡片库里的名字跟着实时变，但不动输入框焦点 */
-          const el = document.querySelector('.lib-item.on .lib-name');
-          if (el) el.textContent = t.value || '未命名';
+          renderLibrary();
+          const label = document.querySelectorAll('.sheet-item .lib-name')[orderedCards().findIndex(e => e.i === store.active)];
+          if (label) label.textContent = t.value || '未命名';
         }
         scheduleRender();
         return;
@@ -1692,6 +1738,23 @@
 
     p.addEventListener('change', e => {
       const t = e.target;
+      if (t.id === 'gunPreset') {
+        if (!t.value) return;
+        const i = +t.value;
+        const preset = GUNS[i];
+        const apply = () => {
+          Object.assign(state,preset || blankGun());
+          delete state.gunData;
+          renderPanel();
+          scheduleRender();
+        };
+        if (gunPresetIndex(state) >= 0 || isBlankGun(state)) apply();
+        else {
+          t.value = '';
+          confirmEdit('用「'+(preset?.title || '空白枪械卡')+'」替换当前枪械？',apply);
+        }
+        return;
+      }
       if (t.tagName === 'SELECT' && t.dataset.bind) {
         state[t.dataset.bind] = t.value;
         if (t.dataset.bind === 'cjkFont') { _wc.clear(); _mtc.clear(); }
@@ -1710,19 +1773,16 @@
       }
       if (t.dataset.sheet) {
         sheetSel[t.dataset.sheet] = t.checked;
-        const n = store.cards.filter(c => sheetSel[c.id] !== false).length;
-        const info = document.getElementById('sheetInfo');
-        if (info) info.textContent = sheetInfo(n, pickRows(n, SHEET_ROWS));
-        const pick = document.querySelector('.sheet-pick b');
-        if (pick) pick.textContent = n;
-        const lab = t.closest('.sheet-item');
-        if (lab) lab.classList.toggle('on', t.checked);
+        const list = $('.sheet-list');
+        const scroll = list.scrollTop;
+        renderPanel();
+        $('.sheet-list').scrollTop = scroll;
         return;
       }
       if (t.id === 'sheetCount' || t.id === 'sheetRows') {
         if (t.id === 'sheetCount') SHEET_COUNT = parseInt(t.value, 10) || 8;
         else SHEET_ROWS = parseInt(t.value, 10) || 2;
-        const total = store.cards.filter(c => sheetSel[c.id] !== false).length;
+        const total = store.cards.filter(c => visibleCard(c) && sheetSel[c.id] !== false).length;
         const n = Math.min(total, SHEET_COUNT);
         const info = document.getElementById('sheetInfo');
         if (info) info.textContent = sheetInfo(n, pickRows(n, SHEET_ROWS));
@@ -1754,32 +1814,62 @@
           setTheme(btn.dataset.theme);
           renderPanel(); scheduleRender(); break;
         }
+        case 'dlh-effect': {
+          const tag = btn.dataset.tag, selected = dlhEffects(state);
+          const active = selected.includes(tag);
+          state.dlhEffects = active ? selected.filter(name => name !== tag) : [...selected, tag];
+          btn.setAttribute('aria-pressed', !active);
+          renderLibrary(); scheduleRender(); break;
+        }
+        case 'gun-tag': {
+          const tag = btn.dataset.tag, tags = gunTags(state);
+          state.gunTags = (tags.includes(tag) ? tags.filter(x=>x!==tag) : [...tags,tag]).join(' ');
+          btn.setAttribute('aria-pressed',!tags.includes(tag));
+          $('[data-bind="gunTags"]').value = state.gunTags;
+          $('#gunPreset').value = '';
+          renderLibrary(); scheduleRender(); break;
+        }
+        case 'gun-art':
+          state.gunArt = btn.dataset.art;
+          delete state.gunData;
+          renderPanel(); scheduleRender(); break;
         case 'mode': {
           const m = btn.dataset.mode;
-          if (m === state.mode) break;
+          if (m === state.mode || !visibleCard({mode:m})) break;
+          if (m === 'gun' && state.gunArt == null) {
+            Object.assign(state, blankGun(), {title:state.title,theme:state.theme});
+          }
           state.mode = m;
+          ensureIconData().then(scheduleRender);
           renderPanel(); scheduleRender(); break;
         }
         case 'tier':
           state.dlhTier = parseInt(btn.dataset.n, 10) || 1;
           renderPanel(); scheduleRender(); break;
         case 'lib-open':
+          editorView('edit');
           openCard(+btn.dataset.i); break;
         case 'lib-del':
-          delCard(+btn.dataset.i); break;
+          confirmEdit('删除当前卡片？',() => delCard(store.active)); break;
         case 'lib-dup':
-          dupCard(); break;
+          libFilter = 'all'; $('#libSearch').value = '';
+          editorView('edit'); dupCard(); break;
         case 'lib-up':
           moveCard(+btn.dataset.i, -1); break;
         case 'lib-down':
           moveCard(+btn.dataset.i, 1); break;
+        case 'import':
+          editorView('edit');
+          editing = 'face';
+          libFilter = 'all';
+          $('#libSearch').value = '';
+          importJSON();
+          break;
         case 'lib-new': {
           const md = btn.dataset.mode;
-          if (md === 'dlh') {
-            addCard({ mode: 'dlh', title: '', dlhEn: '', dlhTags: '异锁', dlhTier: 1, dlhBody: '', codename: '', iconSrc: '' });
-            toast('已新建 DLH 卡');
-          }
-          else { addCard({}); toast('已新建装备卡'); }
+          libFilter = 'all'; $('#libSearch').value = '';
+          editorView('edit'); editing = 'face';
+          if (visibleCard({mode:md})) addCard(md === 'gun' ? blankGun() : {mode:md});
           break;
         }
         case 'sheet':
@@ -1794,6 +1884,8 @@
           renderPanel(); break;
         case 'pick-tab':
           pickerTab = btn.dataset.tab;
+          pickerQuery = '';
+          $('#pkGrid').scrollTop = 0;
           renderPanel();
           break;
         case 'upload':
@@ -1852,6 +1944,7 @@
 
   /* ---------- 上传图标 ---------- */
   function pickImage() {
+    const target = state, gun = target.mode === 'gun';
     const inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*';
@@ -1861,13 +1954,14 @@
       const r = new FileReader();
       r.onload = () => {
         const key = 'custom:' + Date.now();
-        IMG[key] = r.result;
-        state.iconData = r.result;
         const im = new Image();
+        im.onerror = () => toast('无法读取图片');
         im.onload = () => {
+          if (target !== state) return;
           IMAGES[key] = im;
-          state.iconSrc = key;
-          state.iconLocked = true;   /* 自定义图不再跟随主题被替换 */
+          IMG[key] = r.result;
+          if (gun) Object.assign(target,{gunArt:key,gunData:r.result});
+          else Object.assign(target,{iconSrc:key,iconData:r.result,iconLocked:true});
           renderPanel();
           scheduleRender();
         };
@@ -1896,7 +1990,7 @@
   }
 
   /* ---------- 拼盘导出：多张卡合成一张横向图（固定黑底） ---------- */
-  const SHEET_SLOT = 750;          /* 每格宽度（卡片原尺寸的一半） */
+  const SHEET_SCALE = 0.5;
   const SHEET_GAP = 22;
   const SHEET_MARGIN = 44;
 
@@ -1904,25 +1998,38 @@
   let SHEET_COUNT = 8;             /* 每张拼盘放几张 */
   let SHEET_ROWS = 2;              /* 排几行（列数由张数 ÷ 行数得出，保证横版） */
 
-  function sheetGrid(n, rows) {
-    const cnt = Math.max(1, n);
-    const r = Math.max(1, Math.min(cnt, rows));
-    const cols = Math.ceil(cnt / r);
-    const slotH = Math.round(SHEET_SLOT * CARD_H / CARD_W);
-    const w = SHEET_MARGIN * 2 + cols * SHEET_SLOT + (cols - 1) * SHEET_GAP;
-    const h = SHEET_MARGIN * 2 + r * slotH + (r - 1) * SHEET_GAP;
-    return { n: cnt, rows: r, cols: cols, w: w, h: h, land: w > h };
+  function sheetCards() {
+    return orderedCards().map(e => e.c).filter(c => sheetSel[c.id] !== false).slice(0,SHEET_COUNT);
   }
 
-  /* 只有 cols*750 > rows*1050 才是横版，按张数筛掉会变竖版的行数 */
-  function allowedRows(n) {
-    const cnt = Math.max(1, n);
-    const out = [];
-    [1, 2, 3].forEach(r => {
-      const rows = Math.max(1, Math.min(cnt, r));
-      const cols = Math.ceil(cnt / rows);
-      if (cols * SHEET_SLOT > rows * (SHEET_SLOT * CARD_H / CARD_W)) out.push(r);
+  function sheetGrid(n, rows) {
+    const cards = sheetCards();
+    const cols = Math.ceil(Math.max(1,n)/rows);
+    const slots = cards.map(card => {
+      const [w,h] = cardSize(card);
+      return {w:w*SHEET_SCALE,h:h*SHEET_SCALE};
     });
+    let y = SHEET_MARGIN, width = 0;
+    for (let i=0;i<slots.length;i+=cols) {
+      const line = slots.slice(i,i+cols);
+      const height = Math.max(...line.map(slot=>slot.h));
+      const span = line.reduce((sum,slot)=>sum+slot.w+SHEET_GAP,-SHEET_GAP);
+      width = Math.max(width,span);
+      let x = SHEET_MARGIN-span/2;
+      for (const slot of line) {
+        slot.x = x;
+        slot.y = y+(height-slot.h)/2;
+        x += slot.w+SHEET_GAP;
+      }
+      y += height+SHEET_GAP;
+    }
+    for (const slot of slots) slot.x += width/2;
+    const w = width+2*SHEET_MARGIN, h = y+SHEET_MARGIN-SHEET_GAP;
+    return {n,rows,cols,w,h,land:w>h,slots};
+  }
+
+  function allowedRows(n) {
+    const out = [1,2,3].filter(r => r<=n && sheetGrid(n,r).land);
     return out.length ? out : [1];
   }
 
@@ -1932,6 +2039,7 @@
   }
 
   function sheetInfo(n, rows) {
+    if (!n) return '请选择卡片';
     const g = sheetGrid(n, rows);
     return g.n + ' 张 · ' + g.cols + ' 列 × ' + g.rows + ' 行 · ' + g.w + '×' + g.h +
       (g.land ? '（横版）' : '（竖版）');
@@ -1940,8 +2048,9 @@
   function ensureImagesFor(list) {
     const keys = [];
     list.forEach(c => {
-      if (c.iconData && /^custom:/.test(c.iconSrc)) IMG[c.iconSrc] = c.iconData;
-      if (c.iconSrc && !IMAGES[c.iconSrc] && IMG[c.iconSrc]) keys.push(c.iconSrc);
+      const key = cardImage(c), data = cardImageData(c);
+      if (data && /^custom:/.test(key)) IMG[key] = data;
+      if (key && !IMAGES[key] && IMG[key]) keys.push(key);
     });
     const uniq = keys.filter((k, i) => keys.indexOf(k) === i);
     return Promise.all(uniq.map(k => new Promise(res => {
@@ -1953,13 +2062,12 @@
   }
 
   async function exportSheet() {
-    const list = orderedCards().map(e => e.c).filter(c => sheetSel[c.id] !== false).slice(0, SHEET_COUNT);
+    const list = sheetCards();
     if (list.length < 1) { toast('先勾选要拼的卡'); return; }
     await ensureImagesFor(list);
 
     const g = sheetGrid(list.length, pickRows(list.length, SHEET_ROWS));
-    const cols = g.cols;
-    const slotH = Math.round(SHEET_SLOT * CARD_H / CARD_W);
+
     const W = g.w;
     const H = g.h;
 
@@ -1982,10 +2090,8 @@
       const card = list[i];
       state = card;                       /* paintCard 内部会读 state 做图标兜底 */
       paintCard(tc, card);
-      const r = Math.floor(i / cols);
-      const c = i % cols;
-      sc.drawImage(tmp, SHEET_MARGIN + c * (SHEET_SLOT + SHEET_GAP),
-        SHEET_MARGIN + r * (slotH + SHEET_GAP), SHEET_SLOT, slotH);
+      const {x,y,w,h} = g.slots[i];
+      sc.drawImage(tmp,x,y,w,h);
     }
     state = prevState;
 
@@ -1995,27 +2101,31 @@
     }, 'image/png');
   }
 
-  function exportPNG() {
+  async function exportPNG() {
+    await ensureImagesFor([state]);
     paintCard(ctx, state);
-    canvas.toBlob(b => { download(b, fileName('png')); toast('已导出 PNG · 1500×2100'); }, 'image/png');
+    canvas.toBlob(b => { download(b, fileName('png')); toast('已导出 PNG · '+canvas.width+'×'+canvas.height); }, 'image/png');
   }
 
-  function exportJPG() {
+  async function exportJPG() {
+    await ensureImagesFor([state]);
     paintCard(ctx, state);
     const t = document.createElement('canvas');
-    t.width = CARD_W; t.height = CARD_H;
+    const {width:w,height:h} = canvas;
+    t.width = w; t.height = h;
     const c = t.getContext('2d');
-    const g = c.createRadialGradient(CARD_W / 2, CARD_H * 0.42, 100, CARD_W / 2, CARD_H * 0.5, CARD_H * 0.85);
+    const g = c.createRadialGradient(w / 2, h * 0.42, 100, w / 2, h * 0.5, Math.max(w,h) * 0.85);
     g.addColorStop(0, '#22252c');
     g.addColorStop(1, '#0a0b0e');
     c.fillStyle = g;
-    c.fillRect(0, 0, CARD_W, CARD_H);
+    c.fillRect(0, 0, w, h);
     c.drawImage(canvas, 0, 0);
     t.toBlob(b => { download(b, fileName('jpg')); toast('已导出 JPG · 深色底'); }, 'image/jpeg', 0.94);
   }
 
   async function copyPNG() {
     try {
+      await ensureImagesFor([state]);
       paintCard(ctx, state);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
@@ -2041,7 +2151,13 @@
       const r = new FileReader();
       r.onload = async () => {
         try {
-          const obj = readCard(JSON.parse(r.result));
+          const data = JSON.parse(r.result);
+          if (data?.format === 'DLH-cards-1' && Array.isArray(data.cards)) {
+            mergeLibrary(data);
+            return toast('已合并卡库');
+          }
+          const obj = readCard(data);
+          if (!visibleCard(obj)) return toast('装备卡功能暂未开放，当前卡未更改');
           replaceActive(obj);
           await ensureIconData();
           renderPanel(); scheduleRender();
@@ -2051,12 +2167,6 @@
       r.readAsText(f);
     };
     inp.click();
-  }
-
-  function loadSample(k) {
-    const s = SAMPLES[k]();
-    replaceActive(s, true);
-    toast('已载入示例：' + s.title);
   }
 
   /* =========================================================
@@ -2073,6 +2183,13 @@
   function readCard(value) {
     if (!value || typeof value.title !== 'string' || !Object.hasOwn(THEMES, value.theme)) throw Error('卡片格式错误');
     const c = normalizeDLH({ ...defaultState(), ...value });
+    if (c.gunArt != null || c.mode === 'gun') {
+      if (c.gunArt !== '' && !gunKeys.includes(c.gunArt) && !(typeof c.gunArt === 'string' && /^custom:[a-zA-Z0-9_-]+$/.test(c.gunArt)
+          && /^data:image\/[\w.+-]+;base64,[\w+/=]+$/.test(c.gunData))) throw Error('枪械插画格式错误');
+      for (const key of ['gunGroup','gunModel','gunAttr','gunGrip','gunRange','gunDamage','gunTags','gunNotes']) {
+        c[key] = String(c[key] ?? '');
+      }
+    }
     if (!Array.isArray(c.blocks)) c.blocks = [];
     if (!Array.isArray(c.stats)) c.stats = [];
     if (typeof c.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(c.id)) c.id = newCardId();
@@ -2096,16 +2213,22 @@
   function flushLibrary() {
     clearTimeout(_saveTimer);
     const data = serialize();
-    if (data === saved) return true;
+    if (data === saved) {
+      $('#saveState').textContent = readError ? '卡库读取异常' : '自动保存';
+      return true;
+    }
     try {
       if (readError || localStorage.getItem(STORE_KEY) !== source) {
+        $('#saveState').textContent = '未保存';
         toast('卡库数据冲突，请先导出备份再刷新，原库未覆盖');
         return false;
       }
       localStorage.setItem(STORE_KEY, data);
       saved = source = data;
+      $('#saveState').textContent = '已保存';
       return true;
     } catch {
+      $('#saveState').textContent = '未保存';
       toast('卡库未保存，请导出备份并检查浏览器存储空间');
       return false;
     }
@@ -2114,8 +2237,8 @@
   function mergeLibrary(library) {
     const added = library.cards.map(readCard);
     const previous = store;
-    const empty = !source && !localStorage.getItem(LEGACY_KEY) && serialize() === saved;
-    const next = empty ? [] : [...store.cards];
+    const empty = store.cards.length === 0;
+    const next = [...store.cards];
     const ids = new Map(next.map(c => [c.id, c]));
     for (const card of added) {
       if (ids.has(card.id)) {
@@ -2128,7 +2251,7 @@
     if (!next.length) return;
     store = { cards: next, active: empty ? library.active | 0 : store.active };
     const before = BG_BLACK;
-    if (empty) BG_BLACK = !!library.bgBlack;
+    if (empty && 'bgBlack' in library) BG_BLACK = !!library.bgBlack;
     ensureStore();
     if (!flushLibrary()) {
       store = previous;
@@ -2148,16 +2271,13 @@
     return c;
   }
   function ensureStore() {
-    if (!store.cards.length) {
-      store.cards = [makeCard({})];
-      store.active = 0;
-    }
-    if (!store.cards[store.active]) store.active = 0;
-    state = store.cards[store.active];
+    if (!visibleCard(store.cards[store.active])) store.active = store.cards.findIndex(visibleCard);
+    state = store.cards[store.active] || { ...defaultState(), mode:'dlh' };
   }
 
   function saveLocal() {
     clearTimeout(_saveTimer);
+    $('#saveState').textContent = '保存中';
     _saveTimer = setTimeout(flushLibrary, 350);
   }
 
@@ -2166,7 +2286,7 @@
       const raw = source = localStorage.getItem(STORE_KEY);
       if (raw) {
         const o = JSON.parse(raw);
-        if (o && Array.isArray(o.cards) && o.cards.length) {
+        if (o && Array.isArray(o.cards)) {
           store.cards = o.cards.map((c, i) => normalizeDLH({ ...defaultState(), ...c, id: c.id || 'old-' + i }));
           store.active = Math.min(Math.max(0, o.active | 0), store.cards.length - 1);
           BG_BLACK = !!o.bgBlack;
@@ -2190,10 +2310,10 @@
   }
 
   /* 把当前 state 换成一个新的对象，同时写回卡片库 */
-  function replaceActive(obj, keepView) {
+  function replaceActive(obj) {
+    if (store.active < 0) return addCard(obj);
     const next = normalizeDLH(Object.assign(defaultState(), obj));
     next.id = (state && state.id) || newCardId();
-    if (keepView && state) { next.cjkFont = state.cjkFont; next.autoFit = state.autoFit; next.density = state.density; }
     store.cards[store.active] = next;
     state = next;
     renderPanel();
@@ -2202,10 +2322,10 @@
   }
 
   function openCard(i) {
-    if (i < 0 || i >= store.cards.length) return;
+    if (!visibleCard(store.cards[i])) return;
     store.active = i;
     state = store.cards[i];
-    ensureIconData().then(() => { renderPanel(); scheduleRender(); });
+    ensureIconData().then(scheduleRender);
     renderPanel();
     scheduleRender();
     saveLocal();
@@ -2234,9 +2354,10 @@
   }
 
   function moveCard(i, dir) {
-    const j = i + dir;
-    if (j < 0 || j >= store.cards.length) return;
     const a = store.cards;
+    let j = i + dir;
+    while (a[j] && a[j].mode !== a[i].mode) j += dir;
+    if (!a[j]) return;
     const t = a[i];
     a[i] = a[j];
     a[j] = t;
@@ -2248,48 +2369,153 @@
   }
 
   function delCard(i) {
-    if (store.cards.length <= 1) { toast('至少保留一张卡'); return; }
+    if (!visibleCard(store.cards[i])) return;
     store.cards.splice(i, 1);
     if (store.active > i) store.active -= 1;
     if (store.active >= store.cards.length) store.active = store.cards.length - 1;
-    state = store.cards[store.active];
+    ensureStore();
     renderPanel();
     scheduleRender();
     saveLocal();
   }
 
   function ensureIconData() {
-    if (!state.iconData || !state.iconSrc) return Promise.resolve();
-    if (IMAGES[state.iconSrc]) return Promise.resolve();
-    IMG[state.iconSrc] = state.iconData;
-    return new Promise(res => {
-      const im = new Image();
-      im.onload = () => { IMAGES[state.iconSrc] = im; res(); };
-      im.onerror = () => res();
-      im.src = state.iconData;
-    });
+    return ensureImagesFor([state]);
   }
 
   /* =========================================================
      初始化
      ========================================================= */
+  function bindCardPreview() {
+    const wrap = $('.canvas-wrap'), pose = $('#cardPose'), turn = $('#cardTurn');
+    const toggle = $('#toggle3D'), flip = $('#flipCard'), back = $('.preview-back img');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled, reversed = false, activeCard, activeMode;
+    let angle = 0, drag = null;
+    function showBack(value, direction = 1) {
+      if (value !== reversed) angle += direction * 180;
+      drag = null;
+      turn.classList.toggle('dragging', false);
+      turn.style.setProperty('--turn', angle + 'deg');
+      reversed = value;
+      turn.classList.toggle('reversed', value);
+      flip.setAttribute('aria-pressed', String(value));
+      canvas.setAttribute('aria-hidden', String(value));
+      back.setAttribute('aria-hidden', String(!value));
+    }
+    function sync(card) {
+      if (!enabled) return;
+      if (activeCard !== card.id || activeMode !== card.mode) {
+        activeCard = card.id;
+        activeMode = card.mode;
+        showBack(false);
+        const key = 'cardback_' + card.mode;
+        back.src = IMG[key] || IMG.cardback;
+        pose.classList.toggle('sideways', card.mode === 'gun' && !IMG[key]);
+      }
+      const [w,h] = cardSize(card);
+      const zoom = $('.zoom .on').dataset.zoom;
+      const trim = card.fullBleed ? 0 : MARGIN;
+      pose.style.setProperty('--ratio', w / h);
+      pose.style.setProperty('--back-ratio', (w - 2*trim) / (h - 2*trim));
+      pose.style.setProperty('--zoom-width', (zoom === 'fit' ? w : w * Number(zoom) / 100) + 'px');
+      pose.style.setProperty('--mx', (trim * 100 / w) + '%');
+      pose.style.setProperty('--my', (trim * 100 / h) + '%');
+    }
+    function tilt(x, y) {
+      pose.style.setProperty('--rx', -y * 10 + 'deg');
+      pose.style.setProperty('--ry', x * 13 + 'deg');
+      pose.style.setProperty('--light', (50 + 48*x) + '% ' + (50 + 48*y) + '%');
+    }
+    function reset() { tilt(-.32, -.25); }
+    function setEnabled(value) {
+      enabled = value;
+      toggle.setAttribute('aria-pressed', String(enabled));
+      flip.hidden = !enabled;
+      wrap.classList.toggle('is-3d', enabled);
+      showBack(false);
+      reset();
+      sync(state);
+    }
+    toggle.onclick = () => { setEnabled(!enabled); updateStatus(); };
+    setEnabled(true);
+    flip.onclick = () => showBack(!reversed);
+    pose.addEventListener('pointerdown', e => {
+      if (!enabled || !e.isPrimary || e.button !== 0) return;
+      pose.setPointerCapture(e.pointerId);
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, width:pose.clientWidth};
+    });
+    pose.addEventListener('pointermove', e => {
+      if (drag && drag.id === e.pointerId) {
+        const dx = e.clientX - drag.x;
+        if (!drag.axis && Math.max(Math.abs(dx), Math.abs(e.clientY-drag.y)) > 7)
+          drag.axis = Math.abs(dx) > Math.abs(e.clientY-drag.y) ? 'x' : 'y';
+        if (drag.axis === 'x' && !reduced.matches) {
+          turn.classList.toggle('dragging', true);
+          const progress = Math.max(-1, Math.min(1, dx / Math.min(320, drag.width * .64)));
+          turn.style.setProperty('--turn', (angle + progress * 165) + 'deg');
+        }
+        return;
+      }
+      if (!enabled || reduced.matches || e.pointerType === 'touch') return;
+      const rect = pose.getBoundingClientRect();
+      const norm = v => Math.min(1, Math.max(-1, 2*v - 1));
+      tilt(norm((e.clientX - rect.left)/rect.width), norm((e.clientY - rect.top)/rect.height));
+    });
+    pose.addEventListener('pointerup', e => {
+      if (drag?.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const tap = !drag.axis && Math.hypot(dx,dy) <= 8;
+      const swipe = drag.axis !== 'y' && Math.abs(dx) > Math.max(Math.abs(dy), Math.min(68, drag.width * .16));
+      showBack(tap || swipe ? !reversed : reversed, swipe && dx < 0 ? -1 : 1);
+    });
+    const cancel = e => { if (drag?.id === e.pointerId) showBack(reversed); };
+    pose.addEventListener('pointercancel', cancel);
+    pose.addEventListener('lostpointercapture', cancel);
+    pose.addEventListener('pointerleave', reset);
+    return {sync};
+  }
+
   function bindTopbar() {
-    $('#samples').onchange = e => {
-      if (e.target.value) loadSample(e.target.value);
-      e.target.value = '';
+    document.querySelectorAll('#app [data-glyph]').forEach(el => el.innerHTML = glyph(el.dataset.glyph));
+    $('.stage-city').src = window.__DESK_ART__.background;
+    $('.stage-seal').innerHTML = occultSeal();
+    $('#panel').style.setProperty('--foil', 'url(' + IMG.pricetag_legendary + ')');
+    preview3D = bindCardPreview();
+    const closeMenus = except => {
+      for (const m of document.querySelectorAll('.project-menu[open]')) if (m !== except) m.open = false;
     };
+    document.addEventListener('click',e => closeMenus(e.target.closest('.project-menu')));
+    document.addEventListener('keydown',e => { if (e.key === 'Escape') closeMenus(); });
+    if (!EQUIPMENT_ENABLED) {
+      document.querySelectorAll('[data-mode="wiki"],[data-filter="wiki"]').forEach(el => el.remove());
+    }
     document.querySelector('.topbar').addEventListener('click', e => {
       const b = e.target.closest('[data-top]');
       if (!b) return;
+      closeMenus();
       switch (b.dataset.top) {
+        case 'sheet': editorView('edit'); editorPart('sheet'); break;
         case 'png': exportPNG(); break;
         case 'copy': copyPNG(); break;
         case 'jpg': exportJPG(); break;
         case 'json-out': exportJSON(); break;
         case 'json-in': importJSON(); break;
-        case 'reset': replaceActive({}); toast('已重置当前卡'); break;
+        case 'library-out': {
+          const cards = orderedCards().map(({c}) => c);
+          const pack = {format:'DLH-cards-1', cards, active:cards.indexOf(state)};
+          download(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}),'异锁之心-卡库.json');
+          break;
+        }
+        case 'reset':
+          confirmEdit('重置当前卡片？',() => {
+            replaceActive(state.mode === 'gun' ? blankGun() : {mode:state.mode});
+            toast('已重置当前卡');
+          });
+          break;
         case 'desk': case 'grant':
-          flushLibrary();
+          if (b.dataset.top === 'grant' && state.mode === 'gun') return;
+          if (!flushLibrary()) return;
           window.dispatchEvent(new CustomEvent('return-table', { detail: b.dataset.top === 'grant' ? state.id : null }));
           break;
       }
@@ -2300,12 +2526,14 @@
         document.querySelectorAll('.zoom button').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
         const z = b.dataset.zoom;
+        preview3D.sync(state);
+        $('.canvas-wrap').classList.toggle('magnified',z !== 'fit');
         if (z === 'fit') {
           canvas.style.width = ''; canvas.style.height = '';
           canvas.style.maxHeight = '';
         } else {
           canvas.style.maxHeight = 'none';
-          canvas.style.width = (CARD_W / 100 * parseFloat(z)) + 'px';
+          canvas.style.width = (canvas.width / 100 * parseFloat(z)) + 'px';
           canvas.style.height = 'auto';
         }
       });
@@ -2316,20 +2544,9 @@
     const preview = /[?&]card(=|&|$)/.test(location.search);
     const mm = /[?&]mode=(wiki|dlh)/.exec(location.search);
     if (preview || mm) $('#desk').hidden = true;
-    if (!preview && mm) $('#app').hidden = false;
     bindPanel();
     bindTopbar();
     await loadImages();
-    /* 当前图标（预设）先解码好，首帧才有图 */
-    if (state.iconSrc && !IMAGES[state.iconSrc]) {
-      await new Promise(res => {
-        const im = new Image();
-        im.onload = () => { IMAGES[state.iconSrc] = im; res(); };
-        im.onerror = () => res();
-        im.src = IMG[state.iconSrc] || '';
-        if (!IMG[state.iconSrc]) res();
-      });
-    }
     try { await document.fonts.ready; } catch (e) { }
     /* 确保所有字重真正就绪 */
     try {
@@ -2345,26 +2562,27 @@
     } catch (e) { }
     loadLocal();
     ensureStore();
-    if (mm) state.mode = mm[1];
+    if (mm && visibleCard({mode:mm[1]})) {
+      const index = store.cards.findIndex(c => c.mode === mm[1]);
+      if (index >= 0) state = store.cards[store.active = index];
+    }
     saved = serialize();
+    $('#saveState').textContent = readError ? '卡库读取异常' : '自动保存';
     window.addEventListener('pagehide', () => { if (!$('#app').hidden) flushLibrary(); });
     window.addEventListener('storage', e => {
       if (e.key !== STORE_KEY || !e.newValue || serialize() !== saved || readError) return;
       if (!loadLocal()) return;
+      ensureStore();
       saved = serialize();
       ensureIconData().then(() => { renderPanel(); scheduleRender(); });
     });
     await ensureIconData();
     renderPanel();
     scheduleRender();
-    if (preview) {
-      const m = /[?&]sample=(\w+)/.exec(location.search);
-      if (m && SAMPLES[m[1]]) {
-        state = Object.assign(defaultState(), SAMPLES[m[1]]());
-      }
+    if (preview && store.active >= 0) {
       const pm = /[?&]paras=(\d+)/.exec(location.search);
       const im2 = /[?&]icon=([a-z0-9_]+)/.exec(location.search);
-      if (im2 && IMG[im2[1]]) state.iconSrc = im2[1];
+      if (im2 && IMG[im2[1]]) state[state.mode==='gun' ? 'gunArt' : 'iconSrc'] = im2[1];
       const tm2 = /[?&]tier=(\d)/.exec(location.search);
       if (tm2) state.dlhTier = Math.max(1, Math.min(5, parseInt(tm2[1], 10)));
       if (pm && state.mode === 'dlh') {
@@ -2379,9 +2597,13 @@
       document.documentElement.style.cssText = 'height:auto;overflow:visible;background:#15171b';
       document.body.style.cssText = 'margin:0;height:auto;overflow:visible;background:#15171b';
       document.body.appendChild(canvas);
-      canvas.style.cssText = 'width:' + CARD_W + 'px;height:' + CARD_H + 'px;max-height:none;max-width:none';
+      canvas.style.cssText = 'width:' + cardSize(state)[0] + 'px;height:' + cardSize(state)[1] + 'px;max-height:none;max-width:none';
       window.__DL_READY__ = true;
       return;
+    }
+    if (preview || mm) {
+      $('#app').hidden = false;
+      document.title = '卡牌工坊 · 异锁之心';
     }
     window.__DL_READY__ = true;
     window.dispatchEvent(new Event('library-ready'));
@@ -2394,6 +2616,7 @@
 
   /* 供自动化/调试使用 */
   window.__DL__ = {
+    tierLabel, visibleCard,
     getState: () => state,
     setState: s => { replaceActive(s); },
     store: () => store,
@@ -2401,11 +2624,9 @@
     readCard, mergeLibrary, defaultState, download, toast,
     async preview(target, card) {
       await ensureImagesFor([card]);
-      target.width = CARD_W;
-      target.height = CARD_H;
       paintCard(target.getContext('2d'), { ...card, fullBleed: true });
     },
     render: () => { const r = paintCard(ctx, state); return r; },
-    exportPNG, exportJPG, copyPNG, loadSample, THEMES
+    exportPNG, exportJPG, copyPNG, THEMES
   };
 })();

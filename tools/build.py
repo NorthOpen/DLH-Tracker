@@ -10,15 +10,17 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
-OUT = os.path.join(ROOT, "DL卡片制作器.html")
+OUT = os.path.join(ROOT, "index.html")
+FONTS = os.path.join(ROOT, "assets", "fonts")
 
 FONT_FILES = {
-    "{{FONT_ORACLE_MEDIUM}}": os.path.join(ROOT, "font", "oracle-medium.woff2"),
-    "{{FONT_ORACLE_SEMI}}": os.path.join(ROOT, "font", "ValveOccult-SemiBold.woff2"),
-    "{{FONT_SGH_LIGHT}}": os.path.join(ROOT, "assets", "fonts", "sgh-light.woff2"),
-    "{{FONT_SGH_MEDIUM}}": os.path.join(ROOT, "assets", "fonts", "sgh-medium.woff2"),
-    "{{FONT_SGHR_REGULAR}}": os.path.join(ROOT, "assets", "fonts", "sghr-regular.woff2"),
-    "{{FONT_SGHR_MEDIUM}}": os.path.join(ROOT, "assets", "fonts", "sghr-medium.woff2"),
+    "{{FONT_ORACLE_MEDIUM}}": "oracle-medium.woff2",
+    "{{FONT_ORACLE_SEMI}}": "ValveOccult-SemiBold.woff2",
+    "{{FONT_SGH_LIGHT}}": "sgh-light.woff2",
+    "{{FONT_SGH_MEDIUM}}": "sgh-medium.woff2",
+    "{{FONT_SGHR_REGULAR}}": "sghr-regular.woff2",
+    "{{FONT_SGHR_MEDIUM}}": "sghr-medium.woff2",
+    "{{PULP}}": "pulp-bold.woff2",
 }
 
 MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -59,11 +61,12 @@ def read(p):
         return f.read()
 
 def main():
-    css = read(os.path.join(SRC, "app.css"))
-    js = read(os.path.join(SRC, "app.js"))
+    css = "\n".join(read(os.path.join(SRC, name)) for name in ("app.css", "desk.css"))
+    js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", read(os.path.join(SRC, "firearms.js")))
     tpl = read(os.path.join(SRC, "index.template.html"))
 
-    for ph, path in FONT_FILES.items():
+    for ph, name in FONT_FILES.items():
+        path = os.path.join(FONTS, name)
         if not os.path.exists(path):
             print("缺少字体:", path)
             sys.exit(1)
@@ -100,6 +103,17 @@ def main():
             assets[key] = b64(path, "image/webp")
             icon_list.append({"k": key, "n": m["title"], "t": m["type"]})
 
+    # A single placeholder serves all three card types until dedicated backs arrive.
+    back = next((os.path.join(folder, fn)
+                 for folder in (ROOT, os.path.join(ROOT, "art"), img_dir)
+                 for fn in sorted(os.listdir(folder))
+                 if os.path.splitext(fn)[0].upper() == "CARDBACK"
+                 and os.path.splitext(fn)[1].lower() in MIME), os.path.join(ROOT, "art", "cardback.png"))
+    assets["cardback"] = b64(back, MIME[os.path.splitext(back)[1].lower()])
+    print("卡背", os.path.relpath(back, ROOT))
+    assets["weapon_panel_bg"] = b64(os.path.join(ROOT, "art", "weapon-ui", "catalog_tooltip_bg_modifies_weapon.png"), "image/png")
+    assets["damage_bullet_color"] = b64(os.path.join(img_dir, "damage_bullet_color.svg"), "image/svg+xml")
+
     # Deadlock Heart 的两个标志
     for key, rel in {"dlh_mark": "art/DLH-8.png", "dlh_word": "art/DLHword-8.png"}.items():
         path = os.path.join(ROOT, rel)
@@ -112,15 +126,15 @@ def main():
     icon_json = json.dumps(icon_list, ensure_ascii=False, separators=(",", ":"))
 
     art = json.loads(read(os.path.join(ROOT, "art", "relations.json")))
+    frames = os.path.join(ROOT, "art", "frames")
+    art["frames"] = [read(os.path.join(frames, "%02d.svg" % i)) for i in range(1, 9)]
     art["background"] = b64(os.path.join(ROOT, "background.jpg"), "image/jpeg")
     tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(ROOT, "art", "bootstrap-icons-LICENSE.txt")))
-    desk_css = read(os.path.join(SRC, "desk.css")).replace(
-        "{{PULP}}", b64(os.path.join(ROOT, "assets/font/pulp-bold.woff2"), "font/woff2"))
-    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "table.js", "desk.js"))
+    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "table.js", "tilt.js", "desk.js"))
     html = tpl.replace("{{CSS}}", css).replace("{{ASSETS}}", assets_json) \
               .replace("{{ICONS}}", icon_json).replace("{{JS}}", js) \
               .replace("{{MARK}}", assets["dlh_mark"]).replace("{{WORD}}", assets["dlh_word"]) \
-              .replace("{{ART}}", json.dumps(art)).replace("{{DESK_CSS}}", desk_css) \
+              .replace("{{ART}}", json.dumps(art)) \
               .replace("{{DESK_JS}}", desk_js)
     with open(OUT + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(html)

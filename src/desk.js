@@ -15,13 +15,14 @@
     btn(before,dec,glyph('minus'),'step',limits[0] ? 'disabled' : '') + btn(after,inc,glyph('plus'),'step',limits[1] ? 'disabled' : '');
   const line = '<span class="filigree"></span>';
   const menuItems = [
-    ['editor','cards','卡片编辑器'], ['undo','undo','撤销上一步'], ['backup','down','备份桌面与卡库'],
+    ['undo','undo','撤销上一步'], ['backup','down','备份桌面与卡库'],
     ['restore','up','导入备份'], ['new','star','新建战役'], ['demo','eye','载入示例桌面']
   ];
   let table, db, history = [], page = 0, previewId, storageError = false;
   let ready = false;
   // 各个桌面窗口独立控制显示，主持人和投屏可以使用不同视图。
   const statsKey = 'dlh.hideStats.' + location.pathname;
+  let tilt;
   function setStatsHidden(hidden) {
     desk.classList.toggle('hide-stats',hidden);
     const toggle = $('#statsToggle');
@@ -38,6 +39,7 @@
     $('.city img').src = art.background;
     $('#seal').innerHTML = occultSeal();
     $('#statsToggle').innerHTML = glyph('eye');
+    $('#workshop').innerHTML = glyph('cards');
     let hidden = false;
     try { hidden = sessionStorage.getItem(statsKey) === '1'; } catch { /* 默认为显示 */ }
     setStatsHidden(hidden);
@@ -47,14 +49,19 @@
       <div class="fires">${levels}</div>`;
     $('#gear').innerHTML = glyph('gear');
     $('#battle').innerHTML = glyph('swords') + '<b>敌人模式</b><i></i>';
-    menu.innerHTML = menuItems.map(([a,i,n]) => btn(a,n,glyph(i) + n)).join('') +
+    menu.innerHTML = btn('tilt','倾斜模式',glyph('compass-fill') + '倾斜模式<span></span>') +
+      menuItems.map(([a,i,n]) => btn(a,n,glyph(i) + n)).join('') +
       '<a href="https://banque.ltd/projects/deadlockheart/#战役机制" rel="noopener noreferrer" target="_blank">异锁之心 · 战役规则 ↗</a>';
-    $('#relHead').innerHTML = glyph('relations') + '<h2>关系轴</h2>' + line + add('rel-add','新增关系轴');
-    $('#clockHead').innerHTML = glyph('hourglass') + '<h2>倒计时</h2>' + line + add('clock-add','新增倒计时');
+    tilt = bindDeskTilt(desk,menu,modal,toast);
+    for (const [key,name,icon] of [['rel','关系轴','relations'],['clock','倒计时','hourglass']]) {
+      $('#' + key + 'Head').innerHTML = '<h2>' + btn(key+'-list','管理全部'+name,
+        glyph(icon) + name + glyph('list'),'open-ledger') + '</h2>' + line + add(key+'-add','新增'+name);
+    }
     $('#scene').addEventListener('scroll',updateArrows,{passive:true});
   }
   function setMenu(show) {
     menu.hidden = !show;
+    tilt.sync();
     $('#gear').setAttribute('aria-expanded', show);
     $('[data-do="undo"]').disabled = !history.length;
   }
@@ -87,7 +94,6 @@
   }
   function drawHeat() {
     const h = table.heat;
-    if (desk.dataset.heat === String(h)) return;
     desk.dataset.heat = h;
     $('.heat-caption strong').textContent = h;
     $('.heat-name').textContent = heatNames[h];
@@ -152,10 +158,12 @@
     });
     if (over.length) {
       const messages = [];
-      if (modal.open && modal.dataset.kind === 'clock') modal.close();
+      if (modal.open && modal.dataset.kind === 'clock' &&
+          over.some(i => table.clocks[i] === modal.querySelector('form').clock)) modal.close();
       change(() => over.forEach(i => messages.push(Campaign.finish(table,i))), '', 'clocks');
       toast(messages.join(' · '));
     }
+    if (modal.open && modal.dataset.kind === 'clocks') modal.querySelector('form').refreshClocks();
   }
   function photoStyle(img, person) {
     const frame = img.parentElement;
@@ -209,12 +217,13 @@
       }).join('');
       const offset = (2*j - count + 1) / Math.max(count-1,1);
       const angle = offset < 0 ? 'out-left' : 'out-right';
+      const frame = art.frames[j % art.frames.length];
       const split = battle && j === players.length;
       const switchPlayer = isPlayer && !selected;
       return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''}" data-actor="${key}" data-pos="${n}"
           style="--distance:${Math.abs(offset)}">
         ${split ? '<div class="versus" aria-hidden="true">VS</div>' : ''}
-        <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div></div>
+        <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div>${frame}</div>
         ${btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
           '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit')}
         <span class="ribbon">${glyph(isPlayer ? 'star' : 'skull')}<span>${who}</span></span>
@@ -254,6 +263,7 @@
   const handArt = new WeakMap();
   function pageSize() { return window.innerWidth <= 600 ? 2 : window.innerWidth <= 900 ? 4 : 5; }
   function drawHand() {
+    $('#hand').classList.toggle('empty-hand',!table.hand.length);
     $('#patron').innerHTML = line + btn('grant','向全队发放守护神恩惠', glyph('eye') + '<b>守护神恩惠</b>' + glyph('plus')) + line;
     const size = pageSize(), pages = Math.ceil(table.hand.length/size);
     page = clamp(page,0,Math.max(0,pages-1));
@@ -263,7 +273,7 @@
     $('#fan').innerHTML = (pages > 1 ? btn('prev','上一组','‹','arrow') : '') +
       batch.map(({card,count},j) => {
         const i = j + start, d = j - (batch.length - 1)/2;
-        return `<div class="hand-slot" data-index="${i}" style="--tilt:${d*1.25}deg;--drop:${d*d*0.18}vh">
+        return `<div class="hand-slot" data-index="${i}" style="--drop:${d*d*0.18}vh">
           <div class="lift">
             ${btn('view','查看 ' + (card.title || '未命名') + ' · ' + count + ' 次',`<strong>×${count}</strong>`,'card-top','aria-expanded="false"')}
             <div class="card-action" inert>
@@ -317,6 +327,7 @@
     setMenu(false);
     lower($('.hand-slot.up'));
     modal.dataset.kind = kind;
+    modal.scrollTop = 0;
     modal.innerHTML = `<form>
       <div class="dialog-top"><h2 id="sheetTitle">${title}</h2>${btn('close','关闭',glyph('close'))}</div>
       <div class="dialog-body">${content}<div class="message" role="alert"></div></div>
@@ -335,6 +346,7 @@
     modal.querySelectorAll('[data-do="close"]').forEach(b => b.onclick = () => modal.close());
     if (remove) modal.querySelector('[data-do="remove"]').onclick = () => { modal.close(); remove[1](); };
     if (!modal.open) modal.showModal();
+    tilt.sync();
     return form;
   }
   const nameInput = (value, title = '名称') =>
@@ -342,6 +354,196 @@
   const numInput = (name,val,min,max,caption = '') =>
     `<input type="number" name="${name}" value="${val}" min="${min}" max="${max}" required aria-label="${caption || name}">`;
   const check = (name,title,on) => `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}>${title}</label>`;
+  // 整个清单是一份草稿，保持输入框和原计时器的对应关系，不用行号绑定计时器。
+  function manageLedger(key) {
+    const clocks = key === 'clocks';
+    const title = clocks ? '倒计时' : '关系轴';
+    const form = sheet(title+'管理',`<div class="records"></div>
+      <div class="record-add">${btn('append','新增'+title,glyph('plus')+' 新增'+title)}
+      ${clocks ? btn('append-time','新增实时计时',glyph('hourglass')+' 实时计时') : ''}
+      <span class="ledger-count"></span></div>`,'应用更改',save,null,key);
+    const list = form.querySelector('.records');
+    const rows = () => [...list.children];
+    const message = form.querySelector('.message');
+    function refresh() {
+      const entries = rows();
+      form.querySelector('.ledger-count').textContent = entries.length + ' 项';
+      entries.forEach((row,i) => {
+        row.querySelector('[data-do=earlier]').disabled = !i;
+        row.querySelector('[data-do=later]').disabled = i === entries.length - 1;
+      });
+    }
+    const moveTools = btn('earlier','上移','↑') + btn('later','下移','↓') + btn('discard','移除本项',glyph('close'),'discard');
+    const stepper = (name,n,min,max,label) => `<div class="ledger-step">
+      ${btn('decrement','减少'+label,glyph('minus'))}
+      ${numInput(name,n,min,max,label)}
+      ${btn('increment','增加'+label,glyph('plus'))}</div>`;
+    function append(original, timed = false) {
+      const c = original || (!clocks ? {name:'',icon:'anchor',value:0,limit:3} :
+        timed ? {name:'',timed:true,total:300,left:300} : {name:'',total:4,marks:0});
+      const row = document.createElement('fieldset');
+      row.className = 'record';
+      row.innerHTML = `<div class="record-head">
+        ${clocks ? '<span class="rec-badge"></span>' : btn('emblem','更换图标',glyph(c.icon),'rec-badge')}
+        ${nameInput(c.name,clocks ? '倒计时名称' : '势力或人物')}
+        <div class="record-tools">${moveTools}</div>
+      </div><div class="record-settings"></div>`;
+      const controls = row.querySelector('.record-settings');
+      const input = name => row.elements.namedItem(name);
+      const control = id => row.querySelector('[data-do="'+id+'"]');
+      if (!clocks) {
+        let icon = c.icon;
+        controls.innerHTML = `<label>范围<select name="limit"><option value="3">±3</option>
+          <option value="5" ${c.limit===5?'selected':''}>±5</option></select></label>
+          <div><span>关系值</span>${stepper('value',c.value,-c.limit,c.limit,'关系值')}</div>
+          ${check('hostile','敌对',c.hostile)}${check('plot','开启幕后黑手',false)}`;
+        const palette = document.createElement('div');
+        palette.className = 'record-icons';
+        palette.hidden = true;
+        row.append(palette);
+        control('emblem').onclick = () => {
+          if (!palette.childElementCount) {
+            palette.innerHTML = emblemGroups.map(([group,items]) => `<div><span>${group}</span>
+              ${items.map(([k,label]) => btn('symbol',label,glyph(k),'',`data-symbol="${k}"`)).join('')}</div>`).join('');
+            palette.onclick = e => {
+              const chosen = e.target.closest('[data-symbol]');
+              if (!chosen) return;
+              icon = chosen.dataset.symbol;
+              control('emblem').innerHTML = glyph(icon);
+              palette.hidden = true;
+              control('emblem').focus();
+            };
+          }
+          palette.hidden = !palette.hidden;
+          for (const b of palette.querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.symbol === icon);
+        };
+        row.update = () => {
+          const limit = +input('limit').value, hostile = input('hostile').checked;
+          const n = input('value');
+          n.min = -limit;
+          n.max = limit;
+          n.readOnly = hostile;
+          input('plot').closest('label').hidden = !hostile;
+          control('decrement').disabled = hostile || +n.value <= -limit;
+          control('increment').disabled = hostile || +n.value >= limit;
+        };
+        input('limit').onchange = () => {
+          const n = +input('limit').value;
+          input('value').value = clamp(+input('value').value,-n,n);
+          row.update();
+        };
+        row.read = () => ({name:input('name').value.trim(),icon,value:+input('value').value,
+          limit:+input('limit').value,hostile:input('hostile').checked});
+      } else {
+        const start = c.timed ? Math.max(1,remaining(c)) : 300;
+        let edited = false;
+        controls.innerHTML = `<label>方式<select name="type"><option value="marks">标记</option>
+          <option value="time" ${c.timed?'selected':''}>实时</option></select></label>
+          <div class="step-only"><span>已标记</span>${stepper('marks',c.marks || 0,0,60,'已标记')}</div>
+          <label class="step-only">总格数${numInput('total',c.timed?4:c.total,1,60,'总格数')}</label>
+          <label class="time-only">分${numInput('min',Math.floor(start/60),0,5999,'剩余分钟')}</label>
+          <label class="time-only">秒${numInput('sec',start%60,0,59,'剩余秒')}</label>
+          ${check('paused','暂停',!!original && c.timed && !c.end)}
+          ${check('raise','结束升温',c.raise)}`;
+        input('paused').closest('label').classList.add('time-only');
+        const badge = row.querySelector('.rec-badge');
+        const isTime = () => input('type').value === 'time';
+        const seconds = () => +input('min').value * 60 + +input('sec').value;
+        row.update = () => {
+          const live = isTime();
+          for (const el of row.querySelectorAll('.time-only,.step-only')) {
+            el.hidden = el.classList.contains('time-only') !== live;
+            el.querySelector('input').disabled = el.hidden;
+          }
+          const total = +input('total').value, marks = +input('marks').value;
+          input('marks').max = total;
+          control('decrement').disabled = !marks;
+          control('increment').disabled = marks >= total;
+          row.classList.toggle('complete',!live && total > 0 && marks === total);
+          badge.textContent = live ? time(edited || !c.timed ? seconds() : remaining(c)) :
+            (marks === total && total ? '已满' : marks + ' / ' + total);
+          row.style.setProperty('--progress',(live ? 0 : clamp(marks/(total || 1),0,1)*100)+'%');
+        };
+        for (const k of ['min','sec']) input(k).oninput = () => { edited = true; };
+        row.tick = () => {
+          if (original && !table.clocks.includes(original)) {
+            row.remove();
+            message.textContent = original.name + ' 已到期并结算';
+            refresh();
+          } else if (isTime() && c.end && !edited) {
+            const left = remaining(c);
+            badge.textContent = time(left);
+            if (![input('min'),input('sec')].includes(document.activeElement)) {
+              input('min').value = Math.floor(left/60);
+              input('sec').value = left%60;
+            }
+          }
+        };
+        row.read = () => {
+          const rec = {name:input('name').value.trim(),timed:isTime(),raise:input('raise').checked,end:0};
+          if (rec.timed) {
+            const same = c.timed && !edited;
+            rec.left = same ? remaining(c) : seconds();
+            if (!rec.left && !same) throw Error(rec.name + ' 的时长至少为一秒');
+            rec.total = Math.max(rec.left,c.timed ? c.total : 0);
+            if (!input('paused').checked) rec.end = (same && c.end) || Date.now()+rec.left*1000;
+          } else {
+            rec.total = +input('total').value;
+            rec.marks = +input('marks').value;
+          }
+          return rec;
+        };
+      }
+      row.oninput = row.update;
+      row.update();
+      list.append(row);
+      if (!original) {
+        refresh();
+        input('name').focus();
+      }
+    }
+    form.addEventListener('click',e => {
+      const button = e.target.closest('button[data-do]');
+      if (!button) return;
+      const row = button.closest('.record');
+      const action = button.dataset.do;
+      switch (action) {
+        case 'append': case 'append-time': append(null,action==='append-time'); break;
+        case 'earlier': row.previousElementSibling.before(row); break;
+        case 'later': row.nextElementSibling.after(row); break;
+        case 'discard': row.remove(); break;
+        case 'increment': case 'decrement': {
+          const n = row.querySelector('.ledger-step input');
+          if (action === 'increment') n.stepUp(); else n.stepDown();
+          row.update();
+          return;
+        }
+        default: return;
+      }
+      refresh();
+    });
+    function save() {
+      const entries = rows();
+      const updates = entries.map(row => row.read());
+      const done = [];
+      change(() => {
+        table[key] = updates;
+        for (let i = updates.length - 1; i >= 0; i--) {
+          const c = updates[i];
+          if (clocks) {
+            if (c.timed ? !c.left : c.marks === c.total) done.push(Campaign.finish(table,i));
+          } else if (c.hostile && entries[i].elements.namedItem('plot').checked) {
+            table.clocks.push({name:'幕后黑手 · '+c.name,total:6,marks:0,raise:true,timed:false,end:0});
+          }
+        }
+      });
+      if (done.length) toast(done.join(' · '));
+    }
+    for (const c of table[key]) append(c);
+    if (!list.children.length) append(null);
+    refresh();
+    if (clocks) form.refreshClocks = () => rows().forEach(row => row.tick());
+  }
   function editRel(index, atLimit = false) {
     const old = table.relations[index];
     const r = old || {name:'',icon:'anchor',limit:3,value:0};
@@ -401,12 +603,13 @@
         if (timed) rec.left = same ? Math.max(1,remaining(c)) : seconds;
         else rec.marks = +v.marks;
         change(() => {
-          if (old) table.clocks[index] = rec;
+          if (old) table.clocks[table.clocks.indexOf(old)] = rec;
           else table.clocks.push(rec);
           if (!timed && rec.marks === rec.total) toast(Campaign.finish(table,table.clocks.indexOf(rec)));
         },'','clocks');
         if (!old) $('#clocks').scrollTop = $('#clocks').scrollHeight;
-      },old && ['移除',() => change(() => table.clocks.splice(index,1),'倒计时已移除','clocks')],'clock');
+      },old && ['移除',() => change(() => table.clocks.splice(table.clocks.indexOf(old),1),'倒计时已移除','clocks')],'clock');
+    form.clock = old;
     const f = form.elements;
     function update() {
       const timed = f.type.value === 'seconds';
@@ -496,7 +699,7 @@
       const button = key => node.querySelector(`[data-do="${key}"]`);
       function drawTeam(target) {
         const count = counts[side];
-        while (team.length < count) team.push(Campaign.actor(!!side,team.length));
+        while (team.length < count) team.push(Campaign.actor(!!side,team.length,table.demo));
         button('increase').disabled = count === maximum;
         button('decrease').disabled = count === minimum;
         if (side) button('remember').disabled = !count;
@@ -591,7 +794,7 @@
             person = structuredClone(team[i]);
             person.name = person.name.slice(0,31) + ' ' + (team.length+1);
           } else if (action === 'recall') person = team.splice(+b.dataset.index,1)[0];
-          else person = Campaign.actor(!!side,team.length);
+          else person = Campaign.actor(!!side,team.length,table.demo);
           team.splice(count,0,person);
           setCount(count+1,count);
         } else if (action === 'remember') {
@@ -664,14 +867,17 @@
     paint();
   }
   function give(selectedId) {
-    const custom = library.store().cards;
-    const choices = [...custom,...Campaign.sampleCards];
-    const rows = cards => cards.map(card => `<option value="${choices.indexOf(card)}" ${selectedId === card.id ? 'selected' : ''}>${esc(card.title || '未命名')} · ${card.mode === 'dlh' ? 'T'+card.dlhTier : '装备'}</option>`).join('');
+    const choices = library.store().cards.filter(card => library.visibleCard(card) && card.mode !== 'gun');
+    if (!choices.length) {
+      sheet('守护神恩惠','<p>卡库中还没有可发放的领域卡。</p>','打开卡牌工坊',showEditor);
+      return;
+    }
+    const rows = choices.map((card,i) => `<option value="${i}" ${selectedId === card.id ? 'selected' : ''}>${esc(card.title || '未命名')} · ${card.mode === 'dlh' ? library.tierLabel(card.dlhTier,true) : '装备'}</option>`).join('');
     const form = sheet('向全队发放守护神恩惠',
       `<div class="issue"><canvas aria-label="卡面预览"></canvas><div>
-      <label>卡片<select name="index"><optgroup label="我的卡片库">${rows(custom)}</optgroup><optgroup label="示例恩惠">${rows(Campaign.sampleCards)}</optgroup></select></label>
+      <label>卡片<select name="index">${rows}</select></label>
       <label>发放次数${numInput('count',1,1,999,'发放次数')}</label>
-      ${btn('to-editor','卡片编辑器',glyph('cards') + ' 卡片编辑器','original')}</div></div>`,
+      ${btn('to-editor','卡牌工坊',glyph('cards') + ' 卡牌工坊','original')}</div></div>`,
       '发放',(_,v) => {
         const card = structuredClone(choices[+v.index]);
         const next = table.hand.map(h => ({...h}));
@@ -696,8 +902,9 @@
     setMenu(false);
     desk.hidden = true;
     editor.hidden = false;
-    document.title = 'DL 卡片制作器 · 异锁之心';
-    library.render();
+    tilt.sync();
+    document.title = '卡牌工坊 · 异锁之心';
+    if (library.store().active >= 0) library.render();
   }
   function confirmTable(next, extra, onSave) {
     sheet('更换桌面',`<p>${extra}将替换当前桌面，已有卡片库会保留。</p>`,'确定',() => {
@@ -746,6 +953,7 @@
     catch { fail(); }
     table = db?.initial || Campaign.fresh(true);
     ready = true;
+    $('#workshop').disabled = false;
     draw();
     tick();
     setInterval(tick,1000);
@@ -759,7 +967,7 @@
     const actor = b.closest('[data-actor]');
     const key = actor?.dataset.actor, n = +actor?.dataset.pos;
     const rel = table.relations[i], clock = table.clocks[i], h = table.hand[i];
-    if (action !== 'menu') setMenu(false);
+    if (action !== 'menu' && action !== 'tilt') setMenu(false);
     switch (action) {
       case 'menu':
         setMenu(menu.hidden);
@@ -770,6 +978,9 @@
         focusBattle();
         break;
       case 'toggle-stats': toggleStats(); break;
+      case 'tilt':
+        tilt.toggle().then(enabled => { if (enabled) setMenu(false); });
+        break;
       case 'actor': actorSheet(key,n); break;
       case 'select-player':
         table.selected = n;
@@ -789,6 +1000,8 @@
       case 'heat':
         if (table.heat !== +b.dataset.n) change(() => { table.heat = +b.dataset.n; },'','heat');
         break;
+      case 'rel-list': manageLedger('relations'); break;
+      case 'clock-list': manageLedger('clocks'); break;
       case 'rel-add': editRel(); break;
       case 'rel-edit': editRel(i); break;
       case 'rel-down': case 'rel-up':
@@ -854,6 +1067,7 @@
   window.addEventListener('return-table',e => {
     editor.hidden = true;
     desk.hidden = false;
+    tilt.sync();
     document.title = '异锁之心 · Deadlock Heart';
     if (e.detail) give(e.detail);
   });

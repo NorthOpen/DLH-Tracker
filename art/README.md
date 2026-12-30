@@ -1,5 +1,9 @@
 # 桌面素材
 
+## 角色框
+
+[frames](frames/) 里的 8 款 SVG 按桌面站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。修改后运行 `python tools/build.py` 更新离线页面。[查看八人预览](../preview/frames.png)
+
 ## 纽约背景
 
 当前使用项目根目录中的 [background.jpg](../background.jpg)，由项目方提供。构建时嵌入原图，前端用 CSS 按热度叠色。替换照片后，运行 `python tools/build.py` 更新离线页面。
@@ -14,4 +18,4 @@
 
 [relations.json](relations.json) 包含 [Bootstrap Icons 1.13.1](https://icons.getbootstrap.com/) 的 44 枚关系图标及一枚人物图标。项目保留原 SVG 的 16 × 16 坐标和图形路径，另加中文分组与标题。人物占位符由 person-fill 叠加斜杠组成。许可详见 [MIT 原文](bootstrap-icons-LICENSE.txt)，构建时一同写入离线 HTML。
 
-DLH-8.png 和 DLHword-8.png 沿用原项目的两个标志。
+[DLH-8.png](DLH-8.png) 和 [DLHword-8.png](DLHword-8.png) 供战役桌面与卡牌工坊共用。默认卡背为 [cardback.png](cardback.png)。

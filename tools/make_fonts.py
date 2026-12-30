@@ -2,8 +2,8 @@ import os, sys
 from fontTools.ttLib import TTFont
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src_dir = os.path.join(root, "font")
 out_dir = os.path.join(root, "assets", "fonts")
+src_dir = os.path.join(out_dir, "source")
 os.makedirs(out_dir, exist_ok=True)
 
 targets = [
@@ -29,5 +29,5 @@ for src, dst in targets:
 print("TOTAL woff2: %.2f MB  (base64 ~%.2f MB)" % (total / 1048576, total * 4 / 3 / 1048576))
 
 for src in ("oracle-medium.woff2", "ValveOccult-SemiBold.woff2"):
-    p = os.path.join(src_dir, src)
+    p = os.path.join(out_dir, src)
     print(src, os.path.getsize(p))
