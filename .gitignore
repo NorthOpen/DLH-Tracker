@@ -31,8 +31,12 @@ icons_src/
 # ===== 进行中的工作（暂不入库） =====
 # 本地代理工作区的技能与状态
 .dsh/
+# 独立维护的车卡器 fork，构建方式见 README
+/DeadLockHeart-CharacterSheet/
 # 枪械实拍原件和待选稿，入选图及署名另存于 art/armory/
 art/gun-photos/
+# 守护神（Patron）素材提取原图，暂未接入界面或文档
+/preview/Deadlock_Patrons/
 
 # ===== 本地私有文件 =====
 # 导出的卡库 / 桌面备份含个人数据，不要提交

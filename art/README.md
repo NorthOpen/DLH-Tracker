@@ -1,5 +1,9 @@
 # 桌面素材
 
+## 车卡器
+
+[sheet](sheet/) 保存从本机 Valve《Deadlock》的 `game/citadel/pak01_dir.vpk` 索引中选取的 19 件界面素材。纸纹、按钮边框、属性和装备图标的原始路径见 [sources.csv](sheet/sources.csv)。构建时将它们嵌入车卡器的离线样式。运行时无需安装游戏。
+
 ## 角色框
 
 [frames](frames/) 里的 8 款 SVG 按桌面站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。修改后运行 `python tools/build.py` 更新离线页面。[查看八人预览](../preview/frames.png)

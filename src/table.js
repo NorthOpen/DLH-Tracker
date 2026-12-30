@@ -20,6 +20,39 @@ const Campaign = (() => {
     }
     return {name, art:'', x:50, y:50, zoom:100, values};
   }
+  const minLimit = (enemy,i) => !enemy && i === 1 ? 0 : 1;
+  const portrait = /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/;
+  function sheetPlayer(data) {
+    if (data?.schemaVersion !== 5 || typeof data.name !== 'string')
+      throw Error('请选择车卡器导出的角色 JSON（第 5 版）');
+    const player = actor(false,0);
+    player.name = data.name.trim();
+    if (!player.name || player.name.length > 36) throw Error('角色姓名需为 1 至 36 个字符');
+    if (data.characterImage) {
+      if (typeof data.characterImage !== 'string' || !portrait.test(data.characterImage))
+        throw Error('请使用内含 PNG、JPEG 或 WebP 立绘的角色文件');
+      player.art = data.characterImage;
+    }
+    const limits = [data.hpMax,data.armorMax,data.stressMax,data.hopeMax];
+    const tracks = [data.hp,data.armorBoxes,data.stress];
+    player.values = player.values.map(([,fallback],i) => {
+      let max = limits[i];
+      if (max === '' || max === undefined) max = i === 1 ? 0 : fallback;
+      if (typeof max === 'string' && /^\d+$/.test(max)) max = Number(max);
+      const invalid = () => Error('角色的' + ratings[i][1] + '数值无效');
+      if (!Number.isInteger(max) || max < minLimit(false,i) || max > 999) throw invalid();
+      if (i === 3) {
+        if (!Number.isInteger(data.hope) || data.hope < 0 || data.hope > max) throw invalid();
+        return [data.hope,max];
+      }
+      const boxes = tracks[i];
+      if (!Array.isArray(boxes) || !boxes.every(v => typeof v === 'boolean')) throw invalid();
+      // 车卡器记录已标记的格子。桌面显示剩余生命、剩余护甲及累计压力。
+      const used = boxes.slice(0,max).filter(Boolean).length;
+      return [i === 2 ? used : max-used,max];
+    });
+    return player;
+  }
   // 同一张卡的不同修订仍是不同的恩惠。忽略备份中对象键的排列顺序。
   const cardKey = card => JSON.stringify(card, (_,v) =>
     v && typeof v === 'object' && !Array.isArray(v)
@@ -102,12 +135,12 @@ const Campaign = (() => {
       num(h.count,1,Number.MAX_SAFE_INTEGER);
       h.card = window.__DL__.readCard(h.card);
     }
-    for (const person of [...value.players,...value.enemies]) {
+    for (const [enemy,team] of [value.players,value.enemies].entries()) for (const person of team) {
       title(person);
-      check(!person.art || /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(person.art));
+      check(!person.art || portrait.test(person.art));
       num(person.x,0,100); num(person.y,0,100); num(person.zoom,100,250);
       check(person.values.length === 4);
-      for (const [n,max] of person.values) { num(max,1,999); num(n,0,max); }
+      person.values.forEach(([n,max],i) => { num(max,minLimit(enemy,i),999); num(n,0,max); });
     }
     for (const r of value.relations) {
       title(r);
@@ -209,5 +242,5 @@ const Campaign = (() => {
     } catch { /* 临时存储不可用时仍可从数据库恢复。 */ }
     return {initial, save};
   }
-  return {heatNames, emblemGroups, ratings, actor, grant, fresh, clamp, remaining, finish, validated, connect};
+  return {heatNames, emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
 })();

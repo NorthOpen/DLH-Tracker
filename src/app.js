@@ -2472,7 +2472,7 @@
     if (!EQUIPMENT_ENABLED) {
       document.querySelectorAll('[data-mode="wiki"],[data-filter="wiki"]').forEach(el => el.remove());
     }
-    document.querySelector('.topbar').addEventListener('click', e => {
+    document.querySelector('#app .topbar').addEventListener('click', e => {
       const b = e.target.closest('[data-top]');
       if (!b) return;
       closeMenus();

@@ -1,0 +1,20 @@
+File,Valve Deadlock / citadel / pak01_dir.vpk,Archive
+agility.svg,panorama/images/builds/citadel_build_tag_mobility.vsvg_c,pak01_116.vpk
+health.svg,panorama/images/builds/citadel_build_tag_vitality.vsvg_c,pak01_116.vpk
+gun.svg,panorama/images/builds/citadel_build_tag_weapon.vsvg_c,pak01_116.vpk
+rank.svg,panorama/images/global/btn_primary_frame_drk.vsvg_c,pak01_171.vpk
+defense.png,panorama/images/hud/core/core_armor_icon_psd.vtex_c,pak01_227.vpk
+arcane.png,panorama/images/hud/core/core_spirit_icon_psd.vtex_c,pak01_227.vpk
+aim.png,panorama/images/hud/core/core_weapon_icon_psd.vtex_c,pak01_227.vpk
+courage.svg,panorama/images/hud/core/icon_courage.vsvg_c,pak01_313.vpk
+ammo.svg,panorama/images/hud/core/icon_damage_bullet.vsvg_c,pak01_313.vpk
+strength.png,panorama/images/hud/core/icon_damage_melee_psd.vtex_c,pak01_303.vpk
+armor.svg,panorama/images/hud/core/icon_fortitude.vsvg_c,pak01_227.vpk
+magic.svg,panorama/images/hud/core/icon_magic.vsvg_c,pak01_227.vpk
+spirit.svg,panorama/images/hud/core/icon_spirit.vsvg_c,pak01_227.vpk
+book.svg,panorama/images/icons/icon_book.vsvg_c,pak01_258.vpk
+eye.svg,panorama/images/icons/icon_eye.vsvg_c,pak01_161.vpk
+player.svg,panorama/images/icons/icon_player.vsvg_c,pak01_249.vpk
+sight.svg,panorama/images/post_game/nav_icon_mvp.vsvg_c,pak01_198.vpk
+grain.png,panorama/images/textures/card_grain_png.vtex_c,pak01_218.vpk
+panel.png,panorama/images/textures/paper_panel_bg_01_png.vtex_c,pak01_042.vpk

@@ -15,6 +15,7 @@
 - **集中管理**　点击「关系轴」或「倒计时」标题即可查看、增删、排序和修改全部条目。加号仍用于单独新增。点击「应用更改」统一提交，Esc 放弃草稿。已经在运行的实时计时器在编辑期间仍会正常到期并结算。[关系轴管理](preview/relations.png) · [倒计时管理](preview/clocks.png)
 
 - **主持人面板**　点右上角「主持人」，左右两栏分别管理玩家和敌方。可以直接修改名字、头像、各项资源的当前值和上限。用箭头调顺序，「离场」把角色移入候补，点击候补名字使其回场。人数支持每边最多 32 人，桌面端按双方合计 8 人同排设计。更多角色或手机窄屏可以左右滑动或点击两侧箭头。
+- **匕首之心车卡器**　点右上角叠牌和齿轮之间的人物档案图标，在当前页打开车卡器。点左上角「← 桌面」返回。要让角色上桌，点「加入桌面」，在主持人面板核对后点「应用更改」。[本地车卡器](#本地车卡器)
 - **敌方小队**　设置敌人人数或点「新建敌人」，可复制已有敌人。排好顺序后填写编队名称并点「保存编队」，从列表选择编队再点「部署」即可换队。编队记住成员与次序，返回战场时沿用各自的最新状态。删除编队会保留成员。敌人人数为零时关闭敌人模式，也可用桌面开关临时隐藏敌方。所有修改在「应用更改」后一起生效，取消会放弃本次面板内的修改。
 - **人物与资源**　点击姓名可以换立绘，调整取景、资源与上限。把鼠标移到资源上可以直接增减数值。玩家记录生命、护甲、压力、希望，敌方最后一项为恐惧。
 - **数值显隐**　按 **H** 或点右上角的眼睛，同时隐藏或恢复玩家与敌方竖卡上的全部资源。主持人面板和角色设定仍可查看及调整数值。显隐状态仅对当前标签页生效，刷新后保留，不影响战役存档和撤销记录。
@@ -30,6 +31,30 @@
 [隐藏双方数值](preview/stats-off.png) · [查看主持人面板](preview/host.png) · [背景文件与图标许可](art/README.md)
 
 规则参考北开 KitaAkeru 的[《异锁之心》战役机制](https://banque.ltd/projects/deadlockheart/#战役机制)。桌面上的修正、升温与归还按战役规则处理，哪次剧情触发变化由主持人判断。实时秒表、默认格数和示例资源上限可以按桌面需要调整。
+
+## 本地车卡器
+
+[电脑预览](preview/characters.png) · [手机预览](preview/characters-mobile.png) · [选择职业](preview/characters-classes.png)
+
+首次点开才加载角色表。在同一页内往返桌面、工坊与车卡器时，角色表会保留当前编辑位置。从「主持人」的玩家栏打开车卡器，点「← 主持人」可回到原草稿。
+
+「人物档案」用来填写身份、属性和装备。「卡组与成长」可以记录冒险、整理卡牌和升级。手机端会把常用的两页排成单栏。桌面端可用左右方向键切页，右键点击卡牌可在聚焦和库存之间移动。
+
+「加入桌面」直接把角色的姓名、立绘、生命、护甲、压力和希望填入玩家草稿。也可在玩家栏点「导入角色」读取 DHSheet 第 5 版角色 JSON。同名也会新增，取消面板即可放弃。生命和护甲按剩余格数计算，压力按已标记格数计算。未填的生命、压力上限沿用桌面默认值 6，未填护甲按 0 处理。
+
+两个工具分别存档。导入后各自的修改不会自动同步。职业、装备、卡牌、笔记等完整资料仍由车卡器管理，请单独备份角色 JSON。
+
+本地入口使用 [NorthOpen 的 DHSheet fork](https://github.com/NorthOpen/DeadLockHeart-CharacterSheet)（验证版本 `bd74cdb`）。它是独立 Git 仓库。首次安装时，在桌面项目根目录使用 Node.js、pnpm 和 Python 3 执行以下命令。
+
+```bash
+git clone --branch main https://github.com/NorthOpen/DeadLockHeart-CharacterSheet.git DeadLockHeart-CharacterSheet
+pnpm --dir DeadLockHeart-CharacterSheet install --frozen-lockfile --ignore-scripts
+python tools/build_sheet.py
+```
+
+构建后双击项目根目录的 `index.html` 即可。也可以单独打开 `DeadLockHeart-CharacterSheet/out/车卡器入口.html` 使用原版界面。请保留整个 `out/` 目录及其相对位置。单独复制 `index.html` 时，桌面、工坊和 JSON 导入仍可用，车卡器入口会隐藏。
+
+嵌入样式和数据传递组件在 `src/sheet/`。仅修改 `theme.css` 或 [车卡器素材](art/sheet/sources.csv) 时，运行 `python tools/build_sheet.py --theme-only` 即可刷新本地构建。更新组件或 fork 后，运行 `python tools/build_sheet.py` 完整构建。
 
 ## 存储和迁移
 
@@ -272,6 +297,7 @@ src/
   packs.js             ← 官方卡包目录、只读预览、导出和复制
 tools/
   build.py             ← 把 src + 字体 + 图片 + 图标打包成单文件 HTML
+  build_sheet.py       ← 独立构建本地车卡器
   browser.cjs          ← 测试与截图共用的浏览器启动和入口路径
   check_*.cjs          ← 桌面、工坊、手机和枪械卡回归测试
   fetch_icons.py       ← 抓取三类装备的全部图标并转 WebP
@@ -291,6 +317,7 @@ assets/fonts/          ← 网页字体和 source/ 原始字体
 ```bash
 python tools/build.py        # 生成 / 覆盖 index.html
 node tools/check_desk.cjs    # 桌面、存档和跨页同步回归测试
+node tools/check_sheet.cjs   # 构建本地车卡器后验证离线导出与导入
 node tools/check_ui.cjs      # 倾角、集中管理与卡片编辑测试
 node tools/check_mobile.cjs  # 模拟手机传感器、授权与横竖屏切换
 node tools/check_guns.cjs    # 枪械预设、编辑、横版导出及恩惠筛选测试

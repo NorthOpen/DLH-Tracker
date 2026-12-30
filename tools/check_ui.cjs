@@ -21,7 +21,7 @@ async function verify(browser) {
   await p.goto(url);
   await p.waitForSelector('.actor');
   assert.equal(p.url(),url);
-  assert.equal(await p.locator('.toolbar > #statsToggle + #workshop + #gear').count(),1);
+  assert.equal(await p.locator('.toolbar > #statsToggle + #workshop + #characters + #gear').count(),1);
   assert.equal(await p.locator('#options [data-do=editor]').count(),0);
   assert.equal(await p.getAttribute('[data-do=tilt]','aria-pressed'),'false');
   const pose = () => p.evaluate(() => {

@@ -2,6 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const desk = $('#desk'), modal = $('#sheet'), menu = $('#options'), editor = $('#app');
+  const studio = $('#characterStudio'), characterButton = $('#characters');
   const library = window.__DL__, art = window.__DESK_ART__;
   const {heatNames, ratings, emblemGroups, clamp, remaining} = Campaign;
   const {toast} = library;
@@ -40,6 +41,8 @@
     $('#seal').innerHTML = occultSeal();
     $('#statsToggle').innerHTML = glyph('eye');
     $('#workshop').innerHTML = glyph('cards');
+    characterButton.innerHTML = glyph('dossier');
+    setupStudio();
     let hidden = false;
     try { hidden = sessionStorage.getItem(statsKey) === '1'; } catch { /* 默认为显示 */ }
     setStatsHidden(hidden);
@@ -222,7 +225,7 @@
       const switchPlayer = isPlayer && !selected;
       return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''}" data-actor="${key}" data-pos="${n}"
           style="--distance:${Math.abs(offset)}">
-        ${split ? '<div class="versus" aria-hidden="true">VS</div>' : ''}
+        ${split ? battleSeal() : ''}
         <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div>${frame}</div>
         ${btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
           '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit')}
@@ -662,7 +665,12 @@
         ${btn('remember','记住出场顺序','保存编队')}</div>
         <div><select name="formation" aria-label="已存编队"></select>
         ${btn('deploy','部署选中编队','部署') + btn('forget','删除编队，保留成员',glyph('close'))}</div>
-      </div>` : ''}
+      </div>` : `<div class="player-tools">
+        ${btn('recruit','新建玩家',glyph('plus')+' 新建玩家','recruit')}
+        ${btn('import-player','导入角色',glyph('up')+' 导入角色')}
+        <input type="file" accept=".json,application/json" hidden>
+        ${btn('characters','车卡器',glyph('dossier')+' 车卡器','',characterButton.hidden ? 'hidden' : '')}
+      </div>`}
     </section>`).join('');
     const form = sheet('主持人面板',`<div class="squads">${controls}</div>`,'应用更改',() => {
       if (uploads) return false;
@@ -703,13 +711,17 @@
         button('increase').disabled = count === maximum;
         button('decrease').disabled = count === minimum;
         if (side) button('remember').disabled = !count;
+        else {
+          button('recruit').disabled = count === maximum;
+          button('import-player').disabled = count === maximum;
+        }
         list.innerHTML = team.slice(0,count).map((person,i) => {
           const id = prefix + i;
           const title = names[side] + (i+1);
           const fields = stats.map(([icon,name,color],j) => `<div class="quick-stat" style="--stat:${color}">
             <span>${glyph(icon)}${name}</span>
             <div>${numInput(id+'v'+j,person.values[j][0],0,person.values[j][1],title+name)}
-            <i>/</i>${numInput(id+'m'+j,person.values[j][1],1,999,title+name+'上限')}</div></div>`).join('');
+            <i>/</i>${numInput(id+'m'+j,person.values[j][1],Campaign.minLimit(side,j),999,title+name+'上限')}</div></div>`).join('');
           return `<div class="member" data-place="${i}">
             <label class="headshot" title="上传立绘"><img alt=""><input type="file" accept="image/*" aria-label="${title}立绘"></label>
             <div class="identity">
@@ -755,7 +767,8 @@
         const bench = team.slice(count).map((person,i) =>
           btn('recall','出场 · ' + person.name,'＋ '+esc(person.name),'',`data-index="${i+count}" ${count === maximum ? 'disabled' : ''}`)).join('');
         reserves.innerHTML = (bench ? '<span>候补</span>' + bench : '') +
-          btn('recruit','新建' + names[side],glyph('plus')+' 新建'+names[side],'recruit',count === maximum ? 'disabled' : '');
+          (side ? btn('recruit','新建敌人',glyph('plus')+' 新建敌人','recruit',count === maximum ? 'disabled' : '') : '');
+        reserves.hidden = !side && !bench;
         if (target !== undefined) list.children[target]?.scrollIntoView({block:'nearest'});
       }
       function setCount(count,target) {
@@ -764,6 +777,36 @@
         drawTeam(target);
       }
       const rowsValid = () => [...list.querySelectorAll('input')].every(field => field.reportValidity());
+      if (!side) {
+        form.appendPlayer = player => {
+          const count = counts[0];
+          if (count >= maximum) throw Error('玩家已满，请先让一位玩家离场');
+          team.splice(count,0,player);
+          setCount(count+1,count);
+          list.children[count].querySelector('[type=text]').focus({preventScroll:true});
+        };
+        const picker = node.querySelector('.player-tools input');
+        picker.onchange = async () => {
+          const file = picker.files[0];
+          picker.value = '';
+          if (!file) return;
+          uploads++;
+          submit.disabled = picker.disabled = true;
+          try {
+            const data = JSON.parse(await file.text());
+            if (!Array.isArray(data?.cards)) throw Error('请选择车卡器导出的角色 JSON');
+            const player = Campaign.sheetPlayer(data);
+            if (!modal.open || !form.isConnected || !rowsValid()) return;
+            form.appendPlayer(player);
+          } catch (error) {
+            notice.textContent = error instanceof SyntaxError ? '请选择车卡器导出的角色 JSON' : error.message;
+            notice.scrollIntoView({block:'nearest'});
+          } finally {
+            picker.disabled = false;
+            submit.disabled = --uploads > 0;
+          }
+        };
+      }
       size.oninput = () => {
         if (!size.value || !size.validity.valid) return;
         if (!rowsValid()) { size.value = counts[side]; return; }
@@ -778,7 +821,11 @@
         const count = counts[side];
         const i = +b.closest('.member')?.dataset.place;
         notice.textContent = '';
-        if (action === 'increase' || action === 'decrease') {
+        if (action === 'characters') {
+          openStudio();
+        } else if (action === 'import-player') {
+          node.querySelector('.player-tools input').click();
+        } else if (action === 'increase' || action === 'decrease') {
           const n = count + (action === 'increase' ? 1 : -1);
           setCount(n,n-1);
         } else if (action === 'earlier' || action === 'later') {
@@ -816,13 +863,14 @@
       };
       drawTeam();
     });
+    return form;
   }
   function actorSheet(key,n) {
     const p = structuredClone(actorAt(key,n));
     const sliders = ['zoom','x','y'].map((k,i) => `<label>${['缩放','水平','垂直'][i]}<input type="range" name="${k}" min="${i ? 0 : 100}" max="${i ? 100 : 250}" value="${p[k]}"></label>`).join('');
     const fields = resources(key).map(([icon,name,color],i) =>
       `<div class="resource" style="color:${color}"><span>${glyph(icon)} ${name}</span>
-        ${numInput('v'+i,p.values[i][0],0,999,name)} / ${numInput('m'+i,p.values[i][1],1,999,name+'上限')}</div>`).join('');
+        ${numInput('v'+i,p.values[i][0],0,999,name)} / ${numInput('m'+i,p.values[i][1],Campaign.minLimit(key === 'enemy',i),999,name+'上限')}</div>`).join('');
     const form = sheet(key === 'player' ? '玩家设定' : '敌人设定',
       `<div class="actor-config"><div><label class="crop"><i class="crop-window"><img alt="立绘预览"></i><span>${glyph('image')} 上传立绘</span>
       <input type="file" name="file" accept="image/*" aria-label="上传立绘"></label>
@@ -906,6 +954,88 @@
     document.title = '卡牌工坊 · 异锁之心';
     if (library.store().active >= 0) library.render();
   }
+  function openStudio() {
+    const frame = studio.querySelector('iframe');
+    $('#leaveStudio').textContent = modal.open ? '← 主持人' : '← 桌面';
+    setMenu(false);
+    desk.hidden = true;
+    tilt.sync();
+    studio.showModal();
+    document.title = '车卡器 · 异锁之心';
+    if (!frame.hasAttribute('src')) {
+      studio.querySelector('.sheet-city').src = art.background;
+      studio.querySelector('.sheet-seal').innerHTML = occultSeal();
+      $('#sendPlayer').insertAdjacentHTML('afterbegin',glyph('plus'));
+      frame.src = frame.dataset.src;
+    }
+  }
+  function setupStudio() {
+    const stage = studio.querySelector('.sheet-stage'), frame = stage.querySelector('iframe');
+    const status = stage.querySelector('.sheet-status'), send = $('#sendPlayer');
+    const logo = new Image();
+    logo.onload = () => {
+      characterButton.hidden = false;
+      const button = $('.player-tools [data-do=characters]');
+      if (button) button.hidden = false;
+    };
+    logo.src = new URL('dlht.png',new URL(frame.dataset.src,document.baseURI)).href;
+    let pending, timer, noticeTimer;
+    function message(text) {
+      clearTimeout(noticeTimer);
+      status.textContent = text;
+      status.hidden = !text;
+      if (text) noticeTimer = setTimeout(() => { status.hidden = true; },4000);
+    }
+    function cancelRead() {
+      clearTimeout(timer);
+      pending?.close();
+      pending = null;
+      send.disabled = false;
+    }
+    function leave() {
+      if (pending) cancelRead();
+      message('');
+      desk.hidden = false;
+      studio.close();
+      document.title = '异锁之心 · Deadlock Heart';
+      tilt.sync();
+      updateArrows();
+      if (!modal.open) characterButton.focus({preventScroll:true});
+    }
+    $('#leaveStudio').onclick = leave;
+    studio.oncancel = e => { e.preventDefault(); leave(); };
+    window.addEventListener('message',e => {
+      if (e.source !== frame.contentWindow || !['dlht:sheet','dlht:other'].includes(e.data)) return;
+      if (location.protocol !== 'file:' && e.origin !== location.origin) return;
+      send.hidden = e.data === 'dlht:other';
+      send.disabled = !!pending;
+    });
+    send.onclick = () => {
+      if (pending || !studio.open) return;
+      const channel = new MessageChannel();
+      pending = channel.port1;
+      send.disabled = true;
+      message('');
+      timer = setTimeout(() => {
+        cancelRead();
+        message('未收到角色，请回到角色表重试');
+      },8000);
+      pending.onmessage = ({data}) => {
+        if (pending !== channel.port1) return;
+        cancelRead();
+        try {
+          if (data.error) throw Error(data.error);
+          const player = Campaign.sheetPlayer(data.player);
+          const draft = modal.open && modal.querySelector('form');
+          if (+(draft ? draft.elements.size0.value : table.playerCount) >= 32)
+            throw Error('玩家已满，请先让一位玩家离场');
+          leave();
+          (draft || roster()).appendPlayer(player);
+        } catch (error) { message(error.message); }
+      };
+      frame.contentWindow.postMessage('dlht:read-player',location.protocol === 'file:' ? '*' : location.origin,[channel.port2]);
+    };
+  }
   function confirmTable(next, extra, onSave) {
     sheet('更换桌面',`<p>${extra}将替换当前桌面，已有卡片库会保留。</p>`,'确定',() => {
       onSave?.();
@@ -954,6 +1084,7 @@
     table = db?.initial || Campaign.fresh(true);
     ready = true;
     $('#workshop').disabled = false;
+    characterButton.disabled = false;
     draw();
     tick();
     setInterval(tick,1000);
@@ -1041,6 +1172,7 @@
         break;
       case 'next': case 'prev': page = page + (action === 'next' ? 1 : -1); drawHand(); break;
       case 'editor': showEditor(); break;
+      case 'characters': openStudio(); break;
       case 'undo': undo(); break;
       case 'new': confirmTable(Campaign.fresh(),'新战役'); break;
       case 'demo': confirmTable(Campaign.fresh(true),'示例'); break;

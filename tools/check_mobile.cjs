@@ -80,14 +80,15 @@ async function verify(browser) {
   assert.match(await p.innerText('#toast'),/不支持/);
   await open();
 
-  for (const [width,height] of [[320,640],[375,812],[390,844],[461,850],[768,1024],[801,390],[844,390],[1061,700],[1440,900]]) {
+  for (const [width,height] of [[320,640],[375,812],[390,844],[409,850],[461,850],[768,1024],[801,390],[844,390],[900,700],[1061,700],[1121,800],[1181,840],[1280,720],[1440,900]]) {
     await p.setViewportSize({width,height});
     const fits = await p.evaluate(() => {
       const box = sel => document.querySelector(sel).getBoundingClientRect();
       const bar = box('.toolbar'), heat = box('#heat');
       return bar.left > box('.logotype').right && bar.right <= innerWidth &&
         (bar.bottom < heat.top || bar.left > heat.right) &&
-        box('#statsToggle').right <= box('#workshop').left && box('#workshop').right <= box('#gear').left;
+        box('#statsToggle').right <= box('#workshop').left && box('#workshop').right <= box('#gear').left &&
+        (!box('#characters').width || (box('#workshop').right <= box('#characters').left && box('#characters').right <= box('#gear').left));
     });
     assert(fits,'工具栏重叠 '+width+'×'+height);
   }

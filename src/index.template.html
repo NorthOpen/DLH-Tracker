@@ -20,6 +20,7 @@
     <button type="button" id="battle" data-do="battle" aria-label="敌人模式" aria-pressed="false"></button>
     <button type="button" id="statsToggle" data-do="toggle-stats" aria-controls="scene" aria-keyshortcuts="H"></button>
     <button type="button" id="workshop" data-do="editor" aria-label="卡牌工坊" title="卡牌工坊" aria-controls="app" disabled></button>
+    <button type="button" id="characters" data-do="characters" aria-label="车卡器" title="匕首之心 · 车卡器" aria-controls="characterStudio" hidden disabled></button>
     <button type="button" id="gear" data-do="menu" aria-label="设置" title="设置" aria-expanded="false" aria-controls="options"></button>
     <nav id="options" hidden aria-label="桌面设置"></nav>
   </div>
@@ -159,6 +160,20 @@
     </form>
   </dialog>
 </div>
+<dialog id="characterStudio" aria-labelledby="studioHeading">
+  <header class="topbar">
+    <button type="button" class="btn ghost" id="leaveStudio" title="返回桌面" autofocus>← 桌面</button>
+    <div class="brand"><img src="{{MARK}}" alt=""><h1 id="studioHeading">车卡器</h1></div>
+    <div class="spacer"></div>
+    <button type="button" class="btn primary" id="sendPlayer" disabled>加入桌面</button>
+  </header>
+  <div class="sheet-stage">
+    <img class="sheet-city" alt="">
+    <div class="sheet-seal" aria-hidden="true"></div>
+    <iframe title="匕首之心角色表" data-src="./DeadLockHeart-CharacterSheet/out/车卡器入口.html"></iframe>
+    <div class="sheet-status" role="status" hidden></div>
+  </div>
+</dialog>
 <div id="toast" role="status"></div>
 <script>window.__DL_ASSETS__ = {{ASSETS}};
 window.__PHOTO_CREDITS__ = {{PHOTO_CREDITS}};

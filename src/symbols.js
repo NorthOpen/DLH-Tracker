@@ -25,6 +25,7 @@ const glyph = (() => {
     moon:'M15 1C-1 2-2 22 13 23q7 0 10-7C9 23 3 5 15 1zM18 3l1 5 5 1-5 1-1 5-1-5-5-1 5-1z',
     undo:'M1 10l9-8v5q13 0 13 14-4-10-13-9v5z',
     cards:'M8 2h14v19H8zm7 4-4 5 4 6 4-6zM6 5 1 7l4 16 9-1H6z',
+    dossier:'M2 2h15l5 5v15H2zM16 3v5h5zM9 5a3 3 0 1 0 0 6 3 3 0 1 0 0-6M4 16h10q0-4-5-4t-5 4m12-5v1.7h4V11zm0 3.3V16h4v-1.7zM4 18v1.5h16V18z',
     down:'M10 2h4v10h5l-7 7-7-7h5zM2 20h20v2H2z',
     up:'M10 18h4V8h5l-7-7-7 7h5zM2 20h20v2H2z',
     play:'M5 2v20l16-10z',pause:'M5 3h5v18H5zm9 0h5v18h-5z',
@@ -41,6 +42,20 @@ const glyph = (() => {
     return '<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="' + plates[name] + '"/></svg>';
   };
 })();
+
+function battleSeal() {
+  return `<div class="versus" aria-hidden="true">
+    <svg viewBox="-32 -54 64 108" fill="currentColor">
+      <circle r="27" fill="var(--ink)"/>
+      <circle r="25" fill="none" stroke="currentColor" stroke-width="2" pathLength="40"
+        stroke-dasharray="6 4" stroke-dashoffset="-2"/>
+      <path d="M0-54 4-29 11-25 3-22 0-15-3-22-11-25-4-29Z
+               M0 54 4 29 11 25 3 22 0 15-3 22-11 25-4 29Z
+               M-32 0-23-3-15 0-23 3ZM32 0 23-3 15 0 23 3Z"/>
+    </svg>
+    ${glyph('swords')}
+  </div>`;
+}
 
 function occultSeal() {
   const marks = Array.from({length: 120}, (_, i) => {
