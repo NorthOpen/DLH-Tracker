@@ -658,6 +658,7 @@
     /* 抽屉大图在短横屏不能沿用组件的 520px 最小高度。 */
     .fixed.inset-0.z-50:has(> .card-drawer-content) + .fixed > .w-80 {
       max-height:calc(100dvh - 16px);overflow:auto;scale:1;transform:none;
+      transition-property:opacity,transform;
       .max-w-sm {
         min-height:0;border:1px solid var(--trim);border-radius:2px;
         background:var(--light);color:var(--ink);

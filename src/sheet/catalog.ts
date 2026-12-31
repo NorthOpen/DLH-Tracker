@@ -22,8 +22,9 @@ export interface DomainCard {
 export type Catalog = { guns: GunCard[]; domains: DomainCard[] }
 
 export function embedded() {
+  // Cloudflare Pages 会去掉 .html，本地离线入口仍带后缀。
   return typeof window !== "undefined" && window.parent !== window &&
-    decodeURIComponent(location.pathname).endsWith("/车卡器入口.html")
+    /\/车卡器入口(?:\.html)?$/.test(decodeURIComponent(location.pathname))
 }
 
 export function inDeck(card?: StandardCard) {

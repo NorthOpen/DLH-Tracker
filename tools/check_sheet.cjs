@@ -5,7 +5,43 @@ const {tmpdir} = require('node:os');
 const {pathToFileURL} = require('node:url');
 const {root, url, run} = require('./browser.cjs');
 
+async function checkCleanUrl(browser) {
+  const page = await browser.newPage({offline:true, reducedMotion:'reduce'});
+  page.setDefaultTimeout(12000);
+  const site = 'https://dlht.test/';
+  const out = path.join(root,'DeadLockHeart-CharacterSheet','out');
+  await page.route('**/*', route => {
+    const request = route.request().url();
+    if (request === site) return route.fulfill({path:path.join(root,'index.html')});
+    if (!request.startsWith(site)) return route.abort();
+    const file = path.resolve(root,decodeURIComponent(new URL(request).pathname.slice(1)));
+    if (!file.startsWith(out + path.sep)) return route.abort();
+    return route.fulfill({path:file === path.join(out,'车卡器入口') ? file+'.html' : file});
+  });
+  await page.goto(site);
+  // 模拟 Pages 重定向后的最终地址，仍由同一份静态 HTML 提供内容。
+  await page.locator('#characterStudio iframe').evaluate(frame => {
+    frame.dataset.src = frame.dataset.src.replace(/\.html$/, '');
+  });
+  await page.click('#characters');
+  const sheet = page.frameLocator('#characterStudio iframe');
+  await sheet.locator('input[name=name]').waitFor();
+  await page.locator('.sheet-stage:not([aria-busy])').waitFor();
+  assert.equal(await sheet.locator('html').getAttribute('data-dlht'),'sheet');
+  await sheet.getByRole('button',{name:'源母'}).click();
+  await page.locator('#characterStudio[data-patron=archmother]').waitFor();
+  assert(await sheet.locator('html').evaluate(el => !!getComputedStyle(el).getPropertyValue('--ink')));
+  await sheet.getByText('选择武器',{exact:true}).first().click();
+  await sheet.locator('#gunShelf .dlh-stage').waitFor();
+  await page.click('#leaveStudio');
+  await page.click('#roster');
+  assert(await page.isVisible('.player-tools [data-do=read-player]'));
+  await page.close();
+  console.log('通过：无后缀车卡器入口、嵌入配色、枪械卡及角色读取入口');
+}
+
 run(async browser => {
+  await checkCleanUrl(browser);
   const context = await browser.newContext({offline:true, viewport:{width:1366,height:820}});
   context.setDefaultTimeout(12000);
   const errors = [];

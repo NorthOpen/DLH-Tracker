@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { installDeskBridge } from "./bridge"
+import { embedded } from "./catalog"
 import { getPageDefinition, registerPage } from "@/lib/page-registry"
 
 const themes = { hiddenking: "隐王", archmother: "源母" } as const
@@ -41,11 +42,11 @@ function PatronPicker() {
 }
 
 export default function DeskTemplate({ children }: { children: ReactNode }) {
-  const [embedded, setEmbedded] = useState(false)
+  const [showPicker, setShowPicker] = useState(false)
   useEffect(() => {
     if (window.parent === window) return
     const local = location.protocol === "file:"
-    const main = decodeURIComponent(location.pathname).endsWith("/车卡器入口.html")
+    const main = embedded()
     document.documentElement.dataset.dlht = main ? "sheet" : "other"
     // 筛选菜单已处理的 Esc 不再传给装备窗口。
     const keepPickerOpen = (event: KeyboardEvent) => {
@@ -55,7 +56,7 @@ export default function DeskTemplate({ children }: { children: ReactNode }) {
       }
     }
     if (main) {
-      setEmbedded(true)
+      setShowPicker(true)
       document.body.addEventListener("keydown", keepPickerOpen)
       for (const [id, label] of [["page1", "人物档案"], ["page2", "卡组与成长"]]) {
         const page = getPageDefinition(id)
@@ -72,5 +73,5 @@ export default function DeskTemplate({ children }: { children: ReactNode }) {
       window.removeEventListener("pageshow", notify)
     }
   }, [])
-  return <>{embedded && <PatronPicker />}{children}</>
+  return <>{showPicker && <PatronPicker />}{children}</>
 }
