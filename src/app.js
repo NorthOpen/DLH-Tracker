@@ -55,8 +55,9 @@
     return Number(n) === 5 ? 'Legendary' : (short ? 'T' : 'Tier ') + n;
   }
 
+  const themeSymbol = key => IMG['shop_icon_' + key];
   function themeIcon(key) {
-    return `<span class="shop-icon" aria-hidden="true" style="--icon:url(${IMG['shop_icon_' + key]})"></span>`;
+    return `<span class="shop-icon" aria-hidden="true" style="--icon:url(${themeSymbol(key)})"></span>`;
   }
 
   function tierColor(n) {
@@ -827,7 +828,7 @@
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, off.width, off.height);
-    if (BG_BLACK) {
+    if (BG_BLACK && !st.transparentPreview) {
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, off.width, off.height);
     }
@@ -2367,6 +2368,8 @@
   /* =========================================================
      初始化
      ========================================================= */
+  const cardBack = card => IMG['cardback_' + card.mode] || IMG.cardback;
+  /* CARD3D */
   function bindCardPreview() {
     const wrap = $('.canvas-wrap'), pose = $('#cardPose'), turn = $('#cardTurn');
     const toggle = $('#toggle3D'), flip = $('#flipCard'), back = $('.preview-back img');
@@ -2390,9 +2393,8 @@
         activeCard = card.id;
         activeMode = card.mode;
         showBack(false);
-        const key = 'cardback_' + card.mode;
-        back.src = IMG[key] || IMG.cardback;
-        pose.classList.toggle('sideways', card.mode === 'gun' && !IMG[key]);
+        back.src = cardBack(card);
+        pose.classList.toggle('sideways', card.mode === 'gun' && !IMG.cardback_gun);
       }
       const [w,h] = cardSize(card);
       const zoom = $('.zoom .on').dataset.zoom;
@@ -2403,12 +2405,7 @@
       pose.style.setProperty('--mx', (trim * 100 / w) + '%');
       pose.style.setProperty('--my', (trim * 100 / h) + '%');
     }
-    function tilt(x, y) {
-      pose.style.setProperty('--rx', -y * 10 + 'deg');
-      pose.style.setProperty('--ry', x * 13 + 'deg');
-      pose.style.setProperty('--light', (50 + 48*x) + '% ' + (50 + 48*y) + '%');
-    }
-    function reset() { tilt(-.32, -.25); }
+    function reset() { poseCard(pose,-.32,-.25); }
     function setEnabled(value) {
       enabled = value;
       toggle.setAttribute('aria-pressed', String(enabled));
@@ -2432,23 +2429,19 @@
         if (!drag.axis && Math.max(Math.abs(dx), Math.abs(e.clientY-drag.y)) > 7)
           drag.axis = Math.abs(dx) > Math.abs(e.clientY-drag.y) ? 'x' : 'y';
         if (drag.axis === 'x' && !reduced.matches) {
-          turn.classList.toggle('dragging', true);
-          const progress = Math.max(-1, Math.min(1, dx / Math.min(320, drag.width * .64)));
-          turn.style.setProperty('--turn', (angle + progress * 165) + 'deg');
+          dragCard(turn, angle, dx, drag.width);
         }
         return;
       }
       if (!enabled || reduced.matches || e.pointerType === 'touch') return;
-      const rect = pose.getBoundingClientRect();
-      const norm = v => Math.min(1, Math.max(-1, 2*v - 1));
-      tilt(norm((e.clientX - rect.left)/rect.width), norm((e.clientY - rect.top)/rect.height));
+      followCard(pose, e);
     });
     pose.addEventListener('pointerup', e => {
       if (drag?.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       const tap = !drag.axis && Math.hypot(dx,dy) <= 8;
-      const swipe = drag.axis !== 'y' && Math.abs(dx) > Math.max(Math.abs(dy), Math.min(68, drag.width * .16));
-      showBack(tap || swipe ? !reversed : reversed, swipe && dx < 0 ? -1 : 1);
+      const swipe = drag.axis === 'y' ? 0 : flipDirection(dx, dy, drag.width);
+      showBack(tap || swipe ? !reversed : reversed, swipe || 1);
     });
     const cancel = e => { if (drag?.id === e.pointerId) showBack(reversed); };
     pose.addEventListener('pointercancel', cancel);
@@ -2598,15 +2591,16 @@
 
   /* 供自动化/调试使用 */
   window.__DL__ = {
-    tierLabel, visibleCard,
+    guns: officialPacks[1].cards,
+    tierLabel, visibleCard, cardBack, poseCard, themeSymbol,
     getState: () => state,
     setState: s => { replaceActive(s); },
     store: () => store,
     library: () => JSON.parse(serialize()),
     readCard, mergeLibrary, defaultState, download, toast,
-    async preview(target, card) {
+    async preview(target, card, {black = false} = {}) {
       await ensureImagesFor([card]);
-      paintCard(target.getContext('2d'), { ...card, fullBleed: true });
+      paintCard(target.getContext('2d',{alpha:!black}), { ...card, fullBleed:true, transparentPreview:!black });
     },
     render: () => { const r = paintCard(ctx, state); return r; },
     exportPNG, exportJPG, copyPNG, THEMES

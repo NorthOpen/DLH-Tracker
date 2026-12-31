@@ -1,0 +1,224 @@
+.dlh .desk-stress{background:currentColor;mask:center/contain no-repeat url({{DESK_STRESS}})}
+
+/* 黄铜表示可操作项，青绿和赤铜区分双方。 */
+.dlh{--brass:#d2a56a;--rule:#ba945345;--sheet:#151917;--well:#0b0f0f;--patina:#94d7c3}
+#desk #battle:not([aria-pressed=true]){background:#493a24}
+#desk #options{border-color:var(--brass);background:var(--sheet)}
+#heat .fires{gap:.16em}
+#heat .fires button:not(.lit){color:#71685b}
+#heat .fires button[aria-pressed=true]{filter:drop-shadow(0 0 .4em color-mix(in srgb,var(--fire) 52%,transparent))}
+#desk .wing{container-type:inline-size}
+#desk .wing-head{font-size:clamp(15px,8.4cqw,24px);margin-bottom:0;gap:.4em;padding:.4em .2em .48em;color:var(--brass)}
+#desk .ledger-size{font-size:.73em;color:var(--brass);padding:0 .2em}
+#desk .add{width:clamp(29px,13cqw,38px);height:clamp(29px,13cqw,38px);font-size:1em}
+#desk .ledger{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+#desk .item{min-width:0;width:100%;height:auto;min-height:4.55em;color:var(--ivory);font-size:clamp(13px,6.55cqw,19px);gap:.55em;padding:.74em .48em}
+#desk .item:before{background:#e4c78e0a}
+#desk .item .steps{display:flex;gap:3px;flex:none}
+#desk .step,.dlh .clear-clock,.dlh .time-switch{min-height:30px;min-width:27px;color:#f1d3a2;background:none}
+#desk .step:hover:not(:disabled),#desk .time-switch:hover,#desk .clear-clock:hover{background:#765330;color:white}
+#desk .read-rel{flex:1;min-width:0;gap:.48em}
+#desk .relation:not(.bad,.good){--tint:#dbbf92}
+#desk .relation .crest{width:1.7em;color:var(--tint);opacity:1}
+#desk .relation .crest .glyph{width:1.45em;height:1.45em}
+#desk .relation strong{min-width:1.15em;font-size:1.3em}
+#desk .hostile strong{min-width:2.2em;font-size:.9em}
+#desk .dots{margin:.55em .25em 0;width:calc(100% - .5em)}
+#desk .dots i{width:.28em;height:.28em}
+#desk .dots .origin{width:.37em;height:.37em}
+#desk .dots .now{width:.41em;height:.41em;outline-offset:2px}
+#desk .clock{--tone:#e9b467}
+#desk .clock.realtime{--tone:#91c5da}
+#desk .clock .dial{width:2.73em}
+#desk .dial strong{font-size:1.16em}
+#desk .remaining{font-size:max(.76em,11px)}
+#desk .clock.completed{--tone:var(--patina)}
+#desk .completed button:disabled{opacity:1;transform:none}
+#desk .completed .remaining,#desk .completed .glyph{color:var(--patina)}
+#desk .completed .remaining{letter-spacing:.14em;font-weight:900}
+.dlh .clear-clock,.dlh .time-switch{min-width:3.8em;font-size:max(.85em,13px)}
+#desk .empty{padding:1.4em .4em;font-size:max(.86em,13px)}
+@container(max-width:246px){
+  #desk .item{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:.35em;padding:.52em .55em}
+  #desk .relation .read-rel{width:100%;grid-column:1/-1}
+  #desk .item :is(.steps,.time-switch,.clear-clock){grid-column:1/-1}
+  #desk .clock{grid-template-columns:2.85em minmax(0,1fr)}
+  #desk .item .step{flex:1}
+}
+@container(max-width:155px){
+  #desk .ledger-size{display:none}
+  #desk .item{padding:.5em .25em}
+  #desk .remaining .glyph{margin-left:.1em}
+}
+@media(min-width:801px) and (min-aspect-ratio:1/1){
+  #desk .wing{top:19%}
+  #desk .ledger{max-height:54vh}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+  #desk .wing{margin-top:12px}
+  #desk .ledger{max-height:none}
+  #desk .wing-head{padding-inline:0}
+  #desk .step,.dlh .clear-clock,.dlh .time-switch{min-height:33px}
+}
+
+/* 无立绘时使用编号徽章。数值调整条始终在整组资源上方。 */
+.actor .link-status{position:absolute;top:5%;right:5%;min-width:30px;height:22px;z-index:3;font-size:12px;padding:2px;color:var(--flag);text-shadow:0 1px 3px #000}
+.actor .link-status:disabled{opacity:1;pointer-events:none}
+.actor .link-status.failed{color:#ffad7b;border:1px solid currentColor;background:#101614df}
+#desk .stat{position:static}
+#desk .stats{z-index:3;padding-block:.25em;row-gap:.2em}
+#desk .stat .amount{position:relative;color:var(--stat);min-height:24px;padding:2px}
+#desk .stat.adjusting .amount{background:#fff1d620;outline:1px solid var(--stat)}
+#desk .stat .adjust-tools{display:none;position:absolute;bottom:100%;inset-inline:0;align-items:center;
+  padding:3px;gap:2px;border:1px solid var(--stat);background:#0c1010f5;box-shadow:0 4px 13px #0007}
+#desk .adjust-tools .stat-title{flex:1;min-width:0;display:grid;gap:2px;color:var(--stat);font-size:12px;white-space:nowrap}
+#desk .stat-title strong{font:600 12px Oracle}
+#desk .adjust-tools .step{height:34px;flex:0 0 29%;min-width:0;color:var(--stat);font-size:16px;background:#c4a97719;border:1px solid #e0c18e38}
+#desk .stat.adjusting .adjust-tools{display:flex}
+#desk:not(.lineup) .stats{display:grid;grid-template-columns:1fr 1fr;justify-items:center;font-size:clamp(12px,1.3vw,17px)}
+#desk.hide-stats .actor .stats{display:none}
+#desk:not(.lineup):not(.hide-stats) .actor-name{bottom:calc(6% + 4.8em);max-width:85%;font-size:clamp(12px,1.35vw,16px)}
+#desk:not(.lineup) .actor-name b{font-size:1.3em}
+#desk:not(.lineup) .actor:has(.link-status) .upload{right:4.3em}
+@container(max-width:137px){
+  #desk .adjust-tools .step{flex-basis:26%}
+  #desk .stat .adjust-tools{inset-inline:-4%}
+  #desk .stat .amount small{display:none}
+  #desk .stat .amount{padding:1px 0}
+}
+@container(max-width:100px){
+  #desk .stat-title span{font-size:10px}
+  #desk .stat-title strong{font-size:10px;letter-spacing:-.06em}
+  #desk .stat .adjust-tools{padding:0;gap:0;inset-inline:-2%}
+  #desk .stat .amount{font-size:12px}
+}
+@media(max-height:480px) and (min-width:801px){
+  .lineup .actor .ribbon{top:5%}
+  #desk .stats{bottom:2%;row-gap:0}
+  #desk .actor-name{padding-top:.22em}
+}
+
+/* 各层对话框共用表单、刻度和动作区 */
+#sheet,#sheet[data-kind=roster]{--rim:#987441;background:radial-gradient(ellipse at 0 -20%,#323731,transparent 65%),var(--sheet)}
+#sheet .dialog-top{border-bottom:1px solid var(--rule);background:#e7c38a08}
+#sheet .dialog-top h2{transform:none}
+#sheet .dialog-body{padding-top:16px}
+#sheet .actions{background:#0c0f0e}
+#sheet .dialog-body :is(input[type=number],input[type=text],select){border:1px solid #c2a87b44;background-color:var(--well);border-radius:2px}
+#sheet .dialog-body input::placeholder{color:#a49580;opacity:.85}
+#sheet .issue canvas{filter:drop-shadow(0 5px 7px #0006)}
+#sheet .dialog-body select,#sheet .squad select{
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--brass) 50%),linear-gradient(135deg,var(--brass) 50%,transparent 50%);
+  background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+#sheet option{color:var(--ivory);background:#18201c}
+#sheet .dialog-body input[type=checkbox]{appearance:none;width:17px;height:17px;border:1px solid #948262;vertical-align:middle;
+  cursor:pointer;background:var(--well);display:grid;place-items:center;flex:none}
+#sheet input[type=checkbox]:checked:before{content:'';height:11px;width:11px;background:var(--ochre);clip-path:polygon(0 43%,38% 70%,92% 0,100% 22%,42% 100%,0 67%)}
+#sheet input[type=checkbox]:checked{border-color:var(--ochre)}
+#sheet .check{cursor:pointer}
+#sheet .record{background:#090e0d70;border-left-color:var(--brass)}
+#sheet .record:focus-within{background:#0b100db0}
+#sheet .record-tools button:not(.discard),#sheet .presets button{background:#d9bc8914;color:var(--ochre);border:1px solid var(--rule)}
+#sheet .counter{--side:36px;flex:1;min-width:0;font-size:14px;color:#d7c29f;margin-bottom:14px;overflow-wrap:anywhere}
+#sheet .ledger-step{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);align-items:stretch;gap:3px;margin-top:7px;height:41px}
+#sheet .ledger-step input[type=number]{width:100%;min-width:0;margin:0;text-align:center;font:700 20px Oracle,SGH;padding:2px;border-inline:0;border-radius:0}
+#sheet .ledger-step input:read-only{color:var(--sand);opacity:.65}
+#sheet .ledger-step button,#sheet .squad-size button{
+  background:linear-gradient(105deg,#483923,#342a1c);color:var(--ochre);border:0;
+  clip-path:polygon(3% 5%,100% 1%,98% 98%,6% 95%,0 72%,3% 71%)}
+#sheet .ledger-step button:last-child{clip-path:polygon(0 1%,97% 5%,97% 71%,100% 72%,94% 95%,2% 98%)}
+#sheet :is(.ledger-step,.squad-size) button:is(:hover,:focus-visible):not(:disabled){color:var(--ink);background:var(--ochre);filter:none}
+#sheet .ledger-step .glyph{width:1.04em;height:1.04em}
+#sheet .record-settings .counter{--side:30px;width:108px}
+#sheet .record-settings .ledger-step{margin-top:5px;height:33px}
+#sheet .record-settings .ledger-step input[type=number]{font-size:15px}
+@media(max-width:600px){
+  #sheet .counter{--side:31px}
+  #sheet .ledger-step input[type=number]{font-size:17px}
+  #sheet[data-kind=clocks] .record-settings{gap:8px}
+  #sheet[data-kind=clocks] .record-settings .counter{order:1;flex:1 0 calc(50% - 4px)}
+  #sheet[data-kind=clocks] .record-settings .check{margin-left:auto}
+  #sheet[data-kind=clocks] .record-settings select{min-width:70px}
+}
+#sheet .record.settled{border-color:var(--patina);background:#1b3029}
+#sheet .record.settled .record-settings{color:var(--patina);align-self:center;font-size:13px}
+.relation-preview,.clock-preview,.clock-preview>div>div{display:flex;align-items:center;gap:4px}
+.relation-preview,.clock-preview{margin-bottom:16px}
+.relation-preview button,.clock-preview button{height:34px;flex:1;background:var(--well);color:var(--tint,var(--sand));font:700 15px Oracle}
+.relation-preview button[aria-pressed=true],.clock-preview button[aria-pressed=true]{color:var(--well);background:var(--tint,var(--ochre))}
+.clock-preview{gap:15px;background:#0002;padding:8px 12px;color:var(--ochre)}
+.clock-preview>span{width:67px;display:grid}
+.clock-preview>div{flex:1}
+.clock-preview b{font-size:14px}
+.clock-preview>div>div{margin-top:5px}
+
+/* 快速管理在左，预设和战斗编辑在右。 */
+#sheet[data-kind=roster]{width:1170px}
+.squads{grid-template-columns:minmax(0,.7fr) minmax(0,1.1fr);gap:24px}
+.squad-size{border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:8px}
+#sheet .squad-size b{font-size:17px}
+#sheet .squad[data-side="0"] .member{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:5px 8px;padding:6px}
+#sheet .squad[data-side="0"] .headshot{width:32px;height:35px}
+#sheet .squad[data-side="0"] .identity{display:contents}
+#sheet .squad[data-side="0"] .row-tools{margin:0;gap:4px;justify-content:flex-start}
+#sheet .squad .row-tools button{min-width:25px;height:28px}
+#sheet .squad[data-side="0"] .quick-stats{grid-column:1/-1;width:100%;max-width:none;gap:4px}
+#sheet .squad[data-side="0"] .quick-stat{display:flex;align-items:center;gap:2px}
+#sheet .squad[data-side="0"] .quick-stat span{font-size:0}
+#sheet .squad[data-side="0"] .quick-stat .glyph{width:13px;height:13px;margin:0}
+#sheet .squad[data-side="0"] .quick-stat>div{margin:0;flex:1;min-width:0}
+#sheet .squad .quick-stat input[type=number]{font-size:14px;padding:3px 0;height:26px}
+#sheet .connect-row{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;color:var(--team)}
+#sheet .connect-row .check{margin:0;font-size:12px;gap:5px;flex:none;color:inherit}
+#sheet .connect-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .connect-row select{font-size:13px}
+#sheet .connect-row:not(:has(:checked)){grid-column:3;grid-row:2;justify-content:end}
+#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .quick-stats{grid-column:1/3;grid-row:2}
+#sheet .squad[data-side="0"] .member:has(.connect-row:not([hidden]) input:not(:checked)){grid-template-columns:32px minmax(0,1fr) 61px}
+#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .row-tools{grid-column:3;grid-row:1;gap:1px}
+#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .row-tools button{min-width:15px;padding:0 1px}
+#sheet .squad-list{max-height:44dvh}
+#sheet .squad[data-side="0"] .squad-list{max-height:53dvh}
+#sheet .member{border-left:2px solid color-mix(in srgb,var(--team) 40%,transparent);margin-bottom:4px;background:#090e0e66}
+#sheet .member:focus-within{border-color:var(--team);background:#dcd5b80c}
+#sheet .member .quick-stat input{border:0;background:none}
+#sheet .encounters{padding:12px;margin-bottom:10px;border:1px solid #dc916c52;background:linear-gradient(135deg,#48282099,#191312ab)}
+.encounter-title,.encounter,.capture{display:flex;align-items:center;gap:7px}
+.encounter-title{color:var(--team);font-size:16px}
+.encounter-title span,.encounter-empty,.formations>span{font-size:12px;color:var(--sand)}
+.encounter-title span{margin-left:auto}
+.encounter-list{margin:10px 0;max-height:23dvh;overflow:auto;scrollbar-width:thin}
+.encounter{padding:7px 4px;border-top:1px solid var(--rule);font-size:14px}
+.encounter>div{flex:1;min-width:0}
+.encounter b,.encounter span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.encounter small{color:var(--team)}
+.encounter span{font-size:12px;color:var(--sand);margin-top:4px}
+#sheet .encounters button{white-space:nowrap;padding:7px 10px;min-height:34px;font-size:14px;background:#eed2a013}
+#sheet .encounters .summon{background:#f2ae7d;color:#21110e;clip-path:var(--cut)}
+#sheet .encounters [data-do=drop-encounter]{color:#ce937c;background:none;padding:6px}
+#sheet .capture button{color:#ffd499;border:1px solid #e9ae7444}
+#sheet .save-only{color:var(--ochre);margin-right:auto}
+#sheet .player-tools button{font-size:13px}
+@container(max-width:354px){
+  #sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .quick-stats{grid-column:1/-1;grid-row:3}
+  #sheet .member .connect-row:not(:has(:checked)){grid-row:2;grid-column:1/-1;justify-content:start}
+  #sheet .squad[data-side="0"] .quick-stat .glyph{width:10px;height:10px}
+  #sheet .squad .quick-stat input[type=number]{font-size:12px}
+}
+@media(max-width:930px){
+  .squads{grid-template-columns:1fr}
+  #sheet[data-kind=roster]{width:690px}
+  #sheet .squad[data-side="1"]{grid-row:1}
+  #sheet .squads .squad .squad-list{max-height:none}
+}
+@media(max-width:520px){
+  #sheet .encounters{padding:9px}
+  #sheet .encounter button{padding:6px}
+  #sheet .encounter{gap:3px}
+  #sheet .actions{font-size:14px;gap:13px}
+  #sheet .save-only{font-size:13px}
+  #sheet .relation-preview{gap:2px}
+  .relation-preview button{font-size:13px}
+  .encounter-title{font-size:14px}
+  .encounter-title span{font-size:11px}
+}

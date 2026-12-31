@@ -1,5 +1,7 @@
 """构建可从战役桌面打开的本地 DHSheet，保留 fork 的源文件。"""
 import argparse
+from bridge import inject_bridge
+import equipment
 import base64
 import os
 from pathlib import Path
@@ -13,18 +15,41 @@ SHEET = ROOT / "DeadLockHeart-CharacterSheet"
 OUT = SHEET / "out"
 
 
+def patch_file_router():
+    # Firefox 的 file: 页面 origin 为 "null"，Next 初始化缓存时需要可解析的基址。
+    seed = re.compile(
+        r'new URL\(""\+([\w$]+)\.pathname\+\1\.search,\1\.origin\)'
+        r'(?=;\(0,[\w$]+\.createSeededPrefetchCacheEntry\))'
+    )
+    matches = []
+    for chunk in (OUT / "_next/static/chunks").glob("*.js"):
+        js = chunk.read_text(encoding="utf-8")
+        patched, count = seed.subn(r'new URL(""+\1.pathname+\1.search,\1.href)', js)
+        if count:
+            matches.append((chunk, patched, count))
+    if len(matches) != 1 or matches[0][2] != 1:
+        raise SystemExit("无法定位 Next 初始路由。请检查车卡器版本和 Firefox 本地启动兼容性。")
+    chunk, patched, _ = matches[0]
+    chunk.write_bytes(patched.encode("utf-8"))
+
+
 def theme():
     css = (ROOT / "src/sheet/theme.css").read_text(encoding="utf-8")
+    css += "\n" + (ROOT / "src/card3d.css").read_text(encoding="utf-8")
+    css += "\n" + (ROOT / "src/sheet/equipment.css").read_text(encoding="utf-8")
     # file:// 下字体和遮罩需要与样式同源。
     def inline(match):
         name, ext = match.groups()
         mime = {"woff2": "font/woff2", "png": "image/png", "svg": "image/svg+xml"}[ext]
-        folder = "assets/fonts" if ext == "woff2" else "art/sheet"
-        data = (ROOT / folder / (name + "." + ext)).read_bytes()
+        folder = ROOT / ("assets/fonts" if ext == "woff2" else "art/sheet")
+        data = (folder / (name + "." + ext)).read_bytes()
         return "url(data:" + mime + ";base64," + base64.b64encode(data).decode() + ")"
     css = re.sub(r"url\(([\w-]+)\.(woff2|png|svg)\)", inline, css)
     (OUT / "dlht.css").write_text(css, encoding="utf-8")
     shutil.copyfile(ROOT / "art/DLH-8.png", OUT / "dlht.png")
+    for patron in ("hiddenking", "archmother"):
+        scene = ROOT / "art/sheet" / (patron + "_scene.png")
+        shutil.copyfile(scene, OUT / scene.name)
 
 
 def build():
@@ -38,11 +63,13 @@ def build():
     with template.open("xb") as f:
         f.write(source)
     try:
-        subprocess.run(["node", next_cli, "build"], cwd=SHEET, env=env, check=True)
+        with inject_bridge(SHEET), equipment.inject(SHEET):
+            subprocess.run(["node", next_cli, "build"], cwd=SHEET, env=env, check=True)
     finally:
         if template.read_bytes() == source:
             template.unlink()
     subprocess.run(["node", "scripts/cleanup-build-artifacts.js"], cwd=SHEET, check=True)
+    patch_file_router()
     entry = OUT / "车卡器入口.html"
     (OUT / "index.html").replace(entry)
     for page in OUT.glob("*.html"):

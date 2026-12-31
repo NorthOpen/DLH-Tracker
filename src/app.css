@@ -495,11 +495,11 @@ input[type='range']::-moz-range-thumb {
 #app .glyph{width:1.3em;height:1.3em;vertical-align:middle}
 :is(#app,#characterStudio) :focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 :is(#app,#characterStudio) button:disabled{opacity:.4;cursor:default}
-:is(#app,#characterStudio) .topbar{height:64px;gap:10px;padding:0 20px;background:#191714;border-color:var(--line)}
-:is(#app,#characterStudio) .brand{margin-left:7px;gap:9px}
+#app .topbar{height:64px;gap:10px;padding:0 20px;background:#191714;border-color:var(--line)}
+#app .brand{margin-left:7px;gap:9px}
 .brand img{width:33px;transform:rotate(-6deg)}
-:is(#app,#characterStudio) h1,#app h2{font-family:SGH,Oracle,sans-serif;-webkit-text-stroke:.025em}
-:is(#app,#characterStudio) h1{font-size:18px;letter-spacing:.08em}
+#app h1,#app h2{font-family:SGH,Oracle,sans-serif;-webkit-text-stroke:.025em}
+#app h1{font-size:18px;letter-spacing:.08em}
 #saveState{font-size:12px;color:#b1ac94;margin-left:8px}
 :is(#app,#characterStudio) .btn{color:var(--text);border-color:var(--line);font-size:13px;padding:8px 13px;background:#332c24;border-radius:2px}
 :is(#app,#characterStudio) .btn.ghost{color:var(--text-dim);background:transparent;border-color:transparent}
@@ -616,7 +616,7 @@ input[type='range']::-moz-range-thumb {
   #app .sec{padding:14px}
 }
 @media(max-width:940px){
-  :is(#app,#characterStudio) .topbar{height:53px;padding:0 10px;gap:5px}
+  #app .topbar{height:53px;padding:0 10px;gap:5px}
   #app .brand,#saveState{display:none}
   #app .spacer{min-width:0}
   #workspace{grid-template-columns:minmax(0,1fr) min(46vw,370px);grid-template-rows:minmax(0,1fr) 45px}
@@ -632,7 +632,7 @@ input[type='range']::-moz-range-thumb {
   #workspace{grid-template-columns:minmax(0,1fr)}
   #app:not([data-view=preview]) .stage{display:none}
   #library,.inspector{grid-column:1}
-  :is(#app,#characterStudio) .topbar .btn{font-size:12px;padding:8px 6px}
+  #app .topbar .btn{font-size:12px;padding:8px 6px}
   #app .topbar .long,#app .topbar [data-glyph]{display:none}
   #app .project-items{width:125px}
   #app .pk-grid{max-height:48dvh}
@@ -662,49 +662,17 @@ input[type='range']::-moz-range-thumb {
 #app .preview-tools button{font-weight:600;font-family:inherit;font-size:13px;color:#dfcda9;background:#28221b;border:1px solid #79613e;border-radius:3px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 #app .preview-tools button:hover{border-color:#f6d493}
 #app #toggle3D[aria-pressed=true]{background:#e6c580;color:#21180f;border-color:#ffe6aa}
-#cardPose,#cardTurn{display:contents}
+:where(#cardPose,#cardTurn){display:contents}
 .preview-back{display:none}
 #app .canvas-wrap.is-3d{container-type:size;min-height:0;min-width:0}
-.is-3d #cardPose,.is-3d #cardTurn{display:block;position:relative;transform-style:preserve-3d}
 .is-3d #cardPose{
   flex:none;width:min(94cqw,calc(94cqh * var(--ratio)));aspect-ratio:var(--ratio);
-  cursor:grab;user-select:none;touch-action:pan-y pinch-zoom;
-  transform:perspective(max(1450px,210cqw,210cqh)) rotateX(var(--rx)) rotateY(var(--ry));
-  transition:transform .18s ease-out
+  cursor:grab;touch-action:pan-y pinch-zoom
 }
 .is-3d.magnified #cardPose{width:var(--zoom-width)}
-.is-3d #cardTurn{width:100%;height:100%;transition:transform .56s cubic-bezier(.25,.7,.23,1)}
-.is-3d #cardTurn{transform:rotateY(var(--turn,0deg))}
-.is-3d #cardTurn.dragging{transition:none;cursor:grabbing}
-.is-3d #cardTurn::before{
-  content:"";position:absolute;inset:var(--my) var(--mx);border-radius:1.45%;
-  backface-visibility:hidden;pointer-events:none;transform:translateZ(.3px);
-  background:#000;
-  box-shadow:0 8px 36px #0008,0 3px 0 #000
-}
-#app .is-3d #card,.is-3d .preview-back,.is-3d #cardTurn::after{
-  position:absolute;backface-visibility:hidden;pointer-events:none
-}
-#app .is-3d #card{inset:0;width:100%!important;height:100%!important;transform:translateZ(1px)}
-.is-3d .preview-back,.is-3d #cardTurn::after{inset:var(--my) var(--mx);border-radius:1.45%}
-.is-3d .preview-back{
-  display:grid;place-items:center;overflow:hidden;transform:rotateY(180deg) translateZ(1px);
-  background:#21170f;box-shadow:0 15px 32px #000a
-}
-.is-3d .preview-back img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.is-3d .sideways .preview-back img{inset:50% auto auto 50%;width:calc(100% / var(--back-ratio));height:calc(100% * var(--back-ratio));transform:translate(-50%,-50%) rotate(90deg)}
-.is-3d #cardTurn::after,.is-3d .preview-back::after{
-  content:'';position:absolute;background:radial-gradient(ellipse at var(--light),#fff1c921,transparent 62%);
-  box-shadow:inset 0 0 0 1px #ffe1a540,inset 0 -2px 0 #11090499
-}
-.is-3d #cardTurn::after{
-  transform:translateZ(1.2px);
-  background:radial-gradient(ellipse at var(--light),#fff1c91e,transparent 58%);
-}
-.is-3d .preview-back::after{inset:0}
-@media(prefers-reduced-motion:reduce){
-  .is-3d #cardPose,.is-3d #cardTurn{transition:none}
-  .is-3d #cardPose{transform:perspective(1800px)}
+#app .is-3d #card{
+  position:absolute;backface-visibility:hidden;pointer-events:none;
+  inset:0;width:100%!important;height:100%!important;transform:translateZ(1px)
 }
 
 .shop-icon{display:inline-block;flex:none;width:24px;height:24px;background:currentColor;mask:var(--icon) center/contain no-repeat}

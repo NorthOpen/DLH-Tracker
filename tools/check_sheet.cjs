@@ -20,8 +20,37 @@ run(async browser => {
   assert(await desk.isHidden('#desk'));
   assert.equal(desk.url(),url);
   const sheet = desk.frameLocator('#characterStudio iframe');
+  const theme = key => sheet.locator('.patron-picker button[data-theme="'+key+'"]');
+  const checkTheme = async key => {
+    await desk.locator('#characterStudio[data-patron="'+key+'"]').waitFor();
+    assert.equal(await theme(key).getAttribute('aria-pressed'),'true');
+    assert.equal(await sheet.locator('html').getAttribute('data-patron'),key);
+  };
+  await checkTheme('hiddenking');
+  await desk.locator('.sheet-stage:not([aria-busy])').waitFor();
+  assert(await desk.locator('#leaveStudio img').evaluate(n=>n.naturalWidth>0 && n.src===document.querySelector('.logotype img').src));
+  const spread = sheet.locator('[aria-label=更多] ~ button').last();
+  await spread.click();
+  await sheet.locator('.tabs-container').nth(1).waitFor();
+  for (const width of [1920,1440,1366,1024]) {
+    await desk.setViewportSize({width,height:820});
+    const fits = await sheet.locator('html').evaluate(async html=>{
+      await Promise.all(html.getAnimations({subtree:true}).filter(a=>a instanceof html.ownerDocument.defaultView.CSSTransition).map(a=>a.finished.catch(()=>{})));
+      const areas = [...html.querySelectorAll('.patron-picker,button[title="打开存档管理"],.tabs-container')].map(el=>el.getBoundingClientRect());
+      return areas.length===4 && html.scrollWidth<=html.clientWidth+1 &&
+        areas.slice(0,2).every(b=>b.left>=0 && b.right<=html.clientWidth+1 && b.width>0) &&
+        areas.every((a,i)=>areas.slice(i+1).every(b=>a.right<=b.left+1 || b.right<=a.left+1 || a.bottom<=b.top+1 || b.bottom<=a.top+1));
+    });
+    assert(fits,'双页的存档、配色按钮和页签不应重叠 '+width);
+  }
+  await desk.setViewportSize({width:1366,height:820});
+  await spread.click();
+  await sheet.locator('.tabs-container').nth(1).waitFor({state:'detached'});
   await sheet.locator('input[name=name]').fill('调查员');
   await sheet.locator('input[name=name]').press('Tab');
+  await theme('archmother').click();
+  await checkTheme('archmother');
+  assert.equal(await sheet.locator('input[name=name]').inputValue(),'调查员');
   await desk.click('#leaveStudio');
   await desk.click('#workshop');
   await desk.click('#app [data-top=desk]');
@@ -33,7 +62,10 @@ run(async browser => {
   await sheet.getByText('导出JSON',{exact:true}).click();
   const exported = JSON.parse(await fs.readFile(await (await download).path(),'utf8'));
   assert.equal(exported.name,'调查员');
-  await desk.click('#sendPlayer');
+  const readPlayer = desk.locator('.player-tools [data-do=read-player]');
+  await desk.click('#leaveStudio');
+  await desk.click('#roster');
+  await readPlayer.click();
   await desk.waitForSelector('[name=p4name]');
   assert.equal(await desk.inputValue('[name=p4name]'),'调查员');
   await desk.fill('[name=p0name]','保留这份草稿');
@@ -43,7 +75,8 @@ run(async browser => {
   assert.equal(await desk.inputValue('[name=p0name]'),'保留这份草稿');
   await fromRoster.click();
   await sheet.locator('input[name=name]').fill('新队员');
-  await desk.click('#sendPlayer');
+  await desk.click('#leaveStudio');
+  await readPlayer.click();
   await desk.waitForSelector('[name=p5name]');
   assert.equal(await desk.inputValue('[name=p5name]'),'新队员');
   assert.equal(await desk.inputValue('[name=p0name]'),'保留这份草稿');
@@ -118,9 +151,15 @@ run(async browser => {
     await desk.click('#characters');
     await desk.waitForFunction(() => {
       const iframe = document.querySelector('#characterStudio iframe').getBoundingClientRect();
-      return Math.abs(iframe.width-innerWidth)<1 && Math.abs(iframe.bottom-innerHeight)<1;
+      return Math.abs(iframe.width-innerWidth)<1 && Math.abs(iframe.height-innerHeight)<1;
     });
     assert.equal(await sheet.locator('input[name=name]').inputValue(),'新队员');
+    await checkTheme('archmother');
+    assert(await sheet.locator('.tabs-container').first().evaluate(node => {
+      const switcher = node.ownerDocument.querySelector('.patron-picker');
+      return node.scrollWidth <= node.clientWidth + 1 &&
+        node.getBoundingClientRect().right <= switcher.getBoundingClientRect().left + 1;
+    }), '切换配色不能遮住页签');
     await checkPageWidth();
     const attributes = activePage.locator('.grid-cols-3:has([data-testid^=attribute-upgrade]) input');
     assert.equal(await attributes.count(),6);
@@ -137,6 +176,8 @@ run(async browser => {
       await desk.emulateMedia({media:'screen'});
     }
     if (width === 320) {
+      await theme('hiddenking').click();
+      await checkTheme('hiddenking');
       await sheet.getByText('选择武器',{exact:true}).first().click();
       await sheet.getByRole('button',{name:'等级筛选'}).click();
       await sheet.getByRole('menuitemcheckbox',{name:'T1'}).click();
@@ -156,6 +197,26 @@ run(async browser => {
     }
     await desk.click('#leaveStudio');
   }
+  // 模拟客户端未挂载，重新加载应能在同一窗口恢复。
+  const retry = await context.newPage();
+  await retry.goto(url);
+  const frame = retry.locator('#characterStudio iframe');
+  const entry = await frame.getAttribute('data-src');
+  await frame.evaluate(node => { node.dataset.src = 'about:blank'; });
+  await retry.click('#characters');
+  await retry.locator('.sheet-stage[aria-busy=true] .sheet-arrival').waitFor();
+  await retry.locator('.sheet-stack img').first().evaluate(n=>n.decode());
+  await retry.locator('.sheet-retry button').waitFor({timeout:18000});
+  assert(await retry.isVisible('#leaveStudio'));
+  await frame.evaluate((node,src) => { node.dataset.src = src; },entry);
+  await retry.click('.sheet-retry button');
+  await retry.frameLocator('#characterStudio iframe').locator('input[name=name]').waitFor();
+  assert(await retry.isHidden('.sheet-retry'));
+  await retry.click('#leaveStudio');
+  await retry.click('#roster');
+  assert(await retry.isVisible('.player-tools [data-do=read-player]'));
+  await retry.close();
+
   const dir = await fs.mkdtemp(path.join(tmpdir(),'dlht-'));
   const standalone = path.join(dir,'index.html');
   await fs.copyFile(path.join(root,'index.html'),standalone);
@@ -164,6 +225,7 @@ run(async browser => {
     await desk.click('#roster');
     assert(await desk.isHidden('#characters'));
     assert(await fromRoster.isHidden());
+    assert(await readPlayer.isHidden());
     const before = await player.count();
     await importPlayer(exported);
     assert.equal(await player.count(),before+1);
@@ -172,5 +234,5 @@ run(async browser => {
     await fs.rmdir(dir);
   }
   assert.deepEqual(errors,[]);
-  console.log('通过：同页开关、工坊切换、保留编辑、加入桌面、主持人草稿、撤销、JSON 导入与导出、资源与立绘、无甲备份、刷新、档案与卡组布局、打印宽度、单文件桌面');
+  console.log('通过：同页开关、两套配色与刷新记忆、工坊切换、保留编辑、主持人读取当前角色、保留草稿、撤销、JSON 导入与导出、资源与立绘、无甲备份、刷新、档案与卡组布局、打印宽度、启动重试、单文件桌面');
 }).catch(error => { console.error(error); process.exitCode = 1; });

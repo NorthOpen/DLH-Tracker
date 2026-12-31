@@ -1,6 +1,7 @@
 /* 异锁之心 · 桌面铅印图案 */
 const glyph = (() => {
   const plates = {
+    checkmark:'M2 12l3-3 5 5 9-10 3 3-12 13z',
     list: 'M1 4h4v4H1zM8 5h15v2H8zM1 10h4v4H1zM8 11h15v2H8zM1 16h4v4H1zM8 17h15v2H8z',
     plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
     minus: 'M3 10h18v4H3z',
@@ -15,7 +16,6 @@ const glyph = (() => {
     eye: 'M0 12Q12-1 24 12 12 25 0 12zm6.8 0a5.2 5.2 0 1 0 10.4 0 5.2 5.2 0 1 0-10.4 0m2.5 0a2.7 2.7 0 1 0 5.4 0 2.7 2.7 0 1 0-5.4 0M11 5l1-5 1 5zm0 14 1 5 1-5zM6 6 4 2l4 3zm12 0 2-4-4 3zM6 18l-2 4 4-3zm12 0 2 4-4-3z',
     heart:'M12 22C9 19 1 14 1 8 1 1 9 0 12 6 15 0 23 1 23 8c0 6-8 11-11 14z',
     shield:'M12 1 22 5 21 14Q19 20 12 23 5 20 3 14L2 5zM12 4v16q5-3 6-7l1-6z',
-    stress:'M13 1 5 13l5-1-1 11L20 8l-6 1 3-8z',
     hope:'M12 0 15 8 21 3 17 10 24 12 17 14 21 21 14 16 12 24 10 16 3 21 7 14 0 12 7 10 3 3 10 8z',
     skull:'M3 11a9 9 0 1 1 18 0v5l-4 1-1 5h-2v-3h-1v3h-2v-3h-1v3H8l-1-5-4-1zm2-2q0 8 6 3zm14 0-6 3q6 5 6-3zm-7 4-1.5 4 1.5-1 1.5 1z',
     anchor:'M8.5 4a3.5 3.5 0 1 1 5 3v2h5v2.5h-5V19q4-.5 5-3l-2-1 6-3-1 7-1-1q-4 4-8.5 5.5Q7 22 3.5 18l-1 1-1-7 6 3-2 1q1 2.5 5 3v-7.5h-5V9h5V7q-2-1-2-3zm2 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
@@ -33,6 +33,7 @@ const glyph = (() => {
   };
   const icons = window.__DESK_ART__.icons;
   return name => {
+    if (name === 'stress') return '<i class="glyph desk-stress" aria-hidden="true"></i>';
     const crossed = name === 'no-portrait';
     const key = crossed ? 'person-fill' : name;
     if (Object.hasOwn(icons,key)) {

@@ -1,19 +1,47 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
-import { useSheetStore } from "@/lib/sheet-store"
-import { prepareSheetForExport } from "@/character/storage/sheet-image-projection"
+import { useEffect, useState, type ReactNode } from "react"
+import { installDeskBridge } from "./bridge"
 import { getPageDefinition, registerPage } from "@/lib/page-registry"
 
-async function readPlayer() {
-  const sheet = await prepareSheetForExport(useSheetStore.getState().sheetData)
-  const { schemaVersion, name, characterImage, hp, hpMax, armorBoxes, armorMax,
-    stress, stressMax, hope, hopeMax } = sheet
-  return { schemaVersion, name, characterImage, hp, hpMax, armorBoxes, armorMax,
-    stress, stressMax, hope, hopeMax }
+const themes = { hiddenking: "隐王", archmother: "源母" } as const
+type Patron = keyof typeof themes
+const themeKey = "dlht.sheet.patron"
+
+function PatronPicker() {
+  const [patron, setPatron] = useState<Patron | null>(null)
+  useEffect(() => {
+    let saved: Patron = "hiddenking"
+    try {
+      if (localStorage.getItem(themeKey) === "archmother") saved = "archmother"
+    } catch { /* 当前页面仍可切换。 */ }
+    setPatron(saved)
+  }, [])
+
+  useEffect(() => {
+    if (!patron) return
+    document.documentElement.dataset.patron = patron
+    window.parent.postMessage("dlht:" + patron, location.protocol === "file:" ? "*" : location.origin)
+  }, [patron])
+
+  if (!patron) return null
+  return (
+    <div className="patron-picker print:hidden" role="group" aria-label="守护神配色">
+      {(Object.keys(themes) as Patron[]).map(key => (
+        <button key={key} type="button" data-theme={key} aria-pressed={patron === key}
+          title={themes[key]} aria-label={themes[key]} onClick={() => {
+            setPatron(key)
+            try { localStorage.setItem(themeKey, key) } catch { /* 本次有效。 */ }
+          }}>
+          <span>{themes[key]}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export default function DeskTemplate({ children }: { children: ReactNode }) {
+  const [embedded, setEmbedded] = useState(false)
   useEffect(() => {
     if (window.parent === window) return
     const local = location.protocol === "file:"
@@ -27,34 +55,22 @@ export default function DeskTemplate({ children }: { children: ReactNode }) {
       }
     }
     if (main) {
+      setEmbedded(true)
       document.body.addEventListener("keydown", keepPickerOpen)
       for (const [id, label] of [["page1", "人物档案"], ["page2", "卡组与成长"]]) {
         const page = getPageDefinition(id)
         if (page) registerPage({ ...page, label })
       }
     }
-    const receive = async (event: MessageEvent) => {
-      if (!main || event.source !== window.parent || event.data !== "dlht:read-player") return
-      if (local ? !["file://", "null"].includes(event.origin) : event.origin !== location.origin) return
-      const port = event.ports[0]
-      if (!port) return
-      try {
-        port.postMessage({ player: await readPlayer() })
-      } catch {
-        port.postMessage({ error: "无法读取角色，请检查存档与立绘" })
-      } finally {
-        port.close()
-      }
-    }
-    window.addEventListener("message", receive)
+    const dispose = main ? installDeskBridge() : undefined
     const notify = () => window.parent.postMessage(main ? "dlht:sheet" : "dlht:other", local ? "*" : location.origin)
     notify()
     window.addEventListener("pageshow", notify)
     return () => {
       document.body.removeEventListener("keydown", keepPickerOpen)
-      window.removeEventListener("message", receive)
+      dispose?.()
       window.removeEventListener("pageshow", notify)
     }
   }, [])
-  return children
+  return <>{embedded && <PatronPicker />}{children}</>
 }

@@ -39,6 +39,7 @@
   <section id="hand" aria-label="全队共用的守护神恩惠">
     <div id="patron"></div>
     <div id="fan"></div>
+    <span id="boonStatus" role="status"></span>
   </section>
   <div class="dust" aria-hidden="true"></div>
 </div>
@@ -97,8 +98,8 @@
       <img class="stage-city" alt="">
       <div class="stage-seal"></div>
       <div class="canvas-wrap">
-        <div id="cardPose">
-          <div id="cardTurn">
+        <div id="cardPose" class="card-pose">
+          <div id="cardTurn" class="card-turn">
             <canvas id="card" width="1500" height="2100" aria-label="实时预览"></canvas>
             <div class="preview-back"><img alt="卡背" draggable="false"></div>
           </div>
@@ -160,18 +161,20 @@
     </form>
   </dialog>
 </div>
-<dialog id="characterStudio" aria-labelledby="studioHeading">
-  <header class="topbar">
-    <button type="button" class="btn ghost" id="leaveStudio" title="返回桌面" autofocus>← 桌面</button>
-    <div class="brand"><img src="{{MARK}}" alt=""><h1 id="studioHeading">车卡器</h1></div>
-    <div class="spacer"></div>
-    <button type="button" class="btn primary" id="sendPlayer" disabled>加入桌面</button>
-  </header>
+<dialog id="characterStudio" aria-label="车卡器">
+  <button type="button" id="leaveStudio" aria-label="关闭车卡器，返回桌面" title="返回桌面" autofocus><img alt="" draggable="false" src="{{MARK}}"></button>
   <div class="sheet-stage">
     <img class="sheet-city" alt="">
     <div class="sheet-seal" aria-hidden="true"></div>
+    <div class="sheet-arrival" role="status">
+      <div class="sheet-stack" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+      <span>载入人物档案</span>
+    </div>
     <iframe title="匕首之心角色表" data-src="./DeadLockHeart-CharacterSheet/out/车卡器入口.html"></iframe>
-    <div class="sheet-status" role="status" hidden></div>
+    <div class="sheet-retry" role="alert" hidden>
+      <p>车卡器未能启动</p>
+      <button type="button" class="btn primary">重新加载</button>
+    </div>
   </div>
 </dialog>
 <div id="toast" role="status"></div>

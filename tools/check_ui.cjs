@@ -13,6 +13,7 @@ async function verify(browser) {
   const row = n => records.nth(n);
   const field = (n,k) => row(n).locator('[name="'+k+'"]');
   const action = (n,k) => row(n).locator('[data-do="'+k+'"]').click();
+  const step = (name,direction) => p.locator('#sheet .ledger-step:has([name="'+name+'"]) [data-do="'+direction+'"]').first();
   const cancel = () => p.keyboard.press('Escape');
   const save = async () => {
     await click('#sheet [type=submit]');
@@ -70,6 +71,23 @@ async function verify(browser) {
   await p.waitForTimeout(130);
   assert.deepEqual((await pose()).elements,initial.elements);
 
+  await act('clock-edit');
+  assert(await step('marks','decrement').isDisabled());
+  await step('marks','increment').click();
+  await step('total','decrement').click();
+  assert.equal(await p.innerText('#sheet .clock-preview b'),'1 / 3 格');
+  await p.selectOption('#sheet [name=type]','seconds');
+  await step('min','increment').click();
+  await step('sec','increment').click();
+  assert.equal(await p.inputValue('#sheet [name=min]'),'6');
+  assert.equal(await p.inputValue('#sheet [name=sec]'),'1');
+  await cancel();
+  await act('rel-edit');
+  await step('value','decrement').click();
+  assert.equal(await p.getAttribute('#sheet .relation-preview [aria-pressed=true]','data-value'),'-1');
+  await p.check('#sheet [name=hostile]');
+  assert(await step('value','increment').isDisabled());
+  await cancel();
   await act('rel-list');
   await field(0,'name').fill('取消草稿');
   await action(0,'discard');
@@ -101,8 +119,12 @@ async function verify(browser) {
   await cancel();
   await act('clock-list');
   await field(0,'marks').fill('2');
-  await action(0,'increment');
-  await action(0,'increment');
+  await step('total','increment').click();
+  assert.equal(await field(0,'total').inputValue(),'5');
+  await step('total','decrement').click();
+  await step('marks','increment').click();
+  await step('marks','increment').click();
+  assert(await step('marks','increment').isDisabled());
   await action(1,'earlier');
   await act('append-time');
   await field(-1,'name').fill('短计时');
@@ -112,10 +134,16 @@ async function verify(browser) {
   assert.equal(await p.innerText('.heat-caption strong'),'2');
   await act('clock-list');
   await field(0,'name').fill('保留我的改动');
-  await p.waitForFunction(() => document.querySelectorAll('#sheet .record').length === 1);
+  await p.waitForFunction(() => document.querySelectorAll('#sheet .record.settled').length === 2);
+  assert.equal(await records.count(),3);
   assert.equal(await field(0,'name').inputValue(),'保留我的改动');
   await save();
   assert.equal(await p.locator('.read-clock b').first().innerText(),'保留我的改动');
+  assert.equal(await p.locator('.clock').count(),3);
+  assert.equal(await p.locator('.clock.completed .dial:disabled').count(),2);
+  assert.equal(await p.innerText('.heat-caption strong'),'2');
+  await act('clear-clock');
+  await act('clear-clock');
   assert.equal(await p.locator('.clock').count(),1);
   await act('editor');
   const part = name => click('[data-part="'+name+'"]');
@@ -231,7 +259,7 @@ async function verify(browser) {
   await click('[data-top=grant]');
   assert.equal(await p.locator('#sheet [name=index] option').count(),2);
   await save();
-  assert.equal(await p.locator('.hand-slot canvas').getAttribute('aria-label'),'档案室');
+  assert.equal(await p.locator('.hand-slot .card-top canvas').last().getAttribute('aria-label'),'档案室');
   assert.deepEqual(errors,[]);
   console.log('通过桌面倾角、清单结算、窄屏切换、编辑导出、重置、清空卡库、整库导入和发牌');
 }

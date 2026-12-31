@@ -48,7 +48,9 @@ async function verify(browser) {
     assert.equal(await value('.heat-caption strong'),'1');
     assert.equal(await value('.heat-name'),'隐匿');
     assert.equal(await p.locator('.fires .lit').count(),1);
-    assert.equal(await p.locator('.hand-slot').count(),0);
+    assert.deepEqual(await p.locator('.card-top canvas').evaluateAll(cards => cards.map(c=>c.getAttribute('aria-label'))),
+      ['锈蚀枪管','治疗仪式','刚毅']);
+    assert.deepEqual(await p.locator('.hand-slot strong').allInnerTexts(),['×1','×2','×1']);
   };
   await checkDemo();
   assert.equal(await library(),null);
@@ -92,6 +94,8 @@ async function verify(browser) {
   // 主持人草稿取消、换位、资源、编队和上传。
   const hostButton = (side,action,index = 0) => p.locator('.squad[data-side="' + side + '"] [data-do="' + action + '"]').nth(index).click();
   assert.equal(await p.locator('.photo.unassigned .silhouette').count(), 4);
+  assert.equal(await p.locator('.photo.unassigned .silhouette svg path[d="M2 2l12 12"][stroke="currentColor"]').count(),4);
+  assert.equal(await p.locator('.actor .silhouette strong').count(),0);
   await act('roster');
   await field('p0name','取消改名');
   await field('p0v0',1);
@@ -153,11 +157,18 @@ async function verify(browser) {
   await refresh();
   assert.equal(await last.locator('strong').innerText(),'3');
   await mark();
-  assert.equal(await p.locator('.clock').count(),1);
+  assert.equal(await p.locator('.clock').count(),2);
+  assert.equal(await last.locator('.remaining').innerText(),'已完成');
+  assert(await last.locator('.dial').isDisabled());
+  assert.equal(await last.locator('.steps').count(),0);
   assert.equal(await value('.heat-caption strong'),'3');
   await p.keyboard.press('Control+z');
   assert.equal(await last.locator('strong').innerText(),'3');
   await mark();
+  await refresh();
+  assert(await last.locator('.dial').isDisabled());
+  await last.locator('[data-do=clear-clock]').click();
+  assert.equal(await p.locator('.clock').count(),1);
 
   await roster(4, 4);
   const frames = await framePaths();
@@ -222,9 +233,11 @@ async function verify(browser) {
   await click('.player[data-pos="1"] .portrait-hit');
   assert.equal(await value('.hand-slot strong'), '×5');
   const card = p.locator('.hand-slot').first();
-  const canvas = await card.locator('canvas').elementHandle();
+  const canvas = await card.locator('.card-top canvas').elementHandle();
   assert.equal(await canvas.getAttribute('aria-label'), '测试卡');
   await card.hover({ force: true });
+  await p.waitForSelector('.up .card-action[inert]');
+  await click('.up .card-top');
   await p.waitForSelector('.up .card-action:not([inert])');
   assert(await canvas.evaluate(c => c.closest('.hand-slot').classList.contains('up') && c.width === 1500));
   await click('.up [data-do=use]');
@@ -260,7 +273,12 @@ async function verify(browser) {
   assert.equal(await p.locator('.clock').count(), 2);
   await p.locator('.clock .dial').last().click();
   await refresh();
-  await p.waitForFunction(() => document.querySelectorAll('.clock').length === 1);
+  await last.locator('[data-do=clear-clock]').waitFor();
+  assert(await last.locator('.dial').isDisabled());
+  await refresh();
+  assert.equal(await p.locator('.completed').count(),1);
+  await last.locator('[data-do=clear-clock]').click();
+  assert.equal(await p.locator('.clock').count(),1);
   assert.equal(await value('.heat-caption strong'), '4');
 
   await act('editor');
@@ -307,7 +325,7 @@ async function verify(browser) {
   assert.equal(await value('.dial strong'),'3');
   assert(await p.isVisible('.player[data-pos="0"] .photo img'));
   assert.deepEqual(await p.locator('.hand-slot strong').allInnerTexts(),['×1004','×4','×6']);
-  assert.equal(await p.locator('.hand-slot canvas').last().getAttribute('aria-label'),'旧版恩惠');
+  assert.equal(await p.locator('.hand-slot .card-top canvas').last().getAttribute('aria-label'),'旧版恩惠');
   await refresh();
   assert.deepEqual(await p.locator('.hand-slot strong').allInnerTexts(),['×1004','×4','×6']);
   await act('menu');

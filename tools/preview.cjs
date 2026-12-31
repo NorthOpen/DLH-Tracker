@@ -7,7 +7,7 @@ async function capture(browser) {
   await page.goto(url);
   await page.waitForSelector('.actor');
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForSelector('#hand.empty-hand');
+  await page.waitForSelector('.card-top canvas[width="1500"]');
   await save('desktop');
   await page.setViewportSize({width:390,height:844});
   await save('mobile');

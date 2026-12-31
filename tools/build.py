@@ -61,9 +61,10 @@ def read(p):
         return f.read()
 
 def main():
-    css = "\n".join(read(os.path.join(SRC, name)) for name in ("app.css", "desk.css"))
+    css = "\n".join(read(os.path.join(SRC, name)) for name in ("app.css", "card3d.css", "desk.css", "campaign.css"))
     guns = read(os.path.join(SRC, "firearms.js"))
     js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", guns + "\n" + read(os.path.join(SRC, "packs.js")))
+    js = js.replace("/* CARD3D */", read(os.path.join(SRC, "card3d.js")).replace("export function ", "function "))
     tpl = read(os.path.join(SRC, "index.template.html"))
 
     for ph, name in FONT_FILES.items():
@@ -141,7 +142,9 @@ def main():
     art["frames"] = [read(os.path.join(frames, "%02d.svg" % i)) for i in range(1, 9)]
     art["background"] = b64(os.path.join(ROOT, "background.jpg"), "image/jpeg")
     tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(ROOT, "art", "bootstrap-icons-LICENSE.txt")))
-    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "table.js", "tilt.js", "desk.js"))
+    stress_icon = os.path.join(ROOT, "art", "sheet", "stress.svg")
+    css = css.replace("{{DESK_STRESS}}", b64(stress_icon, "image/svg+xml"))
+    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "sheet/cards.js", "table.js", "tilt.js", "boon.js", "links.js", "desk.js"))
     html = tpl.replace("{{CSS}}", css).replace("{{ASSETS}}", assets_json) \
               .replace("{{ICONS}}", icon_json).replace("{{JS}}", js) \
               .replace("{{MARK}}", assets["dlh_mark"]).replace("{{WORD}}", assets["dlh_word"]) \

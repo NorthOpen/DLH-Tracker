@@ -2,7 +2,9 @@
 
 ## 车卡器
 
-[sheet](sheet/) 保存从本机 Valve《Deadlock》的 `game/citadel/pak01_dir.vpk` 索引中选取的 19 件界面素材。纸纹、按钮边框、属性和装备图标的原始路径见 [sources.csv](sheet/sources.csv)。构建时将它们嵌入车卡器的离线样式。运行时无需安装游戏。
+[sheet](sheet/) 保存从本机 Valve《Deadlock》游戏包中选取的纸纹、边框、属性图标、守护神面具和阵营徽记，以及项目已有的两张 Old Gods New Blood 场景图。原始路径见 [sources.csv](sheet/sources.csv)。构建时把小图嵌入车卡器的离线样式，两张场景图复制到车卡器的 `out/` 目录。运行时无需安装游戏。
+
+压力使用双闪电 `condition_shock`，与希望的星形区分。原 `arcane.png` 仍保留。卡牌抽屉入口和空卡位使用 `menu_heroes_cards`，聚焦与库存分别使用眼睛和宝箱，图钉标出可钉住的卡名，镶嵌使用 `item_imbue`。存档操作沿用游戏的羽毛笔、双页、删除和勾选图形。新增 SVG 直接读取本机 VPK 中 `.vsvg_c` 的 DATA 段，保留原路径和画布，界面用 CSS 遮罩着色。游戏原件保持不变，素材权利归 Valve 所有。
 
 ## 角色框
 

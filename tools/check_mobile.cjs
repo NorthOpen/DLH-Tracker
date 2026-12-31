@@ -46,6 +46,8 @@ async function verify(browser) {
   assert.equal(await turn(-35),-3.6);
   assert.equal(await turn(35,0,180),-3.6);
   await p.setViewportSize({width:844,height:390});
+  // 等横屏的 resize 重置旧角度，再发送第一帧横屏传感器数据。
+  await p.waitForFunction(() => !document.querySelector('#desk').style.getPropertyValue('--roll'));
   assert.equal(await turn(0,32,90),3.6);
   assert.equal(await turn(0,32,270),-3.6);
   await p.tap('#workshop');

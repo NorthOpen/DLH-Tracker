@@ -18,3 +18,18 @@ player.svg,panorama/images/icons/icon_player.vsvg_c,pak01_249.vpk
 sight.svg,panorama/images/post_game/nav_icon_mvp.vsvg_c,pak01_198.vpk
 grain.png,panorama/images/textures/card_grain_png.vtex_c,pak01_218.vpk
 panel.png,panorama/images/textures/paper_panel_bg_01_png.vtex_c,pak01_042.vpk
+patron_hiddenking.png,panorama/images/npcs/patron_hiddenking_psd.vtex_c,pak01_222.vpk
+patron_archmother.png,panorama/images/npcs/patron_archmother_psd.vtex_c,pak01_222.vpk
+team1_hud.png,panorama/images/hud/core/team1_icon_png.vtex_c,pak01_252.vpk
+team2_hud.png,panorama/images/hud/core/team2_icon_png.vtex_c,pak01_311.vpk
+stress.svg,panorama/images/icons/properties/condition_shock.vsvg_c,pak01_112.vpk
+cards.svg,panorama/images/main_menu/icons/menu_heroes_cards.vsvg_c,pak01_178.vpk
+treasure.svg,panorama/images/icons/icon_treasure.vsvg_c,pak01_258.vpk
+edit.svg,panorama/images/main_menu/icons/menu_edit.vsvg_c,pak01_178.vpk
+copy.svg,panorama/images/icons/icon_copy.vsvg_c,pak01_297.vpk
+trash.svg,panorama/images/icons/delete_trash.vsvg_c,pak01_292.vpk
+check.svg,panorama/images/icons/icon_checkmark.vsvg_c,pak01_083.vpk
+imbue.svg,panorama/images/icons/item_imbue.vsvg_c,pak01_258.vpk
+pin.svg,panorama/images/icons/icon_pin.vsvg_c,pak01_249.vpk
+hiddenking_scene.png,preview/Deadlock_Patrons/Old_Gods_New_Blood/hiddenking_scene.png,Old Gods New Blood
+archmother_scene.png,preview/Deadlock_Patrons/Old_Gods_New_Blood/archmother_scene.png,Old Gods New Blood

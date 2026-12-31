@@ -51,7 +51,28 @@ const Campaign = (() => {
       const used = boxes.slice(0,max).filter(Boolean).length;
       return [i === 2 ? used : max-used,max];
     });
+    if (data.weapons) player.weapons = structuredClone(data.weapons);
     return player;
+  }
+  const slotNames = {primary:'主武器',secondary:'副武器',inventory0:'库存一',inventory1:'库存二'};
+  const boundLimits = [18,12,18,12];
+  const maxLimit = (person,i) => person.link ? boundLimits[i] : 999;
+  function validatePlayer(player,check) {
+    if (player.weapons) {
+      check(typeof player.weapons === 'object' && !Array.isArray(player.weapons));
+      for (const [key,w] of Object.entries(player.weapons)) {
+        check(Object.hasOwn(slotNames,key) && w && Array.isArray(w.modifierContributions));
+        check([w.name,w.trait,w.damage,w.feature].every(v=>typeof v==='string'));
+      }
+    }
+    if (player.link) {
+      const {id,name,dirty} = player.link;
+      check(typeof id === 'string' && id.length && typeof name === 'string');
+      if (dirty) {
+        check(Array.isArray(dirty.stats) && dirty.stats.every(i=>Number.isInteger(i) && i>=0 && i<4));
+        check(Array.isArray(dirty.slots) && dirty.slots.every(k=>Object.hasOwn(slotNames,k) && player.weapons?.[k]));
+      }
+    }
   }
   // 同一张卡的不同修订仍是不同的恩惠。忽略备份中对象键的排列顺序。
   const cardKey = card => JSON.stringify(card, (_,v) =>
@@ -93,11 +114,16 @@ const Campaign = (() => {
       }
     }
     data.squads ??= [];
+    data.encounters ??= [];
     return data;
   }
   function fresh(demo = false) {
+    const hand = demo ? window.__DOMAIN_CARDS__.filter(card => card.dlhTier === 1).slice(0,3).map(card => ({
+      card:window.__DL__.readCard({...structuredClone(card), id:'demo-' + card.iconSrc}),
+      count:card.iconSrc === 'p_vitality_healing_rite' ? 2 : 1
+    })) : [];
     return {
-      demo, hand:[], squads:[], heat:1, battle:false,
+      demo, hand, squads:[], encounters:[], heat:1, battle:false,
       playerCount:demo ? 4 : 1, enemyCount:1, selected:0,
       players:Array.from({length:demo ? 4 : 1}, (_,i) => actor(false,i,demo)),
       enemies:[actor(true,0,demo)],
@@ -108,10 +134,15 @@ const Campaign = (() => {
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
   const remaining = (clock, now = Date.now()) => clock.end ? clamp(Math.ceil((clock.end - now) / 1000),0,clock.total) : clock.left;
   function finish(table, index) {
-    const [clock] = table.clocks.splice(index, 1);
+    const clock = table.clocks[index];
+    if (clock.completed) return '';
+    clock.completed = true;
+    clock.end = 0;
+    if (clock.timed) clock.left = 0;
+    else clock.marks = clock.total;
     const up = clock.raise && table.heat < 6;
     if (up) table.heat++;
-    return clock.name + ' 已结束' + (up ? ' · 热度 +1' : '');
+    return clock.name + ' 已完成' + (up ? ' · 热度 +1' : '');
   }
 
   function validated(value) {
@@ -121,7 +152,7 @@ const Campaign = (() => {
     const title = obj => check(typeof obj.name === 'string' && obj.name.trim());
     num(value.heat,1,6);
     check(typeof value.battle === 'boolean');
-    for (const key of ['relations','clocks','players','enemies','squads','hand']) check(Array.isArray(value[key]));
+    for (const key of ['relations','clocks','players','enemies','squads','encounters','hand']) check(Array.isArray(value[key]));
     num(value.playerCount,1,value.players.length);
     num(value.enemyCount,1,value.enemies.length);
     num(value.selected,0,value.playerCount-1);
@@ -135,7 +166,15 @@ const Campaign = (() => {
       num(h.count,1,Number.MAX_SAFE_INTEGER);
       h.card = window.__DL__.readCard(h.card);
     }
-    for (const [enemy,team] of [value.players,value.enemies].entries()) for (const person of team) {
+    const linked = value.players.filter(p=>p.link).map(p=>p.link.id);
+    check(new Set(linked).size === linked.length);
+    for (const player of value.players) validatePlayer(player,check);
+    for (const preset of value.encounters) {
+      title(preset);
+      check(Array.isArray(preset.members));
+      num(preset.members.length,1,32);
+    }
+    for (const [enemy,team] of [value.players,value.enemies,...value.encounters.map(s=>s.members)].entries()) for (const person of team) {
       title(person);
       check(!person.art || portrait.test(person.art));
       num(person.x,0,100); num(person.y,0,100); num(person.zoom,100,250);
@@ -149,7 +188,9 @@ const Campaign = (() => {
     }
     for (const c of value.clocks) {
       title(c); num(c.total,1,c.timed ? 359999 : 60);
-      if (c.timed) num(c.left,1,c.total);
+      check(c.completed === undefined || typeof c.completed === 'boolean');
+      if (c.completed) check(c.end === 0 && (c.timed ? c.left === 0 : c.marks === c.total));
+      else if (c.timed) num(c.left,1,c.total);
       else num(c.marks,0,c.total-1);
       num(c.end,0,Number.MAX_SAFE_INTEGER);
       check(typeof c.timed === 'boolean' && (c.timed || c.end === 0));
@@ -196,7 +237,7 @@ const Campaign = (() => {
     }
     if (bus) bus.onmessage = refresh;
     window.addEventListener('focus', refresh);
-    function save(data) {
+    function save(data,committed) {
       const snapshot = structuredClone(data);
       latestWrite = snapshot;
       const localGeneration = generation;
@@ -222,6 +263,7 @@ const Campaign = (() => {
           } else {
             version++;
             bus?.postMessage(version);
+            committed?.(snapshot);
           }
           resolve();
         };
@@ -242,5 +284,5 @@ const Campaign = (() => {
     } catch { /* 临时存储不可用时仍可从数据库恢复。 */ }
     return {initial, save};
   }
-  return {heatNames, emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
+  return {maxLimit, slotNames, heatNames, emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
 })();
