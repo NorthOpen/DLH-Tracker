@@ -1,0 +1,2370 @@
+{
+  "format": "daggerheart.equipment-pack.v1",
+  "name": "希望与恐惧扩展",
+  "version": "1.1.0",
+  "author": "AlchemiZhou",
+  "equipment": {
+    "weapons": [
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-光明剑",
+        "name": "光明剑",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+3",
+        "range": "melee",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-奥术框架轮椅",
+        "name": "奥术框架轮椅",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "spellcast",
+        "damageType": "magic",
+        "damage": "d6",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "可靠",
+        "description": "攻击掷骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-奥术步枪",
+        "name": "奥术步枪",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d10+3",
+        "range": "veryFar",
+        "burden": "twoHanded",
+        "featureName": "瞄准",
+        "description": "若目标位于你的邻近范围内，或位于一名盟友的近战范围内，你的攻击具有劣势。你可以标记 1 压力点忽略此减值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-弯刀",
+        "name": "弯刀",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+1",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-影刃",
+        "name": "影刃",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physicalOrMagic",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "异界",
+        "description": "攻击成功时，你可以选择造成物理伤害或魔法伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-扭曲匕首",
+        "name": "扭曲匕首",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-指虎",
+        "name": "指虎",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+1",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-施法匕首",
+        "name": "施法匕首",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：本能、近战范围、d8。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-武士刀",
+        "name": "武士刀",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+3",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-符文锁手枪",
+        "name": "符文锁手枪",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d6+3",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "装填",
+        "description": "发动攻击后，掷一颗 d6。若结果为 1，再次开火前必须标记 1 压力点装填此武器。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-绳镖",
+        "name": "绳镖",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d6+1",
+        "range": "close",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-蛇腹剑",
+        "name": "蛇腹剑",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：灵巧、近战范围、d10。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-附魔环刃",
+        "name": "附魔环刃",
+        "tier": "T1",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d6+1",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "跳弹",
+        "description": "投掷此武器后，它会回到你手中。发动攻击时，你可以标记 1 压力点，额外指定首个目标邻近范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-位移剃刃",
+        "name": "位移剃刃",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "无处不在",
+        "description": "你可以针对极远范围内的目标发动攻击，但必须以劣势进行。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-刃扇",
+        "name": "刃扇",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "招架",
+        "description": "受到攻击时，掷此武器的伤害骰。若攻击者的任一伤害骰与你的结果相同，在结算伤害前，弃掉攻击者所有该结果的伤害骰。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-外科医师手术刀",
+        "name": "外科医师手术刀",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "骇人",
+        "description": "攻击成功时，目标必须标记 1 压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-战镐",
+        "name": "战镐",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "致命",
+        "description": "造成严重伤害时，目标必须额外标记 1 生命点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-手杖剑",
+        "name": "手杖剑",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "可收缩",
+        "description": "可将剑刃藏入手杖，避免被发现。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良光辉剑",
+        "name": "改良光辉剑",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+6",
+        "range": "melee",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良奥术步枪",
+        "name": "改良奥术步枪",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d10+6",
+        "range": "veryFar",
+        "burden": "twoHanded",
+        "featureName": "瞄准",
+        "description": "若目标位于你的邻近范围内，或位于一名盟友的近战范围内，你的攻击具有劣势。你可以标记 1 压力点忽略此减值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良弯刀",
+        "name": "改良弯刀",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良扭曲匕首",
+        "name": "改良扭曲匕首",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良指虎",
+        "name": "改良指虎",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良施法匕首",
+        "name": "改良施法匕首",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+3",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：本能、近战范围、d8+3。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良暗影刃",
+        "name": "改良暗影刃",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physicalOrMagic",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "异界",
+        "description": "攻击成功时，你可以选择造成物理伤害或魔法伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良武士刀",
+        "name": "改良武士刀",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+6",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良符文锁手枪",
+        "name": "改良符文锁手枪",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "装填",
+        "description": "发动攻击后，掷一颗 d6。若结果为 1，再次开火前必须标记 1 压力点装填此武器。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良绳镖",
+        "name": "改良绳镖",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d6+4",
+        "range": "close",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良附魔飞轮",
+        "name": "改良附魔飞轮",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d6+4",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "跳弹",
+        "description": "投掷此武器后，它会回到你手中。发动攻击时，你可以标记 1 压力点，额外指定首个目标邻近范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良鞭剑",
+        "name": "改良鞭剑",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+3",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：灵巧、近战范围、d10+3。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改进奥术框架轮椅",
+        "name": "改进奥术框架轮椅",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "spellcast",
+        "damageType": "magic",
+        "damage": "d6+3",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "可靠",
+        "description": "攻击掷骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-标枪",
+        "name": "标枪",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d6+6",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "储备",
+        "description": "你可以使用敏捷进行攻击掷骰，将此武器投向远距离范围内的目标。无需回收，因为你手边总有另一把。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-法缚手镯",
+        "name": "法缚手镯",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d10+6",
+        "range": "melee",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-狂怒宝石",
+        "name": "狂怒宝石",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d8+3",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "点燃",
+        "description": "当你掷骰时，若伤害骰掷出最大结果，目标必须标记 1 压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-裂枝长弓",
+        "name": "裂枝长弓",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "far",
+        "burden": "twoHanded",
+        "featureName": "齐射",
+        "description": "花费 1 希望点指定范围内的一个群体。你成功对抗的目标承受一半伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-附魔橡木棍",
+        "name": "附魔橡木棍",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d8+3",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "防护",
+        "description": "护甲值 +1。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "防护",
+              "value": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-附魔鲁特琴",
+        "name": "附魔鲁特琴",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "magic",
+        "damage": "d8+3",
+        "range": "close",
+        "burden": "twoHanded",
+        "featureName": "振奋",
+        "description": "攻击成功命中后，进行一次 d4 掷骰。结果为 4 时，清除 1 压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-骑枪",
+        "name": "骑枪",
+        "tier": "T2",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d10+5",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "笨重",
+        "description": "灵巧 −1。",
+        "modifierContributions": [
+          {
+            "id": "finesse.value",
+            "definition": {
+              "target": "finesse.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "笨重",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-冰霜权杖",
+        "name": "冰霜权杖",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d8+6",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "冻结",
+        "description": "若此武器的攻击令一个目标标记 2 点或更多生命点，该目标暂时陷入束缚状态。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-刃星",
+        "name": "刃星",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+7",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "回弹",
+        "description": "投掷此武器后，它会回到你手中。攻击失败时，你可以带劣势重掷攻击。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-士兵长枪",
+        "name": "士兵长枪",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+5",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "支撑",
+        "description": "当此武器范围内的一名敌人对你造成伤害骰时，你可以标记 2 压力点，迫使其标记 1 生命点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-奥格玛法杖",
+        "name": "奥格玛法杖",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+7",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "催化",
+        "description": "攻击成功时，你可以标记 1 压力点，令一名近距离范围内的盟友下次攻击掷骰获得 +3 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-弧光-魔杖",
+        "name": "弧光 魔杖",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "magic",
+        "damage": "d8+6",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "弹射",
+        "description": "发动攻击时，你可以标记任意数量的压力点，额外指定射程内等量的生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-枪刃",
+        "name": "枪刃",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：敏捷、近战范围、d8+6 物理。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-歌唱之剑",
+        "name": "歌唱之剑",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+5",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "激励",
+        "description": "所有玩家角色若位于近距离范围内，则获得 1 希望点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-水晶长矛",
+        "name": "水晶长矛",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d10+6",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-火箭大槌",
+        "name": "火箭大槌",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+7",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "震荡",
+        "description": "攻击成功时，你可以花费 1 希望点将目标击退至远距离范围处。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-白金刺剑",
+        "name": "白金刺剑",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+7",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-链镰",
+        "name": "链镰",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d10+5",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-闪击之锤",
+        "name": "闪击之锤",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d10+7",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "加速器",
+        "description": "每场景一次、标记 1 压力点移动至远距离范围后发动攻击；此次攻击获得 +1 加值，加在你的熟练值上。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级光耀剑",
+        "name": "高级光耀剑",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+9",
+        "range": "melee",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级奥术框架轮椅",
+        "name": "高级奥术框架轮椅",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "spellcast",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "可靠",
+        "description": "攻击掷骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级奥术步枪",
+        "name": "高级奥术步枪",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d10+9",
+        "range": "veryFar",
+        "burden": "twoHanded",
+        "featureName": "瞄准",
+        "description": "若目标位于你的邻近范围内，或位于一名盟友的近战范围内，你的攻击具有劣势。你可以标记 1 压力点忽略此减值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级弯刀",
+        "name": "高级弯刀",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+7",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级影刃",
+        "name": "高级影刃",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physicalOrMagic",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "异界",
+        "description": "攻击成功时，你可以选择造成物理伤害或魔法伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级扭曲匕首",
+        "name": "高级扭曲匕首",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级施法匕首",
+        "name": "高级施法匕首",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：本能、近战范围、d8+6。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级武士刀",
+        "name": "高级武士刀",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+9",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级符文锁手枪",
+        "name": "高级符文锁手枪",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d6+9",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "装填",
+        "description": "发动攻击后，掷一颗 d6。若结果为 1，再次开火前必须标记 1 压力点装填此武器。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级绳镖",
+        "name": "高级绳镖",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d6+7",
+        "range": "close",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级附魔飞轮",
+        "name": "高级附魔飞轮",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d6+7",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "跳弹",
+        "description": "投掷此武器后，它会回到你手中。发动攻击时，你可以标记 1 压力点，额外指定首个目标邻近范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级鞭刃",
+        "name": "高级鞭刃",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+6",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：灵巧、近战范围、d10+6。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级黄铜指虎",
+        "name": "高级黄铜指虎",
+        "tier": "T3",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+7",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-以太双手剑",
+        "name": "以太双手剑",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d10+9",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "以太",
+        "description": "必须标记 1 压力点来召唤这把武器。它会持续至本场景结束。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇光耀剑",
+        "name": "传奇光耀剑",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+12",
+        "range": "melee",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇奥术步枪",
+        "name": "传奇奥术步枪",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d10+12",
+        "range": "veryFar",
+        "burden": "twoHanded",
+        "featureName": "瞄准",
+        "description": "若目标位于你的邻近范围内，或位于一名盟友的近战范围内，你的攻击具有劣势。你可以标记 1 压力点忽略此减值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇弯刀",
+        "name": "传奇弯刀",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d8+10",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇影刃",
+        "name": "传奇影刃",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physicalOrMagic",
+        "damage": "d8+9",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "异界",
+        "description": "攻击成功时，你可以选择造成物理伤害或魔法伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇扭曲匕首",
+        "name": "传奇扭曲匕首",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+9",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "穿刺",
+        "description": "用此武器造成伤害时，目标的重度伤害阈值视为降低 2。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇指虎",
+        "name": "传奇指虎",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+10",
+        "range": "melee",
+        "burden": "oneHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇施法匕首",
+        "name": "传奇施法匕首",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+9",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：本能、近战范围、d8+9。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇武士刀",
+        "name": "传奇武士刀",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+12",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇符文锁手枪",
+        "name": "传奇符文锁手枪",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d6+12",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "装填",
+        "description": "发动攻击后，掷一颗 d6。若结果为 1，再次开火前必须标记 1 压力点装填此武器。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇绳镖",
+        "name": "传奇绳镖",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d6+10",
+        "range": "close",
+        "burden": "twoHanded",
+        "description": "无额外效果。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇附魔飞轮",
+        "name": "传奇附魔飞轮",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d6+10",
+        "range": "close",
+        "burden": "oneHanded",
+        "featureName": "跳弹",
+        "description": "投掷此武器后，它会回到你手中。发动攻击时，你可以标记 1 压力点，额外指定首个目标邻近范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇鞭剑",
+        "name": "传奇鞭剑",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+9",
+        "range": "veryClose",
+        "burden": "oneHanded",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：灵巧、近战范围、d10+9。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传说奥术框架轮椅",
+        "name": "传说奥术框架轮椅",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "spellcast",
+        "damageType": "magic",
+        "damage": "d6+9",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "可靠",
+        "description": "攻击掷骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-发条弩",
+        "name": "发条弩",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d6+11",
+        "range": "far",
+        "burden": "oneHanded",
+        "featureName": "迅捷",
+        "description": "发动攻击时，你可以标记 1 压力点，额外指定攻击范围内的另一名生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-恶魔锋刃",
+        "name": "恶魔锋刃",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "magic",
+        "damage": "d8+10",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "扰乱",
+        "description": "用这把武器击败一名生物时，所有近距离范围内的敌人都必须标记 1 压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-断龙爪",
+        "name": "断龙爪",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "instinct",
+        "damageType": "physical",
+        "damage": "d10+11",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "破坏",
+        "description": "−1 敏捷；攻击成功时，邻近范围内所有敌人必须标记 1 压力点。",
+        "modifierContributions": [
+          {
+            "id": "agility.value",
+            "definition": {
+              "target": "agility.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "破坏",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-无尽法杖",
+        "name": "无尽法杖",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d10+9",
+        "range": "melee",
+        "burden": "twoHanded",
+        "featureName": "延展",
+        "description": "你可以将此武器的范围提升至极远范围。每提升一级范围，攻击掷骰便承受 −1 减值（例如从近战范围提升至邻近范围、从邻近范围提升至近距离范围，或从近距离范围提升至远距离范围）。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-星金利刃",
+        "name": "星金利刃",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "magic",
+        "damage": "d8+10",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "锯齿",
+        "description": "当一颗伤害骰掷出 1 时，该骰改为造成 8 点伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-火绳枪",
+        "name": "火绳枪",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "physical",
+        "damage": "d8+10",
+        "range": "far",
+        "burden": "twoHanded",
+        "featureName": "装填",
+        "description": "发动攻击后，掷一颗 d6。若结果为 1，再次开火前必须标记 1 压力点装填此武器。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-蝰蛇尖牙",
+        "name": "蝰蛇尖牙",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "finesse",
+        "damageType": "magic",
+        "damage": "d8+9",
+        "range": "melee",
+        "burden": "oneHanded",
+        "featureName": "剧毒",
+        "description": "用这把武器造成重度或更高的伤害时，目标暂时陷入脆弱状态。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-重力弩炮",
+        "name": "重力弩炮",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d8+6",
+        "range": "far",
+        "burden": "twoHanded",
+        "featureName": "磁力",
+        "description": "用此武器发动攻击时，你可以花费 1 希望点，来迫使目标邻近范围内所有敌人进行一次反应掷骰（16）。失败的生物必须标记 1 压力点，并被拉至目标的近战范围内。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-风暴之神巨斧",
+        "name": "风暴之神巨斧",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "magic",
+        "damage": "d10+9",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "弹射",
+        "description": "发动攻击时，你可以标记任意数量的压力点，额外指定射程内等量的生物为目标。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-鸦嘴战锤",
+        "name": "鸦嘴战锤",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d10+9",
+        "range": "veryClose",
+        "burden": "twoHanded",
+        "featureName": "毁灭",
+        "description": "进行攻击掷骰前，你可以标记 1 压力点，用 d20 作为伤害骰。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-黑火药蛇铳",
+        "name": "黑火药蛇铳",
+        "tier": "T4",
+        "weaponType": "primary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+12",
+        "range": "far",
+        "burden": "twoHanded",
+        "featureName": "燃烧",
+        "description": "−1 敏捷；攻击成功时，目标邻近范围内的所有生物必须标记 1 生命点。",
+        "modifierContributions": [
+          {
+            "id": "agility.value",
+            "definition": {
+              "target": "agility.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "燃烧",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-副手指虎",
+        "name": "副手指虎",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "成对",
+        "description": "用主武器攻击近战范围内的目标时，伤害骰获得 +2 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-战斗斗篷",
+        "name": "战斗斗篷",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "衬垫",
+        "description": "伤害阈值 +2。",
+        "modifierContributions": [
+          {
+            "id": "minorThreshold",
+            "definition": {
+              "target": "minorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 2
+            }
+          },
+          {
+            "id": "majorThreshold",
+            "definition": {
+              "target": "majorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-手斧",
+        "name": "手斧",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "追击",
+        "description": "用主武器成功攻击近战范围内的目标后，你可以标记 1 压力点，使本次攻击的熟练值获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-符文盾",
+        "name": "符文盾",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "防护",
+        "description": "护甲值 +1。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "防护",
+              "value": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-聚焦符文",
+        "name": "聚焦符文",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "专注",
+        "description": "用主武器攻击近距离范围内的目标时，伤害骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-飞刀",
+        "name": "飞刀",
+        "tier": "T1",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "储备",
+        "description": "你可以使用灵巧进行攻击掷骰，将此武器投向近距离范围内的目标。无需回收，因为你手边总有另一把。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-伸缩棍",
+        "name": "伸缩棍",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "非致命",
+        "description": "若一个目标因这件武器的攻击本应标记任意数量的生命点，改为标记等量的压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-剃刀铁丝",
+        "name": "剃刀铁丝",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d6+3",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "缠绕",
+        "description": "用主武器攻击邻近范围内的一个目标并成功命中后，你可以花费 1 希望点，使目标暂时陷入脆弱。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良副手黄铜指虎",
+        "name": "改良副手黄铜指虎",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+2",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "成对",
+        "description": "用主武器攻击近战范围内的目标时，伤害骰获得 +3 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良战斗斗篷",
+        "name": "改良战斗斗篷",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d4+2",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "衬垫",
+        "description": "伤害阈值 +3。",
+        "modifierContributions": [
+          {
+            "id": "minorThreshold",
+            "definition": {
+              "target": "minorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 3
+            }
+          },
+          {
+            "id": "majorThreshold",
+            "definition": {
+              "target": "majorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良手斧",
+        "name": "改良手斧",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d8+2",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "追击",
+        "description": "用主武器成功攻击近战范围内的目标后，你可以标记 1 压力点，使本次攻击的熟练值获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良投掷飞刀",
+        "name": "改良投掷飞刀",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+2",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "储备",
+        "description": "你可以使用灵巧进行攻击掷骰，将此武器投向近距离范围内的目标。无需回收，因为你手边总有另一把。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良符文盾",
+        "name": "改良符文盾",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d4+2",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "防护",
+        "description": "护甲值 +2。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "防护",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-改良聚焦符文",
+        "name": "改良聚焦符文",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+2",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "专注",
+        "description": "用主武器攻击近距离范围内的目标时，伤害骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-秘法臂铠",
+        "name": "秘法臂铠",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d8",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "偏转",
+        "description": "当你受到攻击时，可以标记 1 护甲槽，使你的闪避值获得等同于可用护甲槽数量的加值，以对抗本次攻击。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-节鞭",
+        "name": "节鞭",
+        "tier": "T2",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d6+4",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "职责",
+        "description": "护甲值 +1；对近战范围内的目标，主武器双伤害 +1。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "职责",
+              "value": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-修补匠之锤",
+        "name": "修补匠之锤",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "趁手",
+        "description": "使用主武器进行攻击掷骰时，获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-战镖",
+        "name": "战镖",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d6+5",
+        "range": "far",
+        "burden": "offHand",
+        "featureName": "多用",
+        "description": "此武器也可使用以下数据：敏捷、近战范围、d8+5。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-斩首碎片",
+        "name": "斩首碎片",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "定向",
+        "description": "武器攻击失败时，可以花费 1 希望点，让你的下一次武器攻击成功。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-灵魂锁链",
+        "name": "灵魂锁链",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "magic",
+        "damage": "d6+5",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "汲取",
+        "description": "成功攻击后，可以花费 1 希望点，并迫使目标标记 1 压力点。若目标照做，你清除 1 压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级副手铜指虎",
+        "name": "高级副手铜指虎",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "成对",
+        "description": "用主武器攻击近战范围内的目标时，伤害骰获得 +4 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级战斗斗篷",
+        "name": "高级战斗斗篷",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d4+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "衬垫",
+        "description": "伤害阈值 +4。",
+        "modifierContributions": [
+          {
+            "id": "minorThreshold",
+            "definition": {
+              "target": "minorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 4
+            }
+          },
+          {
+            "id": "majorThreshold",
+            "definition": {
+              "target": "majorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级手斧",
+        "name": "高级手斧",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "追击",
+        "description": "用主武器成功攻击近战范围内的目标后，你可以标记 1 压力点，使本次攻击的熟练值获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级符文盾",
+        "name": "高级符文盾",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d4+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "防护",
+        "description": "护甲值 +3。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "防护",
+              "value": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级聚焦符文",
+        "name": "高级聚焦符文",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+4",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "专注",
+        "description": "用主武器攻击近距离范围内的目标时，伤害骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-高级飞刀",
+        "name": "高级飞刀",
+        "tier": "T3",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+4",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "储备",
+        "description": "你可以使用灵巧进行攻击掷骰，将此武器投向近距离范围内的目标。无需回收，因为你手边总有另一把。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇副手指虎",
+        "name": "传奇副手指虎",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "strength",
+        "damageType": "physical",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "成对",
+        "description": "用主武器攻击近战范围内的目标时，伤害骰获得 +5 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇战斗斗篷",
+        "name": "传奇战斗斗篷",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "physical",
+        "damage": "d4+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "衬垫",
+        "description": "伤害阈值 +5。",
+        "modifierContributions": [
+          {
+            "id": "minorThreshold",
+            "definition": {
+              "target": "minorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 5
+            }
+          },
+          {
+            "id": "majorThreshold",
+            "definition": {
+              "target": "majorThreshold",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "衬垫",
+              "value": 5
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇手斧",
+        "name": "传奇手斧",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "agility",
+        "damageType": "physical",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "追击",
+        "description": "用主武器成功攻击近战范围内的目标后，你可以标记 1 压力点，使本次攻击的熟练值获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇投掷飞刀",
+        "name": "传奇投掷飞刀",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "储备",
+        "description": "你可以使用灵巧进行攻击掷骰，将此武器投向近距离范围内的目标。无需回收，因为你手边总有另一把。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇符文盾",
+        "name": "传奇符文盾",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d4+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "防护",
+        "description": "护甲值 +4。",
+        "modifierContributions": [
+          {
+            "id": "armorMax",
+            "definition": {
+              "target": "armorMax",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "防护",
+              "value": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-传奇聚焦符文",
+        "name": "传奇聚焦符文",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+6",
+        "range": "veryClose",
+        "burden": "offHand",
+        "featureName": "专注",
+        "description": "用主武器攻击近距离范围内的目标时，伤害骰获得 +1 加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-回响利刃",
+        "name": "回响利刃",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "presence",
+        "damageType": "magic",
+        "damage": "d4+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "加倍",
+        "description": "用主武器攻击成功时，可以对近战范围内的另一个目标造成双倍伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-莫比乌斯之球",
+        "name": "莫比乌斯之球",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "knowledge",
+        "damageType": "magic",
+        "damage": "d8+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "递归",
+        "description": "当你掷骰一枚伤害骰掷出最大值时，额外掷骰一枚伤害骰，并将骰值加入本次伤害骰。此特性可反复触发。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-虚空针",
+        "name": "虚空针",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "finesse",
+        "damageType": "physical",
+        "damage": "d4+6",
+        "range": "melee",
+        "burden": "offHand",
+        "featureName": "反转",
+        "description": "用恐惧点进行武器攻击掷骰时，获得 1 希望点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-weap-黑血触须",
+        "name": "黑血触须",
+        "tier": "T4",
+        "weaponType": "secondary",
+        "trait": "instinct",
+        "damageType": "magic",
+        "damage": "d6+8",
+        "range": "close",
+        "burden": "offHand",
+        "featureName": "剧毒",
+        "description": "若一个目标因你掷出恐惧结果的攻击而标记任意数量的生命点，其须标记等量的压力点。"
+      }
+    ],
+    "armor": [
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-夹层甲",
+        "name": "夹层甲",
+        "tier": "T1",
+        "baseArmorMax": 3,
+        "baseThresholds": {
+          "minor": 6,
+          "major": 12
+        },
+        "featureName": "衬垫",
+        "description": "标记 1 压力点，免受轻度伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-法师长袍",
+        "name": "法师长袍",
+        "tier": "T1",
+        "baseArmorMax": 2,
+        "baseThresholds": {
+          "minor": 4,
+          "major": 10
+        },
+        "featureName": "附魔",
+        "description": "伤害阈值获得等同于施法属性的加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-环片甲",
+        "name": "环片甲",
+        "tier": "T1",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 8,
+          "major": 16
+        },
+        "featureName": "臃肿",
+        "description": "闪避值 −1；承受严重伤害时，必须标记 1 压力点。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "臃肿",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-鳞甲",
+        "name": "鳞甲",
+        "tier": "T1",
+        "baseArmorMax": 3,
+        "baseThresholds": {
+          "minor": 7,
+          "major": 14
+        },
+        "featureName": "笨重",
+        "description": "灵巧 −1。",
+        "modifierContributions": [
+          {
+            "id": "finesse.value",
+            "definition": {
+              "target": "finesse.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "笨重",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-奇木片甲",
+        "name": "奇木片甲",
+        "tier": "T2",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 10,
+          "major": 21
+        },
+        "featureName": "快步",
+        "description": "你不会陷入束缚状态；作为一次动作掷骰的一部分，可以移动到远距离范围内。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-巨魔皮胸甲",
+        "name": "巨魔皮胸甲",
+        "tier": "T2",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 23
+        },
+        "featureName": "自愈",
+        "description": "休息时，清除 1 护甲槽。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-改进夹层甲",
+        "name": "改进夹层甲",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 9,
+          "major": 19
+        },
+        "featureName": "衬垫",
+        "description": "标记 1 压力点，免受轻度伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-改进法师长袍",
+        "name": "改进法师长袍",
+        "tier": "T2",
+        "baseArmorMax": 3,
+        "baseThresholds": {
+          "minor": 6,
+          "major": 15
+        },
+        "featureName": "附魔",
+        "description": "伤害阈值获得等同于施法属性的加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-改进环片甲",
+        "name": "改进环片甲",
+        "tier": "T2",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 27
+        },
+        "featureName": "臃肿",
+        "description": "闪避值 −1；承受严重伤害时，必须标记 1 压力点。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "臃肿",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-改进鳞甲",
+        "name": "改进鳞甲",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 23
+        },
+        "featureName": "笨重",
+        "description": "灵巧 −1。",
+        "modifierContributions": [
+          {
+            "id": "finesse.value",
+            "definition": {
+              "target": "finesse.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "笨重",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-蛛丝束腰外衣",
+        "name": "蛛丝束腰外衣",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 9,
+          "major": 20
+        },
+        "featureName": "攀墙",
+        "description": "+1 闪避值；你能像在地面上一样轻松行走于墙壁。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "攀墙",
+              "value": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-鎏金日铠",
+        "name": "鎏金日铠",
+        "tier": "T2",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 12,
+          "major": 26
+        },
+        "featureName": "灿耀",
+        "description": "每场景一次，当你花费希望点时，可以清除 1 护甲槽。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-附魔师长袍",
+        "name": "附魔师长袍",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 9,
+          "major": 20
+        },
+        "featureName": "记忆",
+        "description": "每场景一次，你可以从仓库中回想一张领域卡，无需支付其回想费用。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-风暴丝修士服",
+        "name": "风暴丝修士服",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 9,
+          "major": 20
+        },
+        "featureName": "吸收",
+        "description": "每场景一次，当你承受魔法伤害时，可以清除 1 护甲槽。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-鹰卫披风",
+        "name": "鹰卫披风",
+        "tier": "T2",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 9,
+          "major": 20
+        },
+        "featureName": "滑翔",
+        "description": "你可以滑翔至多远距离范围，且不会受到坠落造成的伤害骰。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-三叶草编织斗篷",
+        "name": "三叶草编织斗篷",
+        "tier": "T3",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 27
+        },
+        "featureName": "幸运眷顾",
+        "description": "每场景一次，可以将一次希望失败改为恐惧成功。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-天空守望者鳞甲",
+        "name": "天空守望者鳞甲",
+        "tier": "T3",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 27
+        },
+        "featureName": "警觉",
+        "description": "闪避值 +2。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "警觉",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-星界礼服",
+        "name": "星界礼服",
+        "tier": "T3",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 27
+        },
+        "featureName": "星辉",
+        "description": "标记 1 压力点，令一次施法掷骰获得优势。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-格兰明斯特华服",
+        "name": "格兰明斯特华服",
+        "tier": "T3",
+        "baseArmorMax": 2,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 27
+        },
+        "featureName": "华美",
+        "description": "获得等同于风度的护甲槽加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-深锻珊瑚甲",
+        "name": "深锻珊瑚甲",
+        "tier": "T3",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 35
+        },
+        "featureName": "水栖",
+        "description": "你可以在水下呼吸，并在水中进行敏捷掷骰时获得优势。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-血石板甲",
+        "name": "血石板甲",
+        "tier": "T3",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 35
+        },
+        "featureName": "嗜血",
+        "description": "在近战范围内以武器攻击造成关键成功时，恢复 1 生命点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-高级板条甲",
+        "name": "高级板条甲",
+        "tier": "T3",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 11,
+          "major": 26
+        },
+        "featureName": "衬垫",
+        "description": "标记 1 压力点，免受轻度伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-高级法师长袍",
+        "name": "高级法师长袍",
+        "tier": "T3",
+        "baseArmorMax": 4,
+        "baseThresholds": {
+          "minor": 8,
+          "major": 22
+        },
+        "featureName": "附魔",
+        "description": "伤害阈值获得等同于施法属性的加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-高级环片甲",
+        "name": "高级环片甲",
+        "tier": "T3",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 15,
+          "major": 34
+        },
+        "featureName": "臃肿",
+        "description": "闪避值 −1；承受严重伤害时，必须标记 1 压力点。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "臃肿",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-高级鳞甲",
+        "name": "高级鳞甲",
+        "tier": "T3",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 30
+        },
+        "featureName": "笨重",
+        "description": "灵巧 −1。",
+        "modifierContributions": [
+          {
+            "id": "finesse.value",
+            "definition": {
+              "target": "finesse.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "笨重",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-传奇夹层甲",
+        "name": "传奇夹层甲",
+        "tier": "T4",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 35
+        },
+        "featureName": "衬垫",
+        "description": "标记 1 压力点，免受轻度伤害。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-传奇环片甲",
+        "name": "传奇环片甲",
+        "tier": "T4",
+        "baseArmorMax": 7,
+        "baseThresholds": {
+          "minor": 17,
+          "major": 43
+        },
+        "featureName": "臃肿",
+        "description": "闪避值 −1；承受严重伤害时，必须标记 1 压力点。",
+        "modifierContributions": [
+          {
+            "id": "evasion",
+            "definition": {
+              "target": "evasion",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "臃肿",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-传奇鳞甲",
+        "name": "传奇鳞甲",
+        "tier": "T4",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 15,
+          "major": 39
+        },
+        "featureName": "笨重",
+        "description": "灵巧 −1。",
+        "modifierContributions": [
+          {
+            "id": "finesse.value",
+            "definition": {
+              "target": "finesse.value",
+              "kind": "modifier"
+            },
+            "editable": {
+              "label": "笨重",
+              "value": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-传说法师长袍",
+        "name": "传说法师长袍",
+        "tier": "T4",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 10,
+          "major": 31
+        },
+        "featureName": "附魔",
+        "description": "伤害阈值获得等同于施法属性的加值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-共振挽具",
+        "name": "共振挽具",
+        "tier": "T4",
+        "baseArmorMax": 7,
+        "baseThresholds": {
+          "minor": 15,
+          "major": 40
+        },
+        "featureName": "玻璃质",
+        "description": "将要承受严重或更高的伤害骰时，可以标记 2 护甲槽，免受该伤害骰。若如此做，直到你选择用休整行动修理护甲前，伤害阈值承受 −5 减值。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-圣佑英雄板甲",
+        "name": "圣佑英雄板甲",
+        "tier": "T4",
+        "baseArmorMax": 7,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 35
+        },
+        "featureName": "祝福",
+        "description": "每长休一次，进行“孤注一掷”死亡行动前，你可以花费任意数量的希望点；你本次希望骰结果获得一项加值，数值等同于所花费的希望点数量。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-暗织裹尸布",
+        "name": "暗织裹尸布",
+        "tier": "T4",
+        "baseArmorMax": 5,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 36
+        },
+        "featureName": "鬼行",
+        "description": "每次休息一次，可以标记 1 压力点，穿过实体并移动到近距离范围内。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-环铸恐惧板甲",
+        "name": "环铸恐惧板甲",
+        "tier": "T4",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 14,
+          "major": 38
+        },
+        "featureName": "诅咒",
+        "description": "因一次攻击标记任意数量的生命点后，掷骰 1 次 d4。结果为 4 时，攻击者必须标记等量的压力点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-神缚鳞甲",
+        "name": "神缚鳞甲",
+        "tier": "T4",
+        "baseArmorMax": 6,
+        "baseThresholds": {
+          "minor": 13,
+          "major": 36
+        },
+        "featureName": "神圣",
+        "description": "标记护甲槽时，获得 1 希望点。"
+      },
+      {
+        "id": "希望与恐惧扩展-AlchemiZ-armo-符文锻造外骨骼",
+        "name": "符文锻造外骨骼",
+        "tier": "T4",
+        "baseArmorMax": 7,
+        "baseThresholds": {
+          "minor": 12,
+          "major": 39
+        },
+        "featureName": "调谐",
+        "description": "装备栏中可放置的领域卡上限 −1；但你的伤害阈值获得一项加值，数值等同于位阶。"
+      }
+    ]
+  }
+}

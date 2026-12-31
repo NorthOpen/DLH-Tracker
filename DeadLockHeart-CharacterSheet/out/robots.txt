@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: dhsheet.site
+Sitemap: https://dhsheet.site/sitemap.xml
