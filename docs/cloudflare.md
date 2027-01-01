@@ -6,7 +6,7 @@
 
 ## 首次发布
 
-站点管理员需要一个 Cloudflare 账户和 Node.js 22 或更高版本。以下命令从仓库根目录执行。先确认 [Pages 项目名](../cloudflare/wrangler.jsonc) `dlh-tracker` 与自己的项目一致。若同名项目已有配置，先核对设置和绑定再发布。
+站点管理员需要一个 Cloudflare 账户和 Node.js 22 或更高版本。以下命令从仓库根目录执行。先确认 [Pages 项目名](../cloudflare/wrangler.jsonc) `dlh` 与自己的项目一致。若同名项目已有配置，先核对设置和绑定再发布。
 
 ### 1. 部署房间服务
 
@@ -34,7 +34,9 @@ npm run deploy:signal
 
 如果构建界面已读取 Wrangler 配置，沿用其中的输出路径和绑定。Pages 自动构建只更新网站。修改 `cloudflare/signal/` 后，先在 `cloudflare` 目录重新运行 `npm run deploy:signal`。日常修改桌面源码后，按[构建说明](development.md#桌面)更新并提交根目录的 `online.html` 和 `index.html`。
 
-**使用 Wrangler 直接发布**　已有 Pages 项目时，在 `cloudflare` 目录运行 `npm run deploy:pages`。新建直接上传项目可先运行 `npx wrangler pages project create dlh-tracker --production-branch main`。以后同时更新 Worker 和 Pages 可运行 `npm run deploy`。要让仓库推送触发自动构建，请在建站时选择 Git 集成。只拖拽静态文件会遗漏 `/room` 函数。参考 [Pages 直接上传说明](https://developers.cloudflare.com/pages/get-started/direct-upload/)。
+**保存设置后重新发布**　修改构建设置不会更新已上线的版本。请推送到生产分支或在控制台重新部署，确认构建日志中出现了 Pages Functions 编译步骤，再检查 `/room`。
+
+**使用 Wrangler 直接发布**　已有 Pages 项目时，在 `cloudflare` 目录运行 `npm run deploy:pages`。新建直接上传项目可先运行 `npx wrangler pages project create dlh --production-branch main`。以后同时更新 Worker 和 Pages 可运行 `npm run deploy`。要让仓库推送触发自动构建，请在建站时选择 Git 集成。只拖拽静态文件会遗漏 `/room` 函数。参考 [Pages 直接上传说明](https://developers.cloudflare.com/pages/get-started/direct-upload/)。
 
 ### 3. 验收与续团
 
