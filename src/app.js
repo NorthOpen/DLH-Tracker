@@ -344,6 +344,7 @@
     return pendingImages.get(key);
   }
 
+  let artworkReady;
   function loadImages() {
     const keys = Object.values(THEMES).flatMap(t => [t.header,t.backer,'type_' + t.en]);
     return Promise.all([...keys, ...Object.values(ICON_SRC), 'weapon_panel_bg', 'damage_bullet_color'].map(loadImage));
@@ -2172,7 +2173,7 @@
       if (data && /^custom:/.test(key)) IMG[key] = data;
       if (key && !IMAGES[key]) keys.add(key);
     });
-    return Promise.all(Array.from(keys,loadImage));
+    return Promise.all([artworkReady,...Array.from(keys,loadImage)]);
   }
 
   async function exportSheet() {
@@ -2715,10 +2716,7 @@
     requestPreview();
   }
 
-  async function init() {
-    const preview = /[?&]card(=|&|$)/.test(location.search);
-    const mm = /[?&]mode=(wiki|dlh)/.exec(location.search);
-    if (preview || mm) $('#desk').hidden = true;
+  async function prepareArtwork() {
     const images = loadImages();
     try { await document.fonts.ready; } catch (e) { }
     /* 确保所有字重真正就绪 */
@@ -2734,6 +2732,15 @@
       ]);
     } catch (e) { }
     await images;
+  }
+
+  async function init() {
+    const preview = /[?&]card(=|&|$)/.test(location.search);
+    const mm = /[?&]mode=(wiki|dlh)/.exec(location.search);
+    if (preview || mm) $('#desk').hidden = true;
+    artworkReady = prepareArtwork();
+    if (preview || mm || location.protocol === 'file:') await artworkReady;
+    else artworkReady.then(requestPreview);
     loadLocal();
     ensureStore();
     if (mm && visibleCard({mode:mm[1]})) {

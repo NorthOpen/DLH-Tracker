@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "npm run build && wrangler deploy --config signal/wrangler.jsonc --dry-run && wrangler pages functions build --outdir .wrangler/check",
-    "test": "npm run check && node test.mjs",
+    "test": "npm run check && node check-entry.mjs && node test.mjs",
     "dev": "npm run build && node local.mjs",
     "deploy:signal": "wrangler deploy --config signal/wrangler.jsonc",
     "deploy:pages": "npm run build && wrangler pages deploy",

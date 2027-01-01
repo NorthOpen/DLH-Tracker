@@ -29,9 +29,14 @@ FONT_FILES = {
 MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
+web_assets = {}
+
+
 def b64(path, mime):
     with open(path, "rb") as f:
-        return "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode("ascii"))
+        data = "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode("ascii"))
+    web_assets[data] = "./" + os.path.relpath(path, ROOT).replace(os.sep, "/")
+    return data
 
 
 def boost_alpha(path, gamma):
@@ -141,6 +146,16 @@ def main():
     with open(OUT + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     os.replace(OUT + ".tmp", OUT)
+
+    # 同一份渲染代码。网页复用原图地址，单文件仍内嵌所有资源。
+    online = re.sub(r"data:[\w.+/-]+;base64,[a-zA-Z0-9+/=]+",
+                    lambda match: web_assets.get(match[0], match[0]), html)
+    online = online.replace("font-display: block", "font-display: swap")
+    target = os.path.join(ROOT, "online.html")
+    with open(target + ".tmp", "w", encoding="utf-8", newline="\n") as f:
+        f.write(online)
+    os.replace(target + ".tmp", target)
+    print("网页 %s  (%.2f MB)" % (target, os.path.getsize(target) / 1048576))
 
     print("图片 %d 张（含预设图标 %d），字体 %d 个" % (len(assets), len(icon_list), len(FONT_FILES)))
     print("输出 %s  (%.2f MB)" % (OUT, os.path.getsize(OUT) / 1048576))

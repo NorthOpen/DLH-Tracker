@@ -1,12 +1,20 @@
-import {copyFile, lstat, mkdir, readdir, writeFile} from 'node:fs/promises';
+import {copyFile, lstat, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
 const base=fileURLToPath(new URL('../',import.meta.url));
 const out=path.join(base,'cloudflare','public');
 const sheet='DeadLockHeart-CharacterSheet/out';
-const files=new Set(['index.html','DL卡片制作器.html']);
+const online=await readFile(path.join(base,'online.html'),'utf8');
+const files=new Set(['DL卡片制作器.html']);
+for (const [name] of online.matchAll(/\.\/art\/[a-zA-Z0-9_./-]+/g)) {
+  if (name.includes('..')) throw Error('异常素材路径 '+name);
+  files.add(name.slice(2));
+}
+if (Buffer.byteLength(online)>1024*1024 || !files.has('art/desk/background.jpg'))
+  throw Error('请重新构建轻量网页入口');
 const extra={
+  'index.html':online,
   '_routes.json':JSON.stringify({version:1,include:['/room'],exclude:[]}),
   '_headers':'/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n',
   '404.html':'<!doctype html><meta charset="utf-8"><title>404</title><a href="/">返回战役桌面</a>'

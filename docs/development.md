@@ -45,7 +45,7 @@ python -m pip install Pillow
 python tools/build.py
 ```
 
-脚本按依赖顺序装入模板、脚本、样式、字体和图片。写完临时文件才替换根目录的 `index.html`。需要维护旧装备卡时，保留 `app.js` 中的兼容渲染器和原图标键，旧存档仍可能引用它们。
+脚本同时生成离线单文件 `index.html` 和引用 `art/` 的轻量网页 `online.html`，两份都要随源码提交。以仓库根目录为发布目录的 Pages 站点通过 `_redirects` 将首页内部改写到 `/online`，浏览器仍停留在原地址。专用的 Cloudflare 构建会直接以轻量版本作为首页。需要维护旧装备卡时，保留 `app.js` 中的兼容渲染器和原图标键，旧存档仍可能引用它们。
 
 ### 车卡器
 
