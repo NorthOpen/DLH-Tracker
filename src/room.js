@@ -1,0 +1,338 @@
+function campaignRoom({table,save,change,display,links,toast,busy,editingSheet}) {
+  const {valid,token,text,character,equal,values}=RoomState;
+  const id=location.hash.startsWith('#room=') ? location.hash.slice(6) : '';
+  const guest=location.hash.startsWith('#room=');
+  const initialHash=location.hash;
+  window.addEventListener('hashchange',()=>{
+    if (location.hash!==initialHash && (guest || location.hash.startsWith('#room='))) location.reload();
+  });
+  const identityKey='dlht.seat.'+id;
+  const peers=new Set();
+  const state={guest,status:'idle',peers,update:()=>{},mine:null};
+  let stop, owner, latest, view, cache, user, channel, handKey, syncing=false, writing=false;
+  function status(value,info) {
+    if (info?.invite) {
+      state.invite=info.invite;
+      state.qr=info.qr;
+    }
+    state.status=value;
+    state.update();
+  }
+  function initHost(snapshot,effect) {
+    if (guest) return;
+    const room=snapshot.room;
+    if (owner && owner!==room?.key) {
+      owner=null;
+      latest=view=null;
+      stop?.();
+      state.invite=state.qr=null;
+      status('idle');
+    }
+    if (!room || !valid(room.key)) return;
+    if (!latest || !equal(latest.hand,snapshot.hand)) handKey=token();
+    latest=snapshot;
+    view=RoomState.project(snapshot);
+    if (!owner) {
+      owner=room.key;
+      status('starting');
+      stop=connectRoom({key:owner,signalStatus:status,
+        opened:peer=>peers.add(peer),
+        closed:peer=>{ peers.delete(peer); state.update(); },
+        received:hostReceive});
+    } else {
+      for (const peer of peers) if (peer.token) publish(peer,effect);
+      state.update();
+    }
+  }
+  function publish(peer,effect) {
+    const member=latest.room.members.find(m=>m.token===peer.token);
+    if (!member) {
+      if (peer.sent) {
+        peer.sent=null;
+        peer.send({type:'removed'});
+      } else if (!peer.identified) {
+        peer.identified=true;
+        peer.send({type:'identify'});
+      }
+      return;
+    }
+    peer.request=null;
+    peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent),
+      mine:member.seat, binding:member.binding,handKey,now:Date.now(),effect});
+    peer.sent=view;
+  }
+  function hostReceive(peer,msg) {
+    const deny=message=>peer.send({type:'error',message});
+    if (!msg || !owner || table().room?.key!==owner) return;
+    if (!peer.token) {
+      if (msg.type!=='hello' || !valid(msg.token)) return peer.pc.close();
+      peer.token=msg.token;
+      publish(peer);
+      state.update();
+      return;
+    }
+    const t=table();
+    const member=t.room.members.find(m=>m.token===peer.token);
+    if (!member) {
+      if (msg.type!=='apply' || !text(msg.name)) return;
+      const request={name:msg.name.trim()};
+      if (msg.player) {
+        try { request.player=character(msg.player); }
+        catch { return deny('车卡不符合要求'); }
+        if (!valid(msg.binding)) return;
+        request.binding=msg.binding;
+      }
+      peer.request=request;
+      peer.send({type:'pending'});
+      state.update();
+      toast(request.name+' 申请加入战役');
+      return;
+    }
+    const actor=t.players.slice(0,t.playerCount).find(p=>p.seat===member.seat);
+    if (!actor || msg.seat!==member.seat || !peer.sent || actor.link) return deny('角色暂不可操作');
+    if (msg.type==='use') {
+      const item=t.hand[msg.index];
+      if (!Number.isInteger(msg.index) || !item || msg.handKey!==handKey || !equal(t.hand,latest.hand))
+        return deny('恩惠已变化，请重新确认');
+      change(()=>{ if (--item.count===0) t.hand.splice(msg.index,1); },
+        actor.name+' 使用了 '+item.card.title,'hand',{index:msg.index,by:actor.name});
+      return;
+    }
+    if (busy()) return deny('主持人正在编辑角色，请稍后再试');
+    if (msg.type==='stat') {
+      if (!Number.isInteger(msg.index) || ![-1,1].includes(msg.delta)) return;
+      const pair=actor.values[msg.index];
+      if (!pair || pair[0]+msg.delta<0 || pair[0]+msg.delta>pair[1]) return deny('资源已达边界');
+      change(()=>{ pair[0]+=msg.delta; },'','scene');
+    } else if (msg.type==='sheet') {
+      if (!equal(actor.values,msg.before)) return deny('桌面资源已经变化，请重新核对车卡');
+      if (!values(msg.values) || !valid(msg.binding)) return;
+      if (msg.player) {
+        let next;
+        try { next=character(msg.player); } catch { return deny('车卡不符合要求'); }
+        change(()=>{
+          Object.assign(actor,next,{x:50,y:50,zoom:100,fit:false});
+          member.binding=msg.binding;
+        },actor.name+' 已关联车卡','scene');
+      } else if (member.binding===msg.binding) {
+        change(()=>{ actor.values=msg.values; },'','scene');
+      }
+    }
+  }
+  state.create=name=>{
+    if (guest || table().room || !text(name)) return;
+    table().room={key:token(),name:name.trim(),members:[]};
+    save();
+  };
+  state.end=()=>{
+    delete table().room;
+    save();
+  };
+  state.admit=(peer,choice)=>{
+    const t=table(),request=peer.request;
+    if (!peers.has(peer) || !request || t.room.members.some(m=>m.token===peer.token)) return;
+    let actor;
+    if (choice==='new') {
+      if (t.playerCount>=32) throw Error('出场人数已满');
+      actor=Campaign.actor(false,t.playerCount);
+      Object.assign(actor,request.player || {name:request.name});
+      t.players.splice(t.playerCount++,0,actor);
+    } else {
+      actor=t.players[Number(choice)];
+      if (request.player || !actor || actor.link || Number(choice)>=t.playerCount ||
+          t.room.members.some(m=>m.seat===actor.seat)) throw Error('请选择空闲的出场角色');
+    }
+    actor.seat=token();
+    t.room.members.push({seat:actor.seat,token:peer.token,name:request.name,binding:request.binding});
+    save();
+  };
+  state.remove=member=>{
+    const t=table();
+    t.room.members=t.room.members.filter(m=>m.token!==member.token);
+    save();
+  };
+
+  function remember() {
+    localStorage.setItem(identityKey,JSON.stringify(user));
+    state.user=user;
+  }
+  async function initGuest() {
+    if (!valid(id)) return status('invalid');
+    try {
+      user=JSON.parse(localStorage.getItem(identityKey)) || {};
+      if (!valid(user.token)) user={token:token()};
+      remember();
+    } catch { return status('storage'); }
+    cache=RoomState.cache(id);
+    try {
+      const last=await cache();
+      if (last?.token===user.token) render(last,false);
+    } catch { toast('未能读取上次的房间快照'); }
+    status('starting');
+    stop=connectRoom({id,signalStatus:status,
+      opened:peer=>{
+        channel=peer;
+        peer.send({type:'hello',token:user.token});
+      },
+      closed:()=>{
+        channel=null;
+        status('waiting');
+      },
+      received:guestReceive});
+  }
+  function render(msg,live) {
+    const next=RoomState.read(msg.view,msg.mine);
+    const prev=table();
+    state.name=msg.name;
+    state.mine=msg.mine;
+    state.binding=msg.binding;
+    state.timeOffset=msg.now-Date.now();
+    handKey=msg.handKey;
+    if (live) state.status='online';
+    display(next,prev,live?msg.effect:null);
+    state.update();
+  }
+  function guestReceive(peer,msg) {
+    if (channel!==peer) return;
+    switch(msg.type) {
+      case 'identify':
+        if (state.mine) {
+          state.mine=null;
+          delete user.link;
+          remember();
+          cache({empty:true}).catch(()=>{});
+        }
+        if (user.application) {
+          status('pending');
+          apply(user.application.name,user.application.sheet).catch(error=>{
+            status('identify');
+            toast(error.message);
+          });
+        } else status('identify');
+        break;
+      case 'pending': status('pending'); break;
+      case 'removed':
+        delete user.application;
+        delete user.link;
+        remember();
+        state.mine=null;
+        cache({empty:true}).catch(()=>{});
+        status('removed');
+        break;
+      case 'error':
+        toast(msg.message);
+        break;
+      case 'table': {
+        msg.view=RoomState.unpack(msg.view,peer.last);
+        peer.last=msg.view;
+        const first=state.status!=='online';
+        delete user.application;
+        if (user.proposed?.binding===msg.binding && msg.binding) {
+          user.link={...user.proposed,seat:msg.mine};
+          delete user.proposed;
+        }
+        remember();
+        render(msg,true);
+        cache({...msg,token:user.token}).catch(()=>toast('快照未保存，请检查浏览器空间'));
+        syncLocal();
+        if (first) toast('已入座 · '+msg.name);
+        break;
+      }
+    }
+  }
+  function proposal(p) {
+    user.proposed={id:p.link.id,name:p.link.name,binding:token(),last:p.values};
+    return {player:character(p),binding:user.proposed.binding};
+  }
+  // 车卡器有延迟自动保存。先走存档桥的串行写入队列，确认本机已落盘再发布。
+  async function commitSheet(p) {
+    const reply=await links.request('sync',{id:p.link.id});
+    if (!reply.ok || reply.id!==p.link.id) throw Error('车卡尚未保存');
+  }
+  async function apply(name,sheet) {
+    if (!text(name)) throw Error('请填写称呼');
+    const data={type:'apply',name};
+    if (sheet) {
+      const p=await links.read(typeof sheet==='string'?sheet:undefined);
+      Object.assign(data,proposal(p));
+      await commitSheet(p);
+      sheet=p.link.id;
+    }
+    user.name=name;
+    user.application={name,sheet};
+    remember();
+    channel?.send(data);
+  }
+  state.apply=apply;
+  state.own=()=>state.mine && table()?.players.find(p=>p.seat===state.mine);
+  state.canPlay=()=>state.status==='online' && !!state.own();
+  state.send=msg=>{
+    if (!state.canPlay()) return toast('当前桌面只读');
+    channel.send({...msg,seat:state.mine,handKey});
+  };
+  state.bind=async()=>{
+    if (!state.canPlay()) throw Error('请先入座');
+    const before=state.own().values;
+    const p=await links.read();
+    if (!confirm('将「'+p.name+'」的姓名、立绘和资源同步至当前角色，并将战役资源写回这份本机车卡？')) return;
+    const data=proposal(p);
+    await commitSheet(p);
+    remember();
+    state.send({type:'sheet',before,values:p.values,...data});
+  };
+  state.unbind=()=>{
+    delete user.link;
+    delete user.proposed;
+    remember();
+    state.update();
+  };
+  // 只向本机明确选择的车卡写回资源，凭据、笔记和车卡存档 ID 都不发送给主持人。
+  const bound=()=>state.canPlay() && user.link && user.link.seat===state.mine &&
+    user.link.binding===state.binding && user.link;
+  async function syncLocal() {
+    const link=bound();
+    if (!link || writing || syncing || editingSheet()) return;
+    const next=state.own().values;
+    if (equal(next,link.last)) return;
+    writing=true;
+    try {
+      const current=await links.read(link.id);
+      if (link!==bound() || editingSheet()) return;
+      if (!equal(current.values,next)) {
+        if (!equal(current.values,link.last)) throw Error('本机车卡也有更新，请在联机房间核对后重新关联');
+        const reply=await links.request('sync',{id:link.id,values:next});
+        if (!reply.ok || reply.id!==link.id) throw Error('车卡尚未保存');
+      }
+      link.last=next;
+      remember();
+    } catch (error) { toast(error.message); return; }
+    finally { writing=false; }
+    syncLocal();
+  }
+  state.fromSheet=async()=>{
+    const link=bound();
+    if (!link || writing || syncing) return;
+    syncing=true;
+    try {
+      const p=await links.read(link.id);
+      if (link!==bound()) return;
+      if (!equal(p.values,link.last)) {
+        if (!equal(state.own().values,link.last)) throw Error('桌面和车卡均有更新，请核对后重新关联');
+        await commitSheet(p);
+        if (link!==bound()) return;
+        state.send({type:'sheet',binding:link.binding,before:link.last,values:p.values});
+      }
+    } catch (error) { toast(error.message); }
+    finally { syncing=false; syncLocal(); }
+  };
+  state.initGuest=initGuest;
+  state.committed=initHost;
+  state.failed=()=>{
+    if (owner) {
+      stop?.();
+      owner=null;
+      status('storage');
+    }
+  };
+  return state;
+}

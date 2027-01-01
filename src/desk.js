@@ -16,6 +16,7 @@
     btn(before,dec,glyph('minus'),'step',limits[0] ? 'disabled' : '') + btn(after,inc,glyph('plus'),'step',limits[1] ? 'disabled' : '');
   const line = '<span class="filigree"></span>';
   const menuItems = [
+    ['room','link','联机房间'],
     ['undo','undo','撤销上一步'], ['backup','down','备份桌面与卡库'],
     ['restore','up','导入备份'], ['new','star','新建战役'], ['demo','eye','载入示例桌面']
   ];
@@ -23,7 +24,7 @@
   let ready = false, openStudio, links, canReadPlayer = false;
   // 各个桌面窗口独立控制显示，主持人和投屏可以使用不同视图。
   const statsKey = 'dlh.hideStats.' + location.pathname;
-  let tilt;
+  let tilt, room, showRoom;
   // 沿用车卡器的偏好，桌面统一管理，独立于战役和卡库存档。
   const patronKey = 'dlht.sheet.patron';
   const patronPicker = $('.patron-picker');
@@ -102,22 +103,25 @@
     $('#gear').setAttribute('aria-expanded', show);
     $('[data-do="undo"]').disabled = !history.length;
   }
-  function change(mutator, message, scope = 'all') {
+  function change(mutator, message, scope = 'all', effect) {
+    if (room.guest) return;
     history.push(structuredClone(table));
     if (history.length > 25) history.shift();
     mutator();
     if (scope !== 'replace') links.track(history.at(-1).players);
     else for (const p of table.players) if (p.link) delete p.link.dirty;
-    db?.save(table,links.commit);
+    db?.save(table,links.commit,effect);
     if (scope === 'replace') scope = 'all';
     draw(scope);
     if (message) toast(message);
   }
   function undo() {
-    if (!history.length) return;
+    if (room.guest || !history.length) return;
     const before = table;
     table = history.pop();
     table.hostCards = before.hostCards;
+    if (before.room) table.room=before.room;
+    else delete table.room;
     links.track(before.players);
     for (const c of table.clocks) {
       if (c.end && !remaining(c)) { c.end = 0; c.left = 1; }
@@ -181,7 +185,7 @@
   function drawClocks() {
     $('#clockHead .ledger-size').textContent = table.clocks.filter(c => !c.completed).length;
     $('#clocks').innerHTML = table.clocks.map((c,i) => {
-      const amount = c.timed ? remaining(c) : c.marks;
+      const amount = c.timed ? remaining(c,Date.now()+(room.timeOffset || 0)) : c.marks;
       const done = c.completed;
       const mark = done ? '已完成' : c.timed ? (c.end ? '暂停' : '继续') : '标记一格';
       const status = done ? '已完成' : c.timed ? time(amount) : `已标记 <em>${amount}</em> / ${c.total} 格`;
@@ -197,12 +201,12 @@
     }).join('') || btn('clock-add','新增倒计时','＋ 开始倒计时','empty');
   }
   function tick() {
-    if (!ready) return;
+    if (!ready || room.guest && room.status!=='online') return;
     const over = [];
     table.clocks.forEach((c,i) => {
       if (!c.end) return;
-      const left = remaining(c);
-      if (left === 0) over.unshift(i);
+      const left = remaining(c,Date.now()+(room.timeOffset || 0));
+      if (left === 0 && !room.guest) over.unshift(i);
       else {
         const clock = $('#clocks').children[i];
         clock.querySelector('.remaining').firstChild.textContent = time(left);
@@ -272,6 +276,7 @@
       const selected = isPlayer && table.selected === n;
       const who = isPlayer ? '玩家' : '敌人';
       const stats = resources(key).map(([icon,name,color],i) => {
+        if (room.guest && !isPlayer) return '';
         if (p.adversary && i !== 0 && i !== 2) return '';
         const [current,max] = p.values[i];
         return `<div class="stat${max > 9 && current > 9 ? ' wide' : ''}" style="--stat:${color}" data-index="${i}">
@@ -288,13 +293,14 @@
       const frame = art.frames[j % art.frames.length];
       const split = battle && j === players.length;
       const switchPlayer = isPlayer && !selected;
-      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''}" data-actor="${key}" data-pos="${n}"
+      const mine=room.guest && room.mine && p.seat===room.mine;
+      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''} ${mine?'mine':''}" data-actor="${key}" data-pos="${n}"
           style="--distance:${Math.abs(offset)}">
         ${split ? battleSeal() : ''}
         <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div>${frame}</div>
         ${btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
           '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit')}
-        <span class="ribbon">${glyph(isPlayer ? 'star' : 'skull')}<span>${who}</span></span>
+        <span class="ribbon">${glyph(isPlayer ? 'star' : 'skull')}<span>${mine?'我':who}</span></span>
         ${btn('actor','编辑' + who + ' · ' + p.name,`<b>${esc(p.name)}</b>${glyph('edit')}`,'actor-name')}
         ${isPlayer && p.link ? btn('relink','车卡同步','', 'link-status') : ''}
         <div class="stats">${stats}</div>
@@ -452,7 +458,7 @@
     action.inert = !back;
     (back ? action.querySelector('[data-do="use"]') : face).focus({preventScroll:true});
   }
-  function useBoon(node, i, keyboard) {
+  function useBoon(node, i, keyboard, confirmed) {
     if (!node.classList.contains('flipped')) return;
     const {card,count} = table.hand[i];
     const back = node.querySelector('.card-action');
@@ -465,9 +471,12 @@
       }
     }
     // 先结算。刷新、撤销和跨窗口同步都不依赖动画是否播完。
-    change(() => {
+    if (confirmed) {
+      table=confirmed;
+      drawHand();
+    } else change(() => {
       if (--table.hand[i].count === 0) table.hand.splice(i,1);
-    },'','hand');
+    },'','hand',{index:i,by:'主持人'});
     $('#boonStatus').textContent = card.title + (count > 1 ? '，剩余 ' + (count-1) + ' 次' : '，恩惠已用尽');
     const next = count > 1 && $('#fan [data-index="' + i + '"]');
     if (keyboard) (next ? next.querySelector('.card-top') : $('#patron button')).focus({preventScroll:true});
@@ -980,6 +989,7 @@
     const logo = new Image();
     logo.onload = () => {
       characterButton.hidden = false;
+      for (const el of modal.querySelectorAll('.room-bond,.bring-sheet,.room-studio')) el.hidden=false;
       const button = $('.player-tools [data-do=characters]');
       if (button) button.hidden = false;
       for (const row of modal.querySelectorAll('.connect-row')) row.hidden = false;
@@ -1030,7 +1040,9 @@
       document.title = modal.open && modal.dataset.kind==='roster' ? '主持人 · 异锁之心' : '异锁之心 · Deadlock Heart';
       tilt.sync();
       updateArrows();
-      if (!modal.open) {
+      if (room.guest) {
+        if (canReadPlayer) room.fromSheet();
+      } else if (!modal.open) {
         characterButton.focus({preventScroll:true});
         if (canReadPlayer) refreshLinked();
       }
@@ -1099,16 +1111,20 @@
     }
   }
   function confirmTable(next, extra, onSave) {
-    sheet('更换桌面',`<p>${extra}将替换当前桌面，已有卡片库会保留。</p>`,'确定',() => {
+    const notice=next.room?'将恢复房间「'+esc(next.room.name)+'」及原有座位，并自动联机。':table.room?'当前联机房间将解散，旧邀请将失效。':'';
+    sheet('更换桌面',`<p>${extra}将替换当前桌面，已有卡片库会保留。${notice}</p>`,'确定',() => {
       onSave?.();
       next.hostCards = HostCards.merge(table.hostCards,next.hostCards);
       change(() => { table = next; page = 0; },'桌面已更新','replace');
+      if (next.room || history.at(-1)?.room) history=[];
       tick();
     });
   }
-  function backup() {
-    const payload = {format:'DLH-1', table, library:library.library()};
-    library.download(new Blob([JSON.stringify(payload)],{type:'application/json'}),'异锁之心-' + new Date().toISOString().slice(0,10) + '.json');
+  function backup(privateCopy=false) {
+    const {room:privateRoom,...snapshot}=table;
+    const payload = {format:privateCopy?'DLH-ROOM-1':'DLH-1', table:privateCopy?table:snapshot, library:library.library()};
+    const prefix=privateCopy?'异锁之心-主持私密备份-':'异锁之心-';
+    library.download(new Blob([JSON.stringify(payload)],{type:'application/json'}),prefix + new Date().toISOString().slice(0,10) + '.json');
   }
   function restore() {
     const picker = document.createElement('input');
@@ -1118,8 +1134,10 @@
       if (!picker.files[0]) return;
       try {
         const data = JSON.parse(await picker.files[0].text());
-        if (data.format !== 'DLH-1' || !Array.isArray(data.library?.cards)) throw Error('请选择桌面备份');
+        if (!['DLH-1','DLH-ROOM-1'].includes(data.format) || !Array.isArray(data.library?.cards)) throw Error('请选择桌面备份');
         const next = Campaign.validated(data.table);
+        if (data.format==='DLH-ROOM-1') RoomState.checkBackup(next);
+        else delete next.room;
         data.library.cards.forEach(library.readCard);
         confirmTable(next,'合并 ' + data.library.cards.length + ' 张卡，导入备份',() => library.mergeLibrary(data.library));
       } catch { toast('文件无效，请选择桌面与卡库的 JSON 备份'); }
@@ -1129,6 +1147,7 @@
 
   function sync(data, conflict) {
     table = data;
+    room.committed(structuredClone(table));
     history = [];
     if (modal.open) {
       modal.close();
@@ -1138,18 +1157,61 @@
   }
   function fail() {
     storageError = true;
+    room.failed();
     $('#gear').classList.add('warning');
     toast('桌面未保存，请通过设置导出备份');
   }
+  function displayGuest(next,prev,effect) {
+    const first=!prev || !prev.players.some(p=>p.seat);
+    desk.classList.remove('no-view');
+    const index=effect?.index;
+    const cast=!first && Number.isInteger(index) && prev.hand[index] && $('#fan .flipped[data-index="'+index+'"]');
+    if (cast) useBoon(cast,index,false,next);
+    else {
+      table=next;
+      if (first || !RoomState.equal(prev.hand,next.hand)) drawHand();
+    }
+    if (effect && prev.hand[index]) toast(effect.by+' 使用了 '+prev.hand[index].card.title);
+    if (first || !RoomState.equal(prev.relations,next.relations)) drawRelations();
+    if (first || !RoomState.equal(prev.players,next.players) || !RoomState.equal(prev.enemies,next.enemies) ||
+        !RoomState.equal(prev.environments,next.environments) || prev.battle!==next.battle) {
+      const selected=$('.mine .stat.adjusting')?.dataset.index;
+      drawScene();
+      if (selected) {
+        const stat=$('.mine .stat[data-index="'+selected+'"]');
+        stat?.classList.add('adjusting');
+        stat?.querySelector('.amount').setAttribute('aria-expanded','true');
+      }
+      if (first) requestAnimationFrame(focusPlayer);
+    }
+    drawHeat();
+    drawClocks();
+  }
   async function init() {
-    try { db = await Campaign.connect(sync,fail); }
-    catch { fail(); }
-    table = db?.initial || Campaign.fresh(true);
+    room=campaignRoom({
+      table:()=>table, change, links, toast, display:displayGuest,
+      save:()=>{ history=[]; db.save(table); draw(); },
+      busy:()=>modal.open && ['roster','actor'].includes(modal.dataset.kind),
+      editingSheet:()=>studio.open
+    });
+    showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,check,nameInput,characterButton,openStudio,backup,
+      canSave:()=>db && !storageError});
+    if (room.guest) {
+      table=Campaign.fresh();
+      desk.classList.add('guest','no-view','spectator');
+      for (const el of desk.querySelectorAll('#options [data-do]:not([data-do=room],[data-do=tilt])')) el.hidden=true;
+    } else {
+      try { db = await Campaign.connect(sync,fail,room.committed); }
+      catch { fail(); }
+      table = db?.initial || Campaign.fresh(true);
+      if (table.room) room.committed(structuredClone(table));
+    }
     ready = true;
     if (db) links.commit(table);
     $('#workshop').disabled = false;
     characterButton.disabled = false;
     draw();
+    if (room.guest) room.initGuest();
     if (location.hash === '#host' && !desk.hidden) roster();
     if (!reducedMotion.matches) (window.requestIdleCallback || setTimeout)(prepareBoonMask);
     tick();
@@ -1165,7 +1227,22 @@
     const key = actor?.dataset.actor, n = +actor?.dataset.pos;
     const rel = table.relations[i], clock = table.clocks[i], h = table.hand[i];
     if (action !== 'menu' && action !== 'tilt') setMenu(false);
+    if (room.guest) {
+      if (action==='use') {
+        if (b.closest('.hand-slot.flipped')) room.send({type:'use',index:i});
+        return;
+      }
+      if (['adjust','more','less'].includes(action)) {
+        if (!room.canPlay() || key!=='player' || room.own()!==table.players[n]) return;
+        if (action!=='adjust') return room.send({type:'stat',index:i,delta:action==='more'?1:-1});
+      } else if (action==='environment') {
+        const f=sheet('当前环境',table.environments.map(c=>'<b>'+esc(c.name)+'</b><p>'+esc(c.description)+'</p>').join(''),'完成',()=>{});
+        f.querySelector('.cancel').hidden=true;
+        return;
+      } else if (!['room','menu','tilt','toggle-stats','characters','back','forward','prev','next','view'].includes(action)) return;
+    }
     switch (action) {
+      case 'room': showRoom(); break;
       case 'menu':
         setMenu(menu.hidden);
         if (storageError) fail();

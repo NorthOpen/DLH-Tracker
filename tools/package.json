@@ -2,10 +2,15 @@
   "name": "dlht-tools",
   "private": true,
   "scripts": {
+    "room": "node room.cjs --lan",
     "test": "node --test --test-concurrency=1 \"check_*.cjs\"",
     "preview": "node preview.cjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "ws": "8.22.0"
   }
 }

@@ -206,6 +206,7 @@ function openRoster({
     const title = labels[side] + (i+1);
     const count = draft.counts[side];
     const selecting = draft.selecting.has(person);
+    const remote = !side && table.room?.members.find(m=>m.seat===person.seat);
     const fields = stats[side].map(([icon,name,color],j) => {
       if (person.adversary && j !== 0 && j !== 2) return '';
       const [value,max] = person.values[j];
@@ -227,7 +228,7 @@ function openRoster({
       </label>
       <div class="identity">
         <input type="text" autocomplete="off" name="${id}name" value="${esc(person.name)}" aria-label="${title}姓名" maxlength="36" required pattern=".*\\S.*">
-        ${side ? '' : `<div class="connect-row" ${characterButton.hidden && !person.link ? 'hidden' : ''}>
+        ${side ? '' : remote ? `<div class="connect-row"><span>联机 · ${esc(remote.name)}</span></div>` : `<div class="connect-row" ${characterButton.hidden && !person.link ? 'hidden' : ''}>
           ${check(id+'link','同步',person.link || selecting)}
           ${person.link ? `<span title="${esc(person.link.name)}">${esc(person.link.name)}</span>` :
             selecting ? `<select aria-label="${title}车卡存档"><option value="">选择车卡存档…</option></select>` : ''}
@@ -628,6 +629,7 @@ function openRoster({
         let person;
         if (action === 'copy') {
           person = structuredClone(team[i]);
+          delete person.seat;
           delete person.summoned;
           person.name = person.name.slice(0,31)+' '+(team.length+1);
         } else if (action === 'recall') person = team.splice(+b.dataset.index,1)[0];

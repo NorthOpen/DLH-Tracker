@@ -64,7 +64,7 @@ def read(p):
         return f.read()
 
 def main():
-    css = "\n".join(read(os.path.join(SRC, name)) for name in ("patrons.css", "app.css", "workshop.css", "card3d.css", "desk.css", "campaign.css", "roster.css", "host.css"))
+    css = "\n".join(read(os.path.join(SRC, name)) for name in ("patrons.css", "app.css", "workshop.css", "card3d.css", "desk.css", "campaign.css", "roster.css", "host.css", "room.css"))
     guns = read(os.path.join(SRC, "firearms.js"))
     js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", guns + "\n" + read(os.path.join(SRC, "packs.js")))
     js = js.replace("/* CARD3D */", read(os.path.join(SRC, "card3d.js")).replace("export function ", "function "))
@@ -131,7 +131,8 @@ def main():
     tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(DESK, "bootstrap-icons-LICENSE.txt")))
     stress_icon = os.path.join(ART, "sheet", "stress.svg")
     css = css.replace("{{DESK_STRESS}}", b64(stress_icon, "image/svg+xml"))
-    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "sheet/cards.js", "table.js", "tilt.js", "boon.js", "links.js", "host-cards.js", "host-environment.js", "host.js", "roster.js", "desk.js"))
+    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "sheet/cards.js", "table.js", "tilt.js", "boon.js", "links.js", "host-cards.js", "host-environment.js", "host.js", "roster.js",
+        "room-peer.js", "room-state.js", "room.js", "room-panel.js", "desk.js"))
     html = tpl.replace("{{CSS}}", css).replace("{{ASSETS}}", assets_json) \
               .replace("{{ICONS}}", icon_json).replace("{{JS}}", js) \
               .replace("{{MARK}}", assets["dlh_mark"]).replace("{{WORD}}", assets["dlh_word"]) \

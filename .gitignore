@@ -16,6 +16,10 @@ venv/
 
 # ===== Node =====
 node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+/cloudflare/public/
 npm-debug.log*
 yarn-error.log*
 

@@ -34,6 +34,7 @@ const glyph = (() => {
     down:'M10 2h4v10h5l-7 7-7-7h5zM2 20h20v2H2z',
     up:'M10 18h4V8h5l-7-7-7 7h5zM2 20h20v2H2z',
     play:'M5 2v20l16-10z',pause:'M5 3h5v18H5zm9 0h5v18h-5z',
+    link:'M12 0l5 5-4 4v3l5 3 2-2 4 5-4 5-5-5 1-1-4-2-4 2 1 1-5 5-4-5 4-5 2 2 5-3V9L7 5zM12 3l-2 2 2 2 2-2z',
     star:'M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z'
   };
   const icons = window.__DESK_ART__.icons;

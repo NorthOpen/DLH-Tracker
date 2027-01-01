@@ -215,7 +215,7 @@ const Campaign = (() => {
   }
 
   // 带版本号的事务避免两个标签页同时结算同一个计时器。
-  async function connect(onRemote, onError) {
+  async function connect(onRemote, onError, onSaved) {
     const db = await new Promise((resolve,reject) => {
       const req = indexedDB.open('deadlock-heart',1);
       req.onupgradeneeded = () => req.result.createObjectStore('campaign');
@@ -253,7 +253,7 @@ const Campaign = (() => {
     }
     if (bus) bus.onmessage = refresh;
     window.addEventListener('focus', refresh);
-    function save(data,committed) {
+    function save(data,committed,effect) {
       const snapshot = structuredClone(data);
       latestWrite = snapshot;
       const localGeneration = generation;
@@ -279,7 +279,10 @@ const Campaign = (() => {
           } else {
             version++;
             bus?.postMessage(version);
-            committed?.(snapshot);
+            try {
+              committed?.(snapshot);
+              onSaved?.(snapshot,effect);
+            } catch (error) { onError(error); }
           }
           resolve();
         };

@@ -1,0 +1,20 @@
+{
+  "name": "dlht-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "npm run build && wrangler deploy --config signal/wrangler.jsonc --dry-run && wrangler pages functions build --outdir .wrangler/check",
+    "test": "npm run check && node test.mjs",
+    "dev": "npm run build && node local.mjs",
+    "deploy:signal": "wrangler deploy --config signal/wrangler.jsonc",
+    "deploy:pages": "npm run build && wrangler pages deploy",
+    "deploy": "npm run check && npm run deploy:signal && npm run deploy:pages"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.0"
+  }
+}

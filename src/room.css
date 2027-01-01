@@ -1,0 +1,51 @@
+#options [data-do=room]{color:var(--ochre);border-bottom:1px solid var(--rule)}
+#options [data-do=room] small{margin-left:auto;color:var(--sand);font-size:11px}
+.toolbar #roomBadge{gap:.45em;padding:.45em .7em;color:var(--brass);white-space:nowrap;border:1px solid var(--rule);border-radius:2px}
+#roomBadge .glyph{width:1.15em;height:1.15em}
+.toolbar #roomBadge.connected{color:var(--patina)}
+.toolbar #roomBadge.attention{color:var(--ochre);background:#92622d42;border-color:currentColor}
+#gear.room-alert{position:relative}
+#gear.room-alert:after{content:'';width:7px;height:7px;background:#ffac50;border-radius:50%;position:absolute;right:0;top:0}
+#sheet[data-kind=room]{width:475px}
+#sheet[data-kind=room] .dialog-body{padding-block:20px}
+#sheet[data-kind=room] .room-note{font-size:13px;margin:8px 0 0;color:var(--sand);text-wrap:pretty}
+#sheet[data-kind=room] h3{font-size:13px;color:var(--brass);margin:22px 0 2px;letter-spacing:.14em}
+.room-invite,.room-presence,.room-bond,.seat-row,.bring-sheet{display:flex;align-items:center;gap:14px}
+.room-invite{gap:22px}
+.room-invite img{width:34%;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 0 4px var(--well),0 0 0 5px var(--brass)}
+.room-invite>div{flex:1;min-width:0}
+.room-invite small{color:var(--sand);font-size:13px}
+#sheet .room-invite input[readonly]{font-size:13px;line-height:1.3;padding:8px;text-overflow:ellipsis;margin:9px 0;background:var(--well)}
+#sheet .room-invite button,.room-bond button,.seat-row button,.room-studio{font-size:14px;color:var(--ochre);min-height:34px;white-space:nowrap}
+.seat-row,.room-bond{border-top:1px solid var(--rule);padding-block:8px}
+.room-bond{margin-top:16px}
+.room-bond button:first-of-type{margin-left:auto}
+#sheet .seat-row select{margin:0;min-width:0;font-size:14px;padding-block:8px}
+.seat-row b,.seat-row span,.room-presence b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;flex:1}
+.seat-row b{flex:0 0 32%;font-size:14px}
+.seat-row span,.room-presence span{color:var(--sand);font-size:13px}
+.seat-row [data-revoke]{font-size:13px;color:var(--brass)}
+.seat-dot{display:inline-block;width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--brass);margin:0 9px 1px 2px}
+.seat-dot.lit{background:var(--patina);border-color:var(--patina);box-shadow:0 0 9px #81cfb878}
+#sheet .bring-sheet label{margin:0}
+#desk.guest :is(#roster,#battle,#workshop,.add,.item .steps,.time-switch,.clear-clock,.portrait-hit,.actor-name .glyph,[data-do=manage],#patron button .glyph:last-child),
+#desk.guest.no-view>:is(.wing,#hand,#heat,#scene,#back,#forward,#environment){display:none}
+#desk.guest :is(.actor-name,.stat-title,.wing button,#heat button,#patron button),
+#desk.guest .actor:not(.mine) .stats,#desk.spectator .mine .stats{pointer-events:none;cursor:default}
+#desk.guest .actor:not(.mine) .adjust-tools,#desk.spectator .mine .adjust-tools{display:none}
+#desk.spectator [data-do=use]{pointer-events:none;opacity:.32}
+#desk.guest .enemy .actor-name{bottom:5%}
+#desk.guest .mine .ribbon{color:var(--ivory)}
+@media(max-width:1540px){
+  #desk:not(.guest) #roomBadge{display:none}
+  #desk:not(.guest):has(#roomBadge.connected) #gear:not(.warning){color:var(--patina)}
+}
+@media(max-width:470px){
+  .room-invite{gap:14px}
+  .seat-row,.room-bond{gap:9px}
+  .bring-sheet{flex-wrap:wrap;gap:6px}
+  #sheet .bring-sheet label{flex:1 0 100%}
+  .toolbar #roomBadge{font-size:12px;padding:.5em;max-width:8.5em}
+  #roomBadge b{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:355px){.toolbar #roomBadge .glyph{display:none}}
