@@ -11,7 +11,7 @@ for (const [name] of online.matchAll(/\.\/art\/[a-zA-Z0-9_./-]+/g)) {
   if (name.includes('..')) throw Error('异常素材路径 '+name);
   files.add(name.slice(2));
 }
-if (Buffer.byteLength(online)>1024*1024 || !files.has('art/desk/background.jpg'))
+if (Buffer.byteLength(online)>1024*1024 || !files.has('art/desk/background-web.webp'))
   throw Error('请重新构建轻量网页入口');
 const extra={
   'index.html':online,

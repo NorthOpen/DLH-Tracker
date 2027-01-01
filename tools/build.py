@@ -133,6 +133,7 @@ def main():
     frames = os.path.join(DESK, "frames")
     art["frames"] = [read(os.path.join(frames, "%02d.svg" % i)) for i in range(1, 9)]
     art["background"] = b64(os.path.join(DESK, "background.jpg"), "image/jpeg")
+    web_assets[art["background"]] = "./art/desk/background-web.webp"
     tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(DESK, "bootstrap-icons-LICENSE.txt")))
     stress_icon = os.path.join(ART, "sheet", "stress.svg")
     css = css.replace("{{DESK_STRESS}}", b64(stress_icon, "image/svg+xml"))

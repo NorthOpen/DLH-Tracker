@@ -47,6 +47,7 @@ try {
     resolve();
     await p.waitForSelector('.card-top canvas[width="1500"]');
     await p.waitForFunction(()=>document.querySelector('.city img').naturalWidth>0);
+    assert.equal(await p.locator('.city img').evaluate(img=>new URL(img.src).pathname),'/art/desk/background-web.webp');
     await p.reload();
     await p.waitForSelector('#desk[data-heat="3"] .actor');
     await p.goto(url+'?mode=dlh');

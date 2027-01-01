@@ -16,7 +16,7 @@
 
 ## 战役桌面
 
-[纽约背景](desk/background.jpg)由项目方提供。构建时原图内嵌，热度色调由 CSS 叠加。[八款人物框](desk/frames/)按站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。[查看八人预览](../docs/images/battle-eight.png)
+[纽约背景](desk/background.jpg)由项目方提供。离线版内嵌原图，网页版使用 [2048 像素宽的 WebP](desk/background-web.webp)，热度色调由 CSS 叠加。更换原图后运行 `npm --prefix cloudflare run background` 更新网页资源。[八款人物框](desk/frames/)按站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。[查看八人预览](../docs/images/battle-eight.png)
 
 [Bootstrap Icons 1.13.1](https://icons.getbootstrap.com/) 提供 44 枚关系图标和一枚人物图标。原 SVG 的 16 × 16 坐标与路径保留，另加中文分组与标题。人物占位符由 person-fill 叠加斜杠组成。许可原文随页面内嵌。加上桌面的 11 枚纹章，共 55 枚可选关系图标。
 
