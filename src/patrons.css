@@ -1,0 +1,21 @@
+@media screen {
+  :root{
+    --patron-ink:#301e16;--patron-gold:#ffbd51;--patron-paper:#efd5ac;--patron-light:#fff0cf;
+    --patron-muted:#6e4930;--patron-trim:#aa6c34;--patron-accent:#863508;
+    --patron-plate:#42271c;--patron-shade:#211511;--patron-lit:#83441c;--patron-mark:#bf590b;
+    --patron-night-rgb:19 13 11;
+    --patron-night:rgb(var(--patron-night-rgb));
+    --patron-surface:color-mix(in srgb,var(--patron-plate) 42%,var(--patron-shade));
+    --patron-bright:color-mix(in srgb,var(--patron-gold) 64%,var(--patron-light));
+    --patron-dim:color-mix(in srgb,var(--patron-paper) 76%,var(--patron-plate));
+    --patron-rule:color-mix(in srgb,var(--patron-paper) 24%,transparent);
+    --patron-tint:color-mix(in srgb,var(--patron-gold) 12%,transparent);
+    --patron-dust:color-mix(in srgb,var(--patron-paper) 7%,transparent);
+  }
+  :root[data-patron=archmother]{
+    --patron-ink:#132934;--patron-gold:#8ee5e3;--patron-paper:#cadde4;--patron-light:#effaf9;
+    --patron-muted:#365363;--patron-trim:#467d89;--patron-accent:#075469;
+    --patron-plate:#183949;--patron-shade:#0e1e2c;--patron-lit:#265674;--patron-mark:#137989;
+    --patron-night-rgb:6 16 26;
+  }
+}

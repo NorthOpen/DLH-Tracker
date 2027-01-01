@@ -1,7 +1,9 @@
 /* 嵌入模式复用两种守护神的纸色和墨色，不影响独立版与打印。 */
 @media screen {
-  @keyframes shelf-in {from {opacity:0;translate:12px 0}}
-  @keyframes draw-stack {from {opacity:0;transform:translateY(9px) scale(.94)}}
+  @keyframes shelf-in {from {opacity:0;translate:10px 0}}
+  @keyframes draw-stack {from {opacity:0;transform:translateY(7px) scale(.985)}}
+  @keyframes deal-in {from {opacity:0;translate:0 5px}}
+  @keyframes reveal-face {from {opacity:0}}
   html[data-dlht=sheet] {
     .dlh-face {
       display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;
@@ -16,7 +18,12 @@
       .dlh-face {aspect-ratio:5/7;height:auto}
       .dlh-face[data-face^=gun_] {aspect-ratio:7/5}
     }
-    .dlh-hover {pointer-events:none;z-index:120}
+    .dlh-hover {
+      pointer-events:none;z-index:120;opacity:0;
+      &[data-visible=true] {opacity:1}
+      border-radius:1.45%;box-shadow:0 0 0 1px var(--trim),0 3px 6px #140b0740,0 12px 28px #140b0752;
+      .dlh-face[data-face^=gun_] {overflow:hidden;border-radius:1.45%}
+    }
     .dlh-detail {
       margin:auto;width:min(94vw,calc((100dvh - 104px)*5/7),600px);
       &[data-wide=true] {width:min(96vw,calc((100dvh - 104px)*7/5),980px)}
@@ -144,9 +151,25 @@
       span {display:block;margin-top:4px;color:var(--paper);font-size:12px}
     }
     @media(prefers-reduced-motion:no-preference) {
-      .dlh-step {transition:opacity .15s ease-out}
-      .dlh-orbit {animation:draw-stack .28s cubic-bezier(.17,.7,.23,1)}
-      .dlh-shelf {animation:shelf-in .26s cubic-bezier(.17,.7,.23,1)}
+      .dlh-hover {
+        transform:translateY(4px);transition:opacity .12s ease-out,transform .12s ease-out;
+        &[data-visible=true] {transform:none;transition:opacity .18s ease-out,transform .23s var(--ease-out)}
+      }
+      .dlh-step {transition:opacity .15s ease-out,color .16s}
+      .dlh-plate svg {transition:opacity .18s}
+      .dlh-orbit {animation:draw-stack .3s var(--ease-out)}
+      .dlh-shelf {animation:shelf-in .28s var(--ease-out)}
+      .dlh-curtain,.dlh-detail[open]::backdrop {animation:reveal-face .2s ease-out}
+      .dlh-detail[open],.fixed:has(> .dlh-shelf) > .relative.flex-col.bg-white {
+        animation:draw-stack .24s var(--ease-out)
+      }
+      :is(.dlh-detail,.dlh-domains,.dlh-plate) .dlh-face img {animation:reveal-face .2s ease-out}
+      .dlh-domain-nav > button span {transition:rotate .22s var(--ease-out)}
+      .dlh-domain-nav > div,.dlh-domains section {animation:deal-in .24s var(--ease-out)}
+      .dlh-domain-option .dlh-face {transition:transform .26s var(--ease-out),filter .24s}
+      @media(hover:hover) {
+        .dlh-domain-option:hover .dlh-face {transform:translateY(-3px)}
+      }
     }
     @media (min-width:1020px) and (max-width:1620px) {
       .fixed.inset-0.z-50:has(> .dlh-shelf) > .relative.flex-col.bg-white:has(> .border-b:first-child) table {
@@ -218,11 +241,23 @@
     /* 独立的异锁位阶导航，选中后仍使用 fork 原有的选卡、入库和移动逻辑。 */
     .fixed.inset-0.z-50 > .relative.flex-col.bg-white:has(.dlh-domain-nav) {
       height:min(860px,calc(100dvh - 32px));
+      > .flex-1 > .border-r,#cardSelectionScrollable {
+        scrollbar-width:thin;scrollbar-color:var(--trim) transparent;overscroll-behavior:contain
+      }
       > .flex-1 > .border-r {background:var(--paper);border-color:var(--hair)}
+      .p-4.border-b.flex-wrap {
+        > button[aria-haspopup=menu] {
+          background:var(--light);color:var(--ink);border-color:var(--hair);box-shadow:none;
+          &[data-state=open] {border-color:var(--accent);background:var(--flash)}
+        }
+        input {border-radius:2px}
+        svg {color:var(--muted)}
+      }
       .dlh-sections {
         button {color:var(--ink);font:14px var(--body);min-height:36px}
-        button:hover {background:var(--wash)}
+        > div:first-child button:hover,.dlh-domain-nav > div button:hover {background:var(--wash)}
         button.bg-blue-100 {background:var(--plate);color:var(--gold)}
+        button.bg-blue-100:hover {background:var(--plate);color:var(--bright)}
         button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
       }
       .dlh-domain-nav {
@@ -230,6 +265,7 @@
         >button {
           display:flex;align-items:center;justify-content:space-between;width:100%;
           padding:8px;background:var(--head);color:var(--bright);font-weight:700;
+          &:hover,&[aria-expanded=true] {background:var(--plate);color:var(--gold)}
         }
         >button[aria-expanded=true] span {rotate:90deg}
         >div {margin:5px 0 4px 8px;display:grid;gap:3px}
@@ -245,7 +281,8 @@
         display:grid;gap:24px;grid-template-columns:repeat(3,minmax(0,1fr));
         overflow:auto;padding:22px;align-content:start;overscroll-behavior:contain;
         scrollbar-width:thin;scrollbar-color:var(--trim) transparent;
-        @media(max-width:959px) {grid-template-columns:minmax(0,1fr);justify-items:center}
+        @media(max-width:1119px) {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px}
+        @media(max-width:790px) {grid-template-columns:minmax(0,1fr);justify-items:center}
       }
     }
     :is(.dlh-hover,.dlh-detail,.dlh-mini):has(.dlh-face[data-face^=dlht_]) {
@@ -257,27 +294,76 @@
       .dlh-face {height:auto;aspect-ratio:5/7;background:none;color:var(--ink);filter:drop-shadow(0 4px 5px #271b124f)}
       &:is(:hover,:focus-visible) .dlh-face {filter:drop-shadow(0 7px 8px #271b1266)}
     }
-    @media(max-width:690px) {
-      .fixed.inset-0.z-50 > .relative.flex-col.bg-white:has(.dlh-domain-nav) {
+    @media(max-width:690px),(max-height:520px) {
+      .fixed.inset-0.z-50 > .relative.flex-col.bg-white:has(.dlh-domain-nav):has(> .border-b:first-child) {
         > .border-b > .flex {
-          padding:8px;gap:4px;
-          > .flex {flex-wrap:wrap;gap:6px}
-          h2 {font-size:15px}
-          .flex button {font-size:12px;height:32px;padding-inline:7px}
+          padding:7px 9px;gap:3px;
+          > .flex {gap:8px}
+          .flex .flex {gap:4px}
+          h2 {font-size:clamp(14px,4vw,17px);letter-spacing:.02em;white-space:nowrap}
+          .flex button {font-size:12px;height:32px;padding-inline:6px}
+          > button {width:30px;height:34px}
         }
-        > .flex-1 > .border-r {width:clamp(104px,29vw,145px);flex:none}
+        > .flex-1 {flex-direction:column}
+        > .flex-1 > .border-r {width:100%;flex:none;border:none;border-bottom:1px solid var(--hair)}
         .dlh-sections {
-          >div:first-child {padding:5px}
-          button {padding-inline:5px;font-size:13px;min-height:35px}
-          .dlh-domain-nav {margin:0 4px}
-          .dlh-domain-nav >button {padding-inline:5px;font-size:13px}
-          .dlh-domain-nav >div {margin-left:0}
+          display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+          padding:7px 9px;gap:6px 8px;
+          > div:first-child {padding:0}
+          .dlh-kind {
+            display:block;width:100%;height:36px;padding-inline:9px;background:var(--light);
+            color:var(--ink);border:1px solid var(--hair);border-radius:2px;font:700 14px var(--body)
+          }
+          .dlh-kind ~ div {display:none}
+          .dlh-domain-nav {display:contents}
+          .dlh-domain-nav > button {padding:6px 10px}
+          .dlh-domain-nav > div {
+            grid-column:1/-1;display:flex;gap:2px;margin:0;overflow-x:auto;scrollbar-width:thin;
+            button {flex:auto;text-align:center;font-size:12px;white-space:nowrap;padding:4px;min-height:32px}
+            [aria-pressed=true] {box-shadow:inset 0 -2px var(--accent)}
+          }
+        }
+        .p-4.border-b.flex-wrap {
+          display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 9px;
+          > button,> .relative {min-width:0}
+          > .relative {grid-column:span 2}
+          button,input {height:35px;font-size:13px}
+          > button[aria-haspopup=menu] {padding:0 8px;gap:0}
+          button svg {margin:0;width:14px}
+          [data-compact] {font-size:0}
+          [data-compact]::before {content:attr(data-compact);font-size:13px}
+        }
+        #cardSelectionScrollable {
+          padding:12px;
+          .grid.justify-items-center {gap:15px}
+          .group.max-w-sm > .p-4 {padding:13px}
+        }
+        @media(max-height:520px) and (min-width:480px) {
+          > .flex-1 {
+            display:grid;grid-template-columns:170px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+            > .flex-1 {display:contents}
+            > .border-r {grid-area:1/1}
+            &:has(.dlh-domains) > .border-r {grid-row:1/-1}
+          }
+          .dlh-sections {
+            grid-template-columns:1fr;
+            .dlh-domain-nav > div {flex-direction:column}
+          }
+          .p-4.border-b.flex-wrap {
+            grid-area:2/1;grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;
+            > .relative {grid-row:1}
+          }
+          #cardSelectionScrollable,.dlh-domains {grid-area:1/2/3/3}
+          #cardSelectionScrollable .group.max-w-sm > .w-full.overflow-hidden {
+            max-height:clamp(132px,43dvh,216px);
+            img {height:100%;object-position:50% 28%}
+          }
         }
       }
       .dlh-domains {
-        >div {padding:8px;gap:6px;font-size:12px}
+        >div {padding:8px 9px;gap:10px;font-size:13px}
         input {font-size:14px;padding-inline:5px}
-        section {padding:10px;gap:12px}
+        section {padding:14px;gap:18px}
       }
     }
     @media(prefers-reduced-motion:reduce) {

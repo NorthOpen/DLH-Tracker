@@ -2,7 +2,7 @@ import os, sys
 from fontTools.ttLib import TTFont
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out_dir = os.path.join(root, "assets", "fonts")
+out_dir = os.path.join(root, "art", "fonts")
 src_dir = os.path.join(out_dir, "source")
 os.makedirs(out_dir, exist_ok=True)
 

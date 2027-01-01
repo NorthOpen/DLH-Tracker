@@ -3,7 +3,13 @@
 /* 黄铜表示可操作项，青绿和赤铜区分双方。 */
 .dlh{--brass:#d2a56a;--rule:#ba945345;--sheet:#151917;--well:#0b0f0f;--patina:#94d7c3}
 #desk #battle:not([aria-pressed=true]){background:#493a24}
-#desk #options{border-color:var(--brass);background:var(--sheet)}
+#options,#sheet{
+  --ink:var(--patron-night);--ivory:var(--patron-light);--ochre:var(--patron-gold);--sand:var(--patron-paper);
+  --brass:color-mix(in srgb,var(--ochre) 62%,var(--patron-muted));--rule:var(--patron-rule);
+  --sheet:var(--patron-shade);--well:var(--patron-night);--rim:var(--patron-trim);
+  color:var(--ivory);scrollbar-color:var(--brass) transparent;
+}
+#desk #options{border-color:var(--brass);background:linear-gradient(145deg,var(--patron-surface),var(--sheet) 78%)}
 #heat .fires{gap:.16em}
 #heat .fires button:not(.lit){color:#71685b}
 #heat .fires button[aria-pressed=true]{filter:drop-shadow(0 0 .4em color-mix(in srgb,var(--fire) 52%,transparent))}
@@ -70,10 +76,10 @@
 #desk .stat .amount{position:relative;color:var(--stat);min-height:24px;padding:2px}
 #desk .stat.adjusting .amount{background:#fff1d620;outline:1px solid var(--stat)}
 #desk .stat .adjust-tools{display:none;position:absolute;bottom:100%;inset-inline:0;align-items:center;
-  padding:3px;gap:2px;border:1px solid var(--stat);background:#0c1010f5;box-shadow:0 4px 13px #0007}
+  padding:3px;gap:2px;border:1px solid var(--stat);background:var(--patron-shade);box-shadow:0 4px 13px #0007}
 #desk .adjust-tools .stat-title{flex:1;min-width:0;display:grid;gap:2px;color:var(--stat);font-size:12px;white-space:nowrap}
 #desk .stat-title strong{font:600 12px Oracle}
-#desk .adjust-tools .step{height:34px;flex:0 0 29%;min-width:0;color:var(--stat);font-size:16px;background:#c4a97719;border:1px solid #e0c18e38}
+#desk .adjust-tools .step{height:34px;flex:0 0 29%;min-width:0;color:var(--stat);font-size:16px;background:var(--patron-dust);border:1px solid var(--patron-rule)}
 #desk .stat.adjusting .adjust-tools{display:flex}
 #desk:not(.lineup) .stats{display:grid;grid-template-columns:1fr 1fr;justify-items:center;font-size:clamp(12px,1.3vw,17px)}
 #desk.hide-stats .actor .stats{display:none}
@@ -99,35 +105,38 @@
 }
 
 /* 各层对话框共用表单、刻度和动作区 */
-#sheet,#sheet[data-kind=roster]{--rim:#987441;background:radial-gradient(ellipse at 0 -20%,#323731,transparent 65%),var(--sheet)}
-#sheet .dialog-top{border-bottom:1px solid var(--rule);background:#e7c38a08}
+#sheet{
+  background:radial-gradient(ellipse at 0 -20%,var(--patron-plate),transparent 74%),var(--sheet);
+  border-color:var(--brass);
+}
+#sheet .dialog-top{border-bottom:1px solid var(--rule);background:var(--patron-dust)}
 #sheet .dialog-top h2{transform:none}
 #sheet .dialog-body{padding-top:16px}
-#sheet .actions{background:#0c0f0e}
-#sheet .dialog-body :is(input[type=number],input[type=text],select){border:1px solid #c2a87b44;background-color:var(--well);border-radius:2px}
-#sheet .dialog-body input::placeholder{color:#a49580;opacity:.85}
+#sheet .actions{background:var(--well);border-color:var(--rule)}
+#sheet .dialog-body :is(input[type=number],input[type=text],select){border:1px solid var(--rule);background-color:var(--well);border-radius:2px}
+#sheet .dialog-body input::placeholder{color:var(--patron-dim);opacity:.85}
 #sheet .issue canvas{filter:drop-shadow(0 5px 7px #0006)}
-#sheet .dialog-body select,#sheet .squad select{
+#sheet .dialog-body select{
   appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--brass) 50%),linear-gradient(135deg,var(--brass) 50%,transparent 50%);
   background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
-#sheet option{color:var(--ivory);background:#18201c}
-#sheet .dialog-body input[type=checkbox]{appearance:none;width:17px;height:17px;border:1px solid #948262;vertical-align:middle;
+#sheet option{color:var(--ivory);background:var(--sheet)}
+#sheet .dialog-body input[type=checkbox]{appearance:none;width:17px;height:17px;border:1px solid var(--brass);vertical-align:middle;
   cursor:pointer;background:var(--well);display:grid;place-items:center;flex:none}
 #sheet input[type=checkbox]:checked:before{content:'';height:11px;width:11px;background:var(--ochre);clip-path:polygon(0 43%,38% 70%,92% 0,100% 22%,42% 100%,0 67%)}
 #sheet input[type=checkbox]:checked{border-color:var(--ochre)}
 #sheet .check{cursor:pointer}
-#sheet .record{background:#090e0d70;border-left-color:var(--brass)}
-#sheet .record:focus-within{background:#0b100db0}
-#sheet .record-tools button:not(.discard),#sheet .presets button{background:#d9bc8914;color:var(--ochre);border:1px solid var(--rule)}
-#sheet .counter{--side:36px;flex:1;min-width:0;font-size:14px;color:#d7c29f;margin-bottom:14px;overflow-wrap:anywhere}
+#sheet .record{background:rgb(var(--patron-night-rgb)/.54);border-left-color:var(--brass)}
+#sheet .record:focus-within{background:var(--well)}
+#sheet .record-tools button:not(.discard),#sheet .presets button{background:var(--patron-dust);color:var(--ochre);border:1px solid var(--rule)}
+#sheet .counter{--side:36px;flex:1;min-width:0;font-size:14px;color:var(--sand);margin-bottom:14px;overflow-wrap:anywhere}
 #sheet .ledger-step{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);align-items:stretch;gap:3px;margin-top:7px;height:41px}
 #sheet .ledger-step input[type=number]{width:100%;min-width:0;margin:0;text-align:center;font:700 20px Oracle,SGH;padding:2px;border-inline:0;border-radius:0}
 #sheet .ledger-step input:read-only{color:var(--sand);opacity:.65}
-#sheet .ledger-step button,#sheet .squad-size button{
-  background:linear-gradient(105deg,#483923,#342a1c);color:var(--ochre);border:0;
+#sheet .ledger-step button{
+  background:linear-gradient(105deg,var(--patron-muted),var(--patron-plate));color:var(--ochre);border:0;
   clip-path:polygon(3% 5%,100% 1%,98% 98%,6% 95%,0 72%,3% 71%)}
 #sheet .ledger-step button:last-child{clip-path:polygon(0 1%,97% 5%,97% 71%,100% 72%,94% 95%,2% 98%)}
-#sheet :is(.ledger-step,.squad-size) button:is(:hover,:focus-visible):not(:disabled){color:var(--ink);background:var(--ochre);filter:none}
+#sheet .ledger-step button:is(:hover,:focus-visible):not(:disabled){color:var(--ink);background:var(--ochre);filter:none}
 #sheet .ledger-step .glyph{width:1.04em;height:1.04em}
 #sheet .record-settings .counter{--side:30px;width:108px}
 #sheet .record-settings .ledger-step{margin-top:5px;height:33px}
@@ -152,73 +161,8 @@
 .clock-preview b{font-size:14px}
 .clock-preview>div>div{margin-top:5px}
 
-/* 快速管理在左，预设和战斗编辑在右。 */
-#sheet[data-kind=roster]{width:1170px}
-.squads{grid-template-columns:minmax(0,.7fr) minmax(0,1.1fr);gap:24px}
-.squad-size{border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:8px}
-#sheet .squad-size b{font-size:17px}
-#sheet .squad[data-side="0"] .member{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:5px 8px;padding:6px}
-#sheet .squad[data-side="0"] .headshot{width:32px;height:35px}
-#sheet .squad[data-side="0"] .identity{display:contents}
-#sheet .squad[data-side="0"] .row-tools{margin:0;gap:4px;justify-content:flex-start}
-#sheet .squad .row-tools button{min-width:25px;height:28px}
-#sheet .squad[data-side="0"] .quick-stats{grid-column:1/-1;width:100%;max-width:none;gap:4px}
-#sheet .squad[data-side="0"] .quick-stat{display:flex;align-items:center;gap:2px}
-#sheet .squad[data-side="0"] .quick-stat span{font-size:0}
-#sheet .squad[data-side="0"] .quick-stat .glyph{width:13px;height:13px;margin:0}
-#sheet .squad[data-side="0"] .quick-stat>div{margin:0;flex:1;min-width:0}
-#sheet .squad .quick-stat input[type=number]{font-size:14px;padding:3px 0;height:26px}
-#sheet .connect-row{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;color:var(--team)}
-#sheet .connect-row .check{margin:0;font-size:12px;gap:5px;flex:none;color:inherit}
-#sheet .connect-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sheet .connect-row select{font-size:13px}
-#sheet .connect-row:not(:has(:checked)){grid-column:3;grid-row:2;justify-content:end}
-#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .quick-stats{grid-column:1/3;grid-row:2}
-#sheet .squad[data-side="0"] .member:has(.connect-row:not([hidden]) input:not(:checked)){grid-template-columns:32px minmax(0,1fr) 61px}
-#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .row-tools{grid-column:3;grid-row:1;gap:1px}
-#sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .row-tools button{min-width:15px;padding:0 1px}
-#sheet .squad-list{max-height:44dvh}
-#sheet .squad[data-side="0"] .squad-list{max-height:53dvh}
-#sheet .member{border-left:2px solid color-mix(in srgb,var(--team) 40%,transparent);margin-bottom:4px;background:#090e0e66}
-#sheet .member:focus-within{border-color:var(--team);background:#dcd5b80c}
-#sheet .member .quick-stat input{border:0;background:none}
-#sheet .encounters{padding:12px;margin-bottom:10px;border:1px solid #dc916c52;background:linear-gradient(135deg,#48282099,#191312ab)}
-.encounter-title,.encounter,.capture{display:flex;align-items:center;gap:7px}
-.encounter-title{color:var(--team);font-size:16px}
-.encounter-title span,.encounter-empty,.formations>span{font-size:12px;color:var(--sand)}
-.encounter-title span{margin-left:auto}
-.encounter-list{margin:10px 0;max-height:23dvh;overflow:auto;scrollbar-width:thin}
-.encounter{padding:7px 4px;border-top:1px solid var(--rule);font-size:14px}
-.encounter>div{flex:1;min-width:0}
-.encounter b,.encounter span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.encounter small{color:var(--team)}
-.encounter span{font-size:12px;color:var(--sand);margin-top:4px}
-#sheet .encounters button{white-space:nowrap;padding:7px 10px;min-height:34px;font-size:14px;background:#eed2a013}
-#sheet .encounters .summon{background:#f2ae7d;color:#21110e;clip-path:var(--cut)}
-#sheet .encounters [data-do=drop-encounter]{color:#ce937c;background:none;padding:6px}
-#sheet .capture button{color:#ffd499;border:1px solid #e9ae7444}
-#sheet .save-only{color:var(--ochre);margin-right:auto}
-#sheet .player-tools button{font-size:13px}
-@container(max-width:354px){
-  #sheet .member:has(.connect-row:not([hidden]) input:not(:checked)) .quick-stats{grid-column:1/-1;grid-row:3}
-  #sheet .member .connect-row:not(:has(:checked)){grid-row:2;grid-column:1/-1;justify-content:start}
-  #sheet .squad[data-side="0"] .quick-stat .glyph{width:10px;height:10px}
-  #sheet .squad .quick-stat input[type=number]{font-size:12px}
-}
-@media(max-width:930px){
-  .squads{grid-template-columns:1fr}
-  #sheet[data-kind=roster]{width:690px}
-  #sheet .squad[data-side="1"]{grid-row:1}
-  #sheet .squads .squad .squad-list{max-height:none}
-}
 @media(max-width:520px){
-  #sheet .encounters{padding:9px}
-  #sheet .encounter button{padding:6px}
-  #sheet .encounter{gap:3px}
   #sheet .actions{font-size:14px;gap:13px}
-  #sheet .save-only{font-size:13px}
   #sheet .relation-preview{gap:2px}
   .relation-preview button{font-size:13px}
-  .encounter-title{font-size:14px}
-  .encounter-title span{font-size:11px}
 }

@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type FocusEvent } from "react"
+import { memo, useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type FocusEvent } from "react"
 import { createPortal } from "react-dom"
+import { AnimatePresence, usePresence } from "framer-motion"
 import { embedded, readCatalog, readFace, type Catalog } from "@/app/catalog"
 
 export function useCatalog(active = true) {
@@ -21,7 +22,7 @@ export function useCatalog(active = true) {
 
 type Face = { id: string; title: string }
 
-export function CardFace({id, title, full = false}: Face & {full?: boolean}) {
+export const CardFace = memo(function CardFace({id, title, full = false, onReady}: Face & {full?: boolean; onReady?: () => void}) {
   const ref = useRef<HTMLSpanElement>(null)
   const [src, setSrc] = useState("")
   const [error, setError] = useState("")
@@ -31,7 +32,12 @@ export function CardFace({id, title, full = false}: Face & {full?: boolean}) {
     setError("")
     const load = () => readFace(id, full).then(blob => {
       if (alive) setSrc(url = URL.createObjectURL(blob))
-    }, reason => { if (alive) setError(reason.message) })
+    }, reason => {
+      if (alive) {
+        setError(reason.message)
+        onReady?.()
+      }
+    })
     const watch = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return
       watch.disconnect()
@@ -44,11 +50,12 @@ export function CardFace({id, title, full = false}: Face & {full?: boolean}) {
       watch.disconnect()
       if (url) URL.revokeObjectURL(url)
     }
-  }, [id, full])
+  }, [id, full, onReady])
   return <span className="dlh-face" ref={ref} data-face={id} aria-busy={!src && !error}>
-    {src ? <img src={src} alt={title} draggable={false} /> : <span>{error || title}</span>}
+    {src ? <img src={src} alt={title} draggable={false} onLoad={onReady}
+      onError={() => { setError("卡面加载失败"); setSrc(""); onReady?.() }} /> : <span>{error || title}</span>}
   </span>
-}
+})
 
 type Detail = Face & { label: string; action: () => void; close: () => void }
 
@@ -85,26 +92,86 @@ export function FaceDialog({id, title, label, action, close}: Detail) {
     </dialog>, document.body)
 }
 
-// 预览通过 portal 绘制，越过卡组的滚动容器，并始终留出原来的点击区域。
+function previewLayout(anchor: DOMRect, wide: boolean) {
+  const ratio = wide ? 7 / 5 : 5 / 7
+  const gap = 14
+  const edge = 16
+  const limit = document.documentElement.clientWidth - edge
+  const ceiling = innerWidth <= 1050 ? 54 : edge
+  const floor = innerHeight - (innerHeight > 540 ? 82 : edge)
+  const target = Math.min(wide ? 552 : 368, innerHeight * (wide ? .46 : .59) * ratio)
+  const leftRoom = anchor.left - gap - edge
+  const rightRoom = limit - anchor.right - gap
+  const above = anchor.top - gap - ceiling
+  const below = floor - anchor.bottom - gap
+  const sideWidth = Math.min(target, Math.max(leftRoom, rightRoom), (floor - ceiling) * ratio)
+  const verticalWidth = Math.min(target, limit - edge, Math.max(above, below) * ratio)
+  const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+
+  // 窄窗优先利用卡位上方或下方的空白，避免压住卡位、返回徽记和工具栏。
+  if (sideWidth < target * .84 && verticalWidth > sideWidth) {
+    const width = verticalWidth
+    const left = clamp(anchor.left + (anchor.width - width) / 2, edge, limit - width)
+    const top = above > below ? anchor.top - gap - width / ratio : anchor.bottom + gap
+    return {left, top, width}
+  }
+  const width = sideWidth
+  const left = leftRoom > rightRoom ? anchor.left - gap - width : anchor.right + gap
+  const minTop = left < 72 && innerWidth > 1050 ? 78 : ceiling
+  const top = clamp(anchor.top + (anchor.height - width / ratio) / 2, minTop, floor - width / ratio)
+  return {left, top, width}
+}
+
+function HoverFace({face, anchor}: {face: Face; anchor: DOMRect}) {
+  const [ready, setReady] = useState(false)
+  const reveal = useCallback(() => setReady(true), [])
+  const node = useRef<HTMLDivElement>(null)
+  const [present, remove] = usePresence()
+  useEffect(() => {
+    if (present) return
+    let cancelled = false
+    const transitions = node.current?.getAnimations() ?? []
+    Promise.allSettled(transitions.map(t => t.finished)).then(() => {
+      if (!cancelled) remove?.()
+    })
+    return () => { cancelled = true }
+  }, [present, remove])
+  const layout = previewLayout(anchor, face.id.startsWith("gun_"))
+  if (layout.width <= 0) return null
+  return <div className="dlh-hover" ref={node} style={layout} data-visible={ready && present}>
+    <CardFace id={face.id} title={face.title} full onReady={reveal} />
+  </div>
+}
+
 export function usePreview(face: Face | undefined, label: string, action: () => void, hover = true) {
+  const [target, setTarget] = useState<HTMLElement>()
   const [anchor, setAnchor] = useState<DOMRect>()
   const [open, setOpen] = useState(false)
+  const hide = () => setTarget(undefined)
   useEffect(() => {
-    if (!anchor) return
-    const hide = () => setAnchor(undefined)
+    if (!target || !face) return
+    const delay = window.setTimeout(() => setAnchor(target.getBoundingClientRect()), 110)
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") hide() }
+    window.addEventListener("keydown", escape)
+    window.addEventListener("blur", hide)
     window.addEventListener("scroll", hide, true)
     window.addEventListener("resize", hide)
     return () => {
+      clearTimeout(delay)
+      setAnchor(undefined)
+      window.removeEventListener("keydown", escape)
+      window.removeEventListener("blur", hide)
       window.removeEventListener("scroll", hide, true)
       window.removeEventListener("resize", hide)
     }
-  }, [anchor])
+  }, [target, face?.id])
   if (!face) return {events: {}, preview: null}
-  const show = (node: HTMLElement) => { if (hover) setAnchor(node.getBoundingClientRect()) }
-  const hide = () => setAnchor(undefined)
+  const show = (node: HTMLElement) => { if (hover && !open) setTarget(node) }
   const events = {
     onPointerEnter(e: PointerEvent<HTMLElement>) { if (e.pointerType === "mouse") show(e.currentTarget) },
+    onPointerDownCapture: hide,
     onPointerLeave: hide,
+    onPointerCancel: hide,
     onFocus(e: FocusEvent<HTMLElement>) { if (e.currentTarget.matches(":focus-visible")) show(e.currentTarget) },
     onBlur: hide,
     onClick(e: MouseEvent<HTMLElement>) {
@@ -115,14 +182,9 @@ export function usePreview(face: Face | undefined, label: string, action: () => 
     }
   }
   if (open) return {events, preview: <FaceDialog {...face} label={label} action={action} close={() => setOpen(false)} />}
-  if (!anchor) return {events, preview: null}
-  const ratio = face.id.startsWith("gun_") ? 1.4 : 1 / 1.4
-  const room = Math.max(anchor.left, innerWidth - anchor.right) - 22
-  const width = Math.min(ratio > 1 ? 720 : 496, (innerHeight - 32) * ratio, innerWidth - 24,
-    Math.max(room, Math.min(340, innerWidth - 24)))
-  const left = anchor.left > innerWidth - anchor.right ? Math.max(12, anchor.left - width - 10)
-    : Math.min(innerWidth - width - 12, anchor.right + 10)
-  const top = Math.max(16, Math.min(innerHeight - width / ratio - 16, anchor.top + (anchor.height - width / ratio) / 2))
+  if (!hover) return {events, preview: null}
   return {events, preview: createPortal(
-    <div className="dlh-hover" style={{left, top, width}}><CardFace {...face} full /></div>, document.body)}
+    <AnimatePresence>
+      {target && anchor && <HoverFace key={face.id} face={face} anchor={anchor} />}
+    </AnimatePresence>, document.body)}
 }

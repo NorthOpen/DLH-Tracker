@@ -2,10 +2,10 @@
 """
 从 deadlock.wiki 抓取三类装备（武器/灵识/生命）的全部物品图标，
 统一转成 200x200 WebP（无损尺寸、仅重编码以减小体积），
-写入 assets/icons/<type>/<slug>.webp，并生成 assets/icons/manifest.json。
+写入 art/icons/<type>/<slug>.webp，并生成 art/icons/manifest.json。
 
 用法： python tools/fetch_icons.py [--raw]
-  --raw   同时保留原始 PNG 到 icons_src/
+  --raw   同时保留原始 PNG 到 preview/icons_src/
 """
 import io
 import json
@@ -19,8 +19,8 @@ import urllib.request
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, "icons")
-RAW_DIR = os.path.join(ROOT, "icons_src")
+OUT_DIR = os.path.join(ROOT, "art", "icons")
+RAW_DIR = os.path.join(ROOT, "preview", "icons_src")
 MANIFEST = os.path.join(OUT_DIR, "manifest.json")
 
 UA = {

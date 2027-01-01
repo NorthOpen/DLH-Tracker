@@ -34,14 +34,15 @@ def patch_file_router():
 
 
 def theme():
-    css = (ROOT / "src/sheet/theme.css").read_text(encoding="utf-8")
+    css = (ROOT / "src/patrons.css").read_text(encoding="utf-8")
+    css += "\n" + (ROOT / "src/sheet/theme.css").read_text(encoding="utf-8")
     css += "\n" + (ROOT / "src/card3d.css").read_text(encoding="utf-8")
     css += "\n" + (ROOT / "src/sheet/equipment.css").read_text(encoding="utf-8")
     # file:// 下字体和遮罩需要与样式同源。
     def inline(match):
         name, ext = match.groups()
         mime = {"woff2": "font/woff2", "png": "image/png", "svg": "image/svg+xml"}[ext]
-        folder = ROOT / ("assets/fonts" if ext == "woff2" else "art/sheet")
+        folder = ROOT / "art" / ("fonts" if ext == "woff2" else "sheet")
         data = (folder / (name + "." + ext)).read_bytes()
         return "url(data:" + mime + ";base64," + base64.b64encode(data).decode() + ")"
     css = re.sub(r"url\(([\w-]+)\.(woff2|png|svg)\)", inline, css)
@@ -55,7 +56,7 @@ def theme():
 def build():
     next_cli = SHEET / "node_modules/next/dist/bin/next"
     if not next_cli.is_file():
-        raise SystemExit("请按 README 克隆车卡器并安装锁文件中的依赖。")
+        raise SystemExit("请按 docs/development.md 在 DeadLockHeart-CharacterSheet 内安装锁文件中的依赖。")
     env = dict(os.environ, LOCAL_BUILD="true", NEXT_TELEMETRY_DISABLED="1")
     # 仅在本地导出时加入桌面通信组件，保留 fork 自身的页面与构建流程。
     template = SHEET / "app/template.tsx"

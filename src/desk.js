@@ -24,6 +24,38 @@
   // 各个桌面窗口独立控制显示，主持人和投屏可以使用不同视图。
   const statsKey = 'dlh.hideStats.' + location.pathname;
   let tilt;
+  // 沿用车卡器的偏好，桌面统一管理，独立于战役和卡库存档。
+  const patronKey = 'dlht.sheet.patron';
+  const patronPicker = $('.patron-picker');
+  function syncPatron() {
+    const frame = studio.querySelector('iframe');
+    if (!frame.hasAttribute('src')) return;
+    frame.contentWindow.postMessage({type:'dlht:patron',patron:studio.dataset.patron},
+      location.protocol === 'file:' ? '*' : location.origin);
+  }
+  function applyPatron(value) {
+    const patron = value === 'archmother' ? 'archmother' : 'hiddenking';
+    document.documentElement.dataset.patron = studio.dataset.patron = patron;
+    for (const b of patronPicker.children) {
+      b.setAttribute('aria-pressed',String(b.dataset.pickPatron === patron));
+    }
+    syncPatron();
+  }
+  function bindPatrons() {
+    let initial;
+    try { initial = localStorage.getItem(patronKey); } catch { /* 仍可在本页换肤 */ }
+    applyPatron(initial);
+    patronPicker.onclick = e => {
+      const b = e.target.closest('[data-pick-patron]');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      applyPatron(b.dataset.pickPatron);
+      try { localStorage.setItem(patronKey,b.dataset.pickPatron); }
+      catch { toast('配色已切换，本次无法保存偏好'); }
+    };
+    window.addEventListener('storage', e => {
+      if (e.key === patronKey || e.key === null) applyPatron(e.newValue);
+    });
+  }
   function setStatsHidden(hidden) {
     desk.classList.toggle('hide-stats',hidden);
     const toggle = $('#statsToggle');
@@ -56,6 +88,7 @@
     menu.innerHTML = btn('tilt','倾斜模式',glyph('compass-fill') + '倾斜模式<span></span>') +
       menuItems.map(([a,i,n]) => btn(a,n,glyph(i) + n)).join('') +
       '<a href="https://banque.ltd/projects/deadlockheart/#战役机制" rel="noopener noreferrer" target="_blank">异锁之心 · 战役规则 ↗</a>';
+    bindPatrons();
     tilt = bindDeskTilt(desk,menu,modal,toast);
     for (const [key,name,icon] of [['rel','关系轴','relations'],['clock','倒计时','hourglass']]) {
       $('#' + key + 'Head').innerHTML = '<h2>' + btn(key+'-list','管理全部'+name,
@@ -84,6 +117,7 @@
     if (!history.length) return;
     const before = table;
     table = history.pop();
+    table.hostCards = before.hostCards;
     links.track(before.players);
     for (const c of table.clocks) {
       if (c.end && !remaining(c)) { c.end = 0; c.left = 1; }
@@ -130,13 +164,14 @@
       </div>`;
     }).join('') || btn('rel-add','新增关系轴','＋ 添加势力','empty');
   }
+  const ringMarks = (clock,amount) => clock.timed ? Math.ceil(amount / clock.total * 12) : amount;
   function ring(clock,amount) {
     const total = clock.timed ? 12 : clock.total;
-    const active = clock.timed ? Math.ceil(amount / clock.total * total) : amount;
+    const active = ringMarks(clock,amount);
     const gap = total > 30 ? 0.5 : Math.min(1.7,25/total);
     const dash = 100/total - gap;
     const circle = `<circle r="26" cx="32" cy="32" pathLength="100" stroke-dasharray="${dash} ${gap}"`;
-    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+    return `<svg viewBox="0 0 64 64" aria-hidden="true" data-marks="${active}">
       <g fill="none" stroke-width="6.3" transform="rotate(${-90 + gap * 1.8} 32 32)">
         ${circle} stroke="#efe1c538"/><circle r="26" cx="32" cy="32" pathLength="100" stroke="currentColor"
         stroke-dasharray="${Array(active).fill(dash + ' ' + gap).join(' ')} 0 100"/>
@@ -171,7 +206,8 @@
       else {
         const clock = $('#clocks').children[i];
         clock.querySelector('.remaining').firstChild.textContent = time(left);
-        clock.querySelector('svg').outerHTML = ring(c,left);
+        const dial = clock.querySelector('svg');
+        if (+dial.dataset.marks !== ringMarks(c,left)) dial.outerHTML = ring(c,left);
       }
     });
     if (over.length) {
@@ -211,6 +247,10 @@
     stat.querySelector('.amount').setAttribute('aria-expanded','false');
   }
   function drawScene() {
+    const environment = $('#environment');
+    environment.hidden = !table.environments.length;
+    environment.innerHTML = glyph('globe-americas-fill') + '<span>环境</span> ' + table.environments.length;
+    environment.title = table.environments.map(c=>c.name).join(' · ');
     const scene = $('#scene'), count = onStage(), battle = table.battle;
     const players = visiblePlayers();
     const shown = [...players,...(battle ? table.enemies.slice(0,table.enemyCount) : [])];
@@ -232,6 +272,7 @@
       const selected = isPlayer && table.selected === n;
       const who = isPlayer ? '玩家' : '敌人';
       const stats = resources(key).map(([icon,name,color],i) => {
+        if (p.adversary && i !== 0 && i !== 2) return '';
         const [current,max] = p.values[i];
         return `<div class="stat${max > 9 && current > 9 ? ' wide' : ''}" style="--stat:${color}" data-index="${i}">
           ${btn('adjust',name + ' ' + current + '/' + max, glyph(icon) + `<strong>${current}<small>/${max}</small></strong>`,'amount','aria-expanded="false"')}
@@ -831,362 +872,37 @@
     return canvas.toDataURL('image/webp',.92);
   }
 
-  function roster() {
-    // 编队在草稿中引用成员本身，提交时才把顺序映射为后备名单里的索引。
-    const teams = structuredClone([table.players,table.enemies]);
-    const active = teams[0][table.selected];
-    const encounters = structuredClone(table.encounters);
-    const squads = table.squads.map(s => ({name:s.name,members:s.members.map(i => teams[1][i])}));
-    const counts = [table.playerCount,table.battle ? table.enemyCount : 0];
-    const names = ['玩家','敌人'];
-    const controls = names.map((name,side) => `<section class="squad" data-side="${side}">
-      <div class="squad-size"><b>${glyph(side ? 'skull' : 'star')}${side ? '敌方小队' : '玩家'}</b>${line}
-        ${btn('decrease','减少' + name,glyph('minus'))}
-        ${numInput('size'+side,counts[side],side ? 0 : 1,32,name+'人数')}
-        ${btn('increase','增加' + name,glyph('plus'))}
-      </div>
-      ${side ? `<section class="encounters">
-        <div class="encounter-title">${glyph('swords')} 怪物预设 <span>按保存时的数值出场</span></div>
-        <div class="encounter-list"></div>
-        <div class="capture"><input name="encounter" maxlength="30" autocomplete="off" aria-label="怪物预设名称" type="text" placeholder="给这组敌人命名">
-          ${btn('capture','将当前敌方小队存为预设','存为预设')}</div>
-      </section>` : ''}
-      <div class="squad-list"></div>
-      <div class="reserves"></div>
-      ${side ? `<div class="formations"><span>编队 · 重新部署时保留战损</span>
-        <div><input type="text" maxlength="30" autocomplete="off" aria-label="编队名称" placeholder="编队名称" name="group">
-        ${btn('remember','记住出场顺序','保存编队')}</div>
-        <div><select name="formation" aria-label="已存编队"></select>
-        ${btn('deploy','部署选中编队','部署') + btn('forget','删除编队，保留成员',glyph('close'))}</div>
-      </div>` : `<div class="player-tools">
-        ${btn('recruit','新建玩家',glyph('plus')+' 新建玩家','recruit')}
-        ${btn('import-player','导入角色',glyph('up')+' 导入角色')}
-        <input type="file" accept=".json,application/json" hidden>
-        ${btn('read-player','添加车卡器当前角色',glyph('plus')+' 当前角色','',canReadPlayer ? '' : 'hidden')}
-        ${btn('characters','车卡器',glyph('dossier')+' 车卡器','',characterButton.hidden ? 'hidden' : '')}
-      </div>`}
-    </section>`).join('');
-    const form = sheet('主持人面板',`<div class="squads">${controls}</div>`,'应用更改',() => {
-      if (uploads) return false;
-      if (teams[0].some(p=>selecting.has(p))) throw Error('请先选定车卡存档，或取消勾选同步');
-      change(() => {
-        [table.players,table.enemies] = teams;
-        table.encounters = encounters;
-        table.squads = squads.map(s => ({name:s.name,members:s.members.map(p => teams[1].indexOf(p))}));
-        table.playerCount = counts[0];
-        table.battle = counts[1] > 0;
-        if (table.battle) table.enemyCount = counts[1];
-        const selected = table.players.indexOf(active);
-        table.selected = selected >= 0 && selected < counts[0] ? selected : 0;
-      });
-      focusBattle();
-    },null,'roster');
-    const submit = form.querySelector('[type=submit]');
-    const notice = form.querySelector('.message');
-    const {group,formation,encounter} = form.elements;
-    const selecting = new Set();
-    const presetList = form.querySelector('.encounter-list');
-    const saveOnly = document.createElement('button');
-    saveOnly.type='button';
-    saveOnly.className='save-only';
-    saveOnly.textContent='仅保存预设';
-    saveOnly.title='保存预设库，放弃本次其他草稿，保留桌面原阵容';
-    saveOnly.hidden = true;
-    saveOnly.onclick = () => {
-      change(() => { table.encounters = encounters; },'已保存预设，桌面阵容未变');
-      modal.close();
-    };
-    form.querySelector('.actions').prepend(saveOnly);
-    function renderEncounters(dirty=false) {
-      if (dirty) saveOnly.hidden = false;
-      presetList.innerHTML = encounters.map((item,i) => `<div class="encounter" data-preset="${i}">
-        <div><b>${esc(item.name)} <small>×${item.members.length}</small></b>
-          <span title="${esc(item.members.map(p=>p.name).join('、'))}">${esc(item.members.map(p=>p.name).join(' · '))}</span></div>
-        ${btn('stage','载入到草稿 · '+item.name,'载入')}
-        ${btn('summon','应用更改并投放 · '+item.name,'投放','summon')}
-        ${btn('drop-encounter','移除预设 · '+item.name,glyph('close'))}</div>`).join('') ||
-        '<span class="encounter-empty">先添加敌人，调整数值后存为预设。</span>';
-    }
-    renderEncounters();
-    let uploads = 0;
-    function renderGroups(index = 0) {
-      formation.innerHTML = squads.map(({name,members},i) =>
-        `<option value="${i}">${esc(name)} · ${members.length} 人</option>`).join('');
-      formation.parentElement.hidden = !squads.length;
-      formation.selectedIndex = index;
-    }
-    renderGroups();
-    form.querySelectorAll('.squad').forEach((node,side) => {
-      const size = node.querySelector('[name^=size]');
-      const list = node.querySelector('.squad-list');
-      const reserves = node.querySelector('.reserves');
-      const team = teams[side];
-      const stats = resources(side ? 'enemy' : 'player');
-      const prefix = side ? 'e' : 'p';
-      const minimum = +size.min, maximum = +size.max;
-      const button = key => node.querySelector(`[data-do="${key}"]`);
-      function drawTeam(target) {
-        const count = counts[side];
-        while (team.length < count) team.push(Campaign.actor(!!side,team.length,table.demo));
-        button('increase').disabled = count === maximum;
-        button('decrease').disabled = count === minimum;
-        if (side) button('capture').disabled = button('remember').disabled = !count;
-        else {
-          button('recruit').disabled = count === maximum;
-          button('import-player').disabled = count === maximum;
-          button('read-player').disabled = count === maximum;
-        }
-        list.innerHTML = team.slice(0,count).map((person,i) => {
-          const id = prefix + i;
-          const title = names[side] + (i+1);
-          const fields = stats.map(([icon,name,color],j) => `<div class="quick-stat" style="--stat:${color}">
-            <span>${glyph(icon)}${name}</span>
-            <div>${numInput(id+'v'+j,person.values[j][0],0,person.values[j][1],title+name)}
-            <i>/</i>${numInput(id+'m'+j,person.values[j][1],Campaign.minLimit(side,j),Campaign.maxLimit(person,j),title+name+'上限')}</div></div>`).join('');
-          return `<div class="member" data-place="${i}">
-            <label class="headshot" title="上传立绘"><img alt=""><input type="file" accept="image/*" aria-label="${title}立绘"></label>
-            <div class="identity">
-              <input type="text" autocomplete="off" name="${id}name" value="${esc(person.name)}" aria-label="${title}姓名" maxlength="36" required pattern=".*\\S.*">
-              <div class="row-tools">
-                ${btn('earlier','上移','↑','',!i ? 'disabled' : '')}
-                ${btn('later','下移','↓','',i+1 === count ? 'disabled' : '')}
-                ${side ? btn('copy','复制敌人','复制','',count === maximum ? 'disabled' : '') : ''}
-                ${btn('bench','暂时离场','离场','',count === minimum ? 'disabled' : '')}
-              </div>
-            </div>
-            ${side ? '' : `<div class="connect-row" ${characterButton.hidden && !person.link ? 'hidden' : ''}>
-              ${check(id+'link','同步',person.link || selecting.has(person))}
-              ${person.link ? `<span title="${esc(person.link.name)}">${esc(person.link.name)}</span>` :
-                selecting.has(person) ? `<select aria-label="${title}车卡存档"><option value="">选择车卡存档…</option></select>` : ''}
-            </div>`}
-            <div class="quick-stats">${fields}</div>
-          </div>`;
-        }).join('');
-        for (const [i,row] of [...list.children].entries()) {
-          const person = team[i];
-          if (!side) {
-            const toggle = row.querySelector('.connect-row input');
-            toggle.onchange = () => {
-              if (toggle.checked) selecting.add(person);
-              else { selecting.delete(person); delete person.link; }
-              drawTeam(i);
-            };
-            const select = row.querySelector('.connect-row select');
-            if (select) chooseSave(select,person);
-          }
-          const img = row.querySelector('img');
-          photoStyle(img,person);
-          const file = row.querySelector('[type=file]');
-          file.onchange = async () => {
-            if (!file.files.length) return;
-            uploads++;
-            submit.disabled = file.disabled = true;
-            try {
-              const art = await convert(file.files[0]);
-              Object.assign(person,{art,x:50,y:50,zoom:100,fit:false});
-              const current = list.children[team.indexOf(person)];
-              if (current) photoStyle(current.querySelector('img'),person);
-              notice.textContent = '';
-            } catch { notice.textContent = '无法读取立绘，请换一张图片'; }
-            finally { file.disabled = false; submit.disabled = --uploads > 0; }
-          };
-          const name = row.querySelector('[type=text]');
-          name.oninput = () => { person.name = name.value.trim(); };
-          row.querySelectorAll('.quick-stat').forEach((field,j) => {
-            const [value,max] = field.querySelectorAll('input');
-            value.oninput = max.oninput = () => {
-              value.max = max.value;
-              person.values[j] = [+value.value,+max.value];
-            };
-          });
-        }
-        const bench = team.slice(count).map((person,i) =>
-          btn('recall','出场 · ' + person.name,'＋ '+esc(person.name),'',`data-index="${i+count}" ${count === maximum ? 'disabled' : ''}`)).join('');
-        reserves.innerHTML = (bench ? '<span>候补</span>' + bench : '') +
-          (side ? btn('recruit','新建敌人',glyph('plus')+' 新建敌人','recruit',count === maximum ? 'disabled' : '') : '');
-        reserves.hidden = !side && !bench;
-        if (target !== undefined) list.children[target]?.scrollIntoView({block:'nearest'});
+  function roster(start) {
+    openRoster({
+      table, modal, sheet, change, focusBattle, characterButton, openStudio, links,
+      canReadPlayer, readCurrentPlayer, resources, photoStyle, convert, btn, esc, numInput, check,
+      start, saveCards(cards) {
+        table.hostCards = cards;
+        db?.save(table);
+        return !!db && !storageError;
       }
-      async function chooseSave(select,person) {
-        const warn = error => { notice.textContent = error.message; notice.scrollIntoView({block:'nearest'}); };
-        try {
-          const {saves,activeId} = await links.request('list');
-          if (!select.isConnected) return;
-          for (const {id,name,saveName} of saves) {
-            const option = new Option((id === activeId ? '当前 · ' : '') + (name || '未命名') + ' · ' + saveName,id);
-            option.disabled = team.some(p=>p.link?.id === id);
-            select.add(option);
-          }
-          if (!saves.length) throw Error('请先在车卡器保存一个角色');
-          select.onchange = async () => {
-            if (!select.value) return;
-            uploads++;
-            submit.disabled = select.disabled = true;
-            try {
-              const info = await links.read(select.value);
-              if (!select.isConnected || !selecting.has(person)) return;
-              if (team.some(p=>p.link?.id === info.link.id)) throw Error('此存档已关联另一位玩家');
-              links.bind(person,info);
-              selecting.delete(person);
-              notice.textContent = '';
-              drawTeam(team.indexOf(person));
-            } catch (error) { warn(error); select.value = ''; }
-            finally { select.disabled = false; submit.disabled = --uploads > 0; }
-          };
-        } catch (error) { if (select.isConnected) warn(error); }
-      }
-      function setCount(count,target) {
-        if (!side) team.slice(count).forEach(p=>selecting.delete(p));
-        counts[side] = count;
-        size.value = count;
-        drawTeam(target);
-      }
-      const rowsValid = () => [...list.querySelectorAll('input')].every(field => field.reportValidity());
-      if (!side) {
-        function appendPlayer(player) {
-          const count = counts[0];
-          if (count >= maximum) throw Error('玩家已满，请先让一位玩家离场');
-          team.splice(count,0,player);
-          setCount(count+1,count);
-          list.children[count].querySelector('[type=text]').focus({preventScroll:true});
-        }
-        const picker = node.querySelector('.player-tools input');
-        picker.onchange = () => {
-          const file = picker.files[0];
-          picker.value = '';
-          if (file) addCharacter(file);
-        };
-        button('read-player').onclick = () => {
-          if (rowsValid()) addCharacter();
-        };
-        async function addCharacter(file) {
-          notice.textContent = '';
-          uploads++;
-          submit.disabled = picker.disabled = button('read-player').disabled = true;
-          try {
-            const data = file ? JSON.parse(await file.text()) : await readCurrentPlayer();
-            if (file && !Array.isArray(data?.cards)) throw Error('请选择车卡器导出的角色 JSON');
-            const player = Campaign.sheetPlayer(data);
-            if (!modal.open || !form.isConnected || !rowsValid()) return;
-            appendPlayer(player);
-          } catch (error) {
-            notice.textContent = error instanceof SyntaxError ? '请选择车卡器导出的角色 JSON' : error.message;
-            notice.scrollIntoView({block:'nearest'});
-          } finally {
-            picker.disabled = false;
-            button('read-player').disabled = counts[0] === maximum;
-            submit.disabled = --uploads > 0;
-          }
-        }
-      }
-      size.oninput = () => {
-        if (!size.value || !size.validity.valid) return;
-        if (!rowsValid()) { size.value = counts[side]; return; }
-        const count = +size.value;
-        if (!side) team.slice(count).forEach(p=>selecting.delete(p));
-        counts[side] = count;
-        drawTeam(count-1);
-      };
-      node.onclick = event => {
-        const b = event.target.closest('button');
-        if (!b || !rowsValid()) return;
-        const action = b.dataset.do;
-        const count = counts[side];
-        const i = +b.closest('.member')?.dataset.place;
-        notice.textContent = '';
-        if (action === 'characters') {
-          openStudio();
-        } else if (action === 'import-player') {
-          node.querySelector('.player-tools input').click();
-        } else if (action === 'increase' || action === 'decrease') {
-          const n = count + (action === 'increase' ? 1 : -1);
-          setCount(n,n-1);
-        } else if (action === 'earlier' || action === 'later') {
-          const j = i + (action === 'earlier' ? -1 : 1);
-          [team[i],team[j]] = [team[j],team[i]];
-          drawTeam(j);
-        } else if (action === 'bench') {
-          team.splice(count-1,0,...team.splice(i,1));
-          setCount(count-1);
-        } else if (action === 'recall' || action === 'recruit' || action === 'copy') {
-          let person;
-          if (action === 'copy') {
-            person = structuredClone(team[i]);
-            delete person.summoned;
-            person.name = person.name.slice(0,31) + ' ' + (team.length+1);
-          } else if (action === 'recall') person = team.splice(+b.dataset.index,1)[0];
-          else person = Campaign.actor(!!side,team.length,table.demo);
-          team.splice(count,0,person);
-          setCount(count+1,count);
-        } else if (action === 'capture') {
-          if (uploads) return;
-          const name = encounter.value.trim();
-          if (!name) { encounter.focus(); notice.textContent = '请填写怪物预设名称'; return; }
-          if (encounters.some(s=>s.name === name)) {
-            notice.textContent = '预设已存在，请换个名称或移除旧预设';
-            encounter.focus();
-            return;
-          }
-          const members = structuredClone(team.slice(0,count));
-          members.forEach(p=>delete p.summoned);
-          encounters.push({name,members});
-          encounter.value = '';
-          renderEncounters(true);
-          presetList.lastElementChild.scrollIntoView({block:'nearest'});
-        } else if (['stage','summon','drop-encounter'].includes(action)) {
-          const index = +b.closest('[data-preset]').dataset.preset;
-          if (action === 'drop-encounter') {
-            encounters.splice(index,1);
-            renderEncounters(true);
-            return;
-          }
-          if (uploads) return;
-          // 每次从快照生成一组。不堆积已撤下的临时怪物，旧编队引用和普通候补都保留。
-          const members = structuredClone(encounters[index].members);
-          for (const p of members) p.summoned = true;
-          const bench = team.filter(p => !p.summoned || squads.some(s=>s.members.includes(p)));
-          team.splice(0,team.length,...members,...bench);
-          setCount(members.length,0);
-          if (action === 'summon') form.requestSubmit();
-        } else if (action === 'remember') {
-          const name = group.value.trim();
-          if (!name) { group.focus(); notice.textContent = '请填写编队名称'; return; }
-          if (squads.some(s => s.name === name)) { group.focus(); notice.textContent = '编队已存在，换个名称或先删除旧编队'; return; }
-          squads.push({name,members:team.slice(0,count)});
-          renderGroups(squads.length-1);
-          group.value = '';
-        } else if (action === 'deploy') {
-          const {members} = squads[formation.selectedIndex];
-          const bench = team.filter(p => !members.includes(p));
-          team.splice(0,team.length,...members,...bench);
-          setCount(members.length,0);
-        } else if (action === 'forget') {
-          squads.splice(formation.selectedIndex,1);
-          renderGroups();
-        }
-      };
-      drawTeam();
     });
-    return form;
   }
   function actorSheet(key,n) {
     const p = structuredClone(actorAt(key,n));
     const sliders = ['zoom','x','y'].map((k,i) => `<label>${['缩放','水平','垂直'][i]}<input type="range" name="${k}" min="${i ? 0 : 100}" max="${i ? 100 : 250}" value="${p[k]}"></label>`).join('');
     const fields = resources(key).map(([icon,name,color],i) =>
-      `<div class="resource" style="color:${color}"><span>${glyph(icon)} ${name}</span>
+      `<div class="resource" ${p.adversary && i !== 0 && i !== 2 ? 'hidden' : ''} style="color:${color}"><span>${glyph(icon)} ${name}</span>
         ${numInput('v'+i,p.values[i][0],0,999,name)} / ${numInput('m'+i,p.values[i][1],Campaign.minLimit(key === 'enemy',i),Campaign.maxLimit(p,i),name+'上限')}</div>`).join('');
     const form = sheet(key === 'player' ? '玩家设定' : '敌人设定',
       `<div class="actor-config"><div><label class="crop"><i class="crop-window"><img alt="立绘预览"></i><span>${glyph('image')} 上传立绘</span>
       <input type="file" name="file" accept="image/*" aria-label="上传立绘"></label>
       ${btn('original','移除立绘','移除立绘','original')}</div>
       <div>${nameInput(p.name,'姓名')}${sliders}${check('fit','显示完整图片',p.fit)}</div></div>
-      <div class="resources">${fields}</div>`,'保存',(_,v) => {
+      <div class="resources">${fields}</div>
+      ${p.adversary ? '<div class="actor-reference">'+hostCardPreview(HostCards.fromActor(p),esc)+'</div>' : ''}`,'保存',(_,v) => {
         p.name = v.name.trim();
         p.values.forEach((_,i) => {
           const max = +v['m'+i];
           if (+v['v'+i] > max) throw Error('当前' + resources(key)[i][1] + '不能超过上限');
           p.values[i] = [+v['v'+i],max];
         });
+        if (p.adversary) p.adversary = HostCards.fromActor(p);
         change(() => { Object.assign(actorAt(key,n),p); });
       },null,'actor');
     const f = form.elements, img = form.querySelector('img');
@@ -1254,10 +970,8 @@
     modal.close();
     setMenu(false);
     desk.hidden = true;
-    editor.hidden = false;
+    library.openWorkshop();
     tilt.sync();
-    document.title = '卡牌工坊 · 异锁之心';
-    if (library.store().active >= 0) library.render();
   }
   function setupStudio() {
     const stage = studio.querySelector('.sheet-stage'), frame = stage.querySelector('iframe');
@@ -1313,7 +1027,7 @@
     function leave() {
       desk.hidden = false;
       studio.close();
-      document.title = '异锁之心 · Deadlock Heart';
+      document.title = modal.open && modal.dataset.kind==='roster' ? '主持人 · 异锁之心' : '异锁之心 · Deadlock Heart';
       tilt.sync();
       updateArrows();
       if (!modal.open) {
@@ -1326,10 +1040,7 @@
     window.addEventListener('message',e => {
       if (e.source !== frame.contentWindow) return;
       if (location.protocol !== 'file:' && e.origin !== location.origin) return;
-      if (e.data === 'dlht:hiddenking' || e.data === 'dlht:archmother') {
-        studio.dataset.patron = e.data.slice(5);
-        return;
-      }
+      if (e.data === 'dlht:sheet') syncPatron();
       if (e.data === 'dlht:painted' || e.data === 'dlht:other') {
         clearTimeout(startupTimer);
         retry.hidden = true;
@@ -1390,6 +1101,7 @@
   function confirmTable(next, extra, onSave) {
     sheet('更换桌面',`<p>${extra}将替换当前桌面，已有卡片库会保留。</p>`,'确定',() => {
       onSave?.();
+      next.hostCards = HostCards.merge(table.hostCards,next.hostCards);
       change(() => { table = next; page = 0; },'桌面已更新','replace');
       tick();
     });
@@ -1438,6 +1150,7 @@
     $('#workshop').disabled = false;
     characterButton.disabled = false;
     draw();
+    if (location.hash === '#host' && !desk.hidden) roster();
     if (!reducedMotion.matches) (window.requestIdleCallback || setTimeout)(prepareBoonMask);
     tick();
     setInterval(tick,1000);
@@ -1484,6 +1197,7 @@
         focusPlayer();
         break;
       case 'roster': roster(); break;
+      case 'environment': roster('active'); break;
       case 'back': case 'forward':
         $('#scene').scrollBy({left:$('#scene').clientWidth * (action === 'back' ? -.7 : .7),behavior:'smooth'});
         break;
@@ -1566,9 +1280,18 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
   });
   modal.addEventListener('click',e => { if (e.target === modal) modal.close(); });
+  let resizePending = false;
+  function resizeDesk() {
+    resizePending = false;
+    if (onStage() > 8) drawScene();
+    drawHand();
+    updateArrows();
+  }
   window.addEventListener('return-table',e => {
     editor.hidden = true;
     desk.hidden = false;
+    if (resizePending && ready) resizeDesk();
+    else if (ready) updateArrows();
     tilt.sync();
     document.title = '异锁之心 · Deadlock Heart';
     if (e.detail) give(e.detail);
@@ -1577,9 +1300,8 @@
     clearTimeout(previewId);
     previewId = setTimeout(() => {
       if (!ready) return;
-      if (onStage() > 8) drawScene();
-      drawHand();
-      updateArrows();
+      if (!editor.hidden) resizePending = true;
+      else resizeDesk();
     },100);
   });
   setup();

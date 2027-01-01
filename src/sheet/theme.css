@@ -1,39 +1,30 @@
 @media screen {
-  @keyframes sheet-arrive {from {opacity:.45;translate:0 8px}}
-  @keyframes sheet-mark {from {scale:.78} 60% {scale:1.12}}
+  @keyframes sheet-arrive {from {opacity:.4}}
+  @keyframes sheet-fade {from {opacity:0}}
+  @keyframes drawer-in {from {transform:translateY(36px);opacity:0}}
+  @keyframes sheet-mark {from {scale:.88} 65% {scale:1.035}}
   @font-face{font-family:Oracle;src:url(oracle-medium.woff2);font-weight:400 500}
   @font-face{font-family:Oracle;src:url(ValveOccult-SemiBold.woff2);font-weight:600 900}
   @font-face{font-family:SGH;src:url(sgh-medium.woff2);font-weight:400 900}
   @font-face{font-family:Pulp;src:url(pulp-bold.woff2);font-weight:700}
 
   html[data-dlht="sheet"] {
-    --ink:#301e16;
-    --gold:#ffbd51;
-    --paper:#efd5ac;
-    --light:#fff0cf;
-    --muted:#6e4930;
-    --trim:#aa6c34;
-    --accent:#863508;
-    --plate:#42271c;
-    --shade:#211511;
-    --lit:#83441c;
-    --mark:#bf590b;
+    --ink:var(--patron-ink);
+    --gold:var(--patron-gold);
+    --paper:var(--patron-paper);
+    --light:var(--patron-light);
+    --muted:var(--patron-muted);
+    --trim:var(--patron-trim);
+    --accent:var(--patron-accent);
+    --plate:var(--patron-plate);
+    --shade:var(--patron-shade);
+    --lit:var(--patron-lit);
+    --mark:var(--patron-mark);
     --face:url(patron_hiddenking.png);
     --king:url(team1_hud.png);
     --mother:url(team2_hud.png);
     --crest:var(--king);
     &[data-patron=archmother] {
-      --ink:#132934;
-      --gold:#8ee5e3;
-      --paper:#cadde4;
-      --light:#effaf9;
-      --muted:#365363;
-      --trim:#467d89;
-      --accent:#075469;
-      --plate:#183949;
-      --shade:#0e1e2c;
-      --lit:#265674;
-      --mark:#137989;
       --face:url(patron_archmother.png);
       --crest:var(--mother);
     }
@@ -43,6 +34,8 @@
     --bright:color-mix(in srgb,var(--gold) 56%,var(--light));
     --flash:color-mix(in srgb,var(--gold) 65%,var(--paper));
     --soft:color-mix(in srgb,var(--gold) 59%,var(--shade));
+    --card-title:color-mix(in srgb,var(--gold) 74%,var(--light));
+    --ease-out:cubic-bezier(.2,.76,.22,1);
     --head:linear-gradient(104deg,var(--shade),transparent 36%,var(--shade)),
       radial-gradient(#fff1d817 .85px,transparent 1px) 0 0/4px 4px,
       linear-gradient(128deg,var(--lit),var(--plate) 60%,var(--shade));
@@ -78,31 +71,15 @@
     body:before {--hall:url("./hiddenking_scene.png")}
     body:after {--hall:url("./archmother_scene.png");opacity:0}
     &[data-patron=archmother] body:after {opacity:1}
-    .patron-picker {
-      position:absolute;top:20px;right:calc((100% - var(--width))/2);z-index:13;
-      display:flex;gap:3px;height:46px;
-      button {
-        display:flex;align-items:center;justify-content:center;gap:7px;width:90px;
-        background:#1f1612f5;color:#ffce80;font-size:14px;font-weight:700;letter-spacing:.06em;
-        clip-path:polygon(7% 3%,98% 0,100% 100%,0 100%);
-        &:before {content:"";width:24px;height:25px;background:currentColor;mask:var(--king) center/contain no-repeat}
-        &[data-theme=archmother] {color:#9de3e8;background:#101e2af5}
-        &[data-theme=archmother]:before {mask-image:var(--mother)}
-        &[aria-pressed=true] {color:var(--shade);background:var(--gold) var(--grain) center/cover;background-blend-mode:multiply}
-        &:hover {filter:brightness(1.14)}
-        &:focus-visible {outline:2px dashed currentColor;outline-offset:-6px}
-      }
-    }
-    body:has(.print-all-pages) .patron-picker {display:none}
     /* 单页 */
     main > .flex.justify-center > .w-full:not(.overflow-x-auto) {
       max-width:var(--width);
       > div:first-child {position:relative}
       > div > .mx-auto:has(button[title="打开存档管理"]) {
-        position:absolute;top:0;right:198px;width:196px;z-index:3;
+        position:absolute;top:0;right:0;width:196px;z-index:3;
         > div {height:44px;justify-content:end}
       }
-      .tabs-container {width:calc(100% - 402px)}
+      .tabs-container {width:calc(100% - 206px)}
       > div > :is(.mx-auto,.relative),.relative > .w-\[210mm\],> .mt-3 {width:100%;max-width:none}
       [role=tabpanel]:is([id$=content-page1],[id$=content-page2]) {
         > div {max-width:none}
@@ -112,7 +89,6 @@
     }
     &:has(main > .flex.justify-center > .overflow-x-auto) {
       --spread:min(1600px,100% - 144px);
-      .patron-picker {right:calc((100% - var(--spread))/2)}
       main > .flex.justify-center > .overflow-x-auto {
         --frame:14px;max-width:var(--spread);overflow:visible;
         > div:first-child {position:relative}
@@ -125,7 +101,9 @@
         .grid.min-w-\[425mm\] {
           width:100%;min-width:0;gap:14px;
           > div,> div > div,[role=tabpanel] > div,.a4-page {width:100%!important;max-width:none;min-width:0}
-          .tabs-container {width:calc(100% - 194px)}
+          @media(min-width:1400px) {
+            > div:first-child .tabs-container {width:calc(100% - 194px)}
+          }
           [role=tab] {padding-inline:clamp(14px,1.35vw,24px)}
           [role=tabpanel]:not([id$=content-page1],[id$=content-page2]) {overflow:auto}
           [id$=content-page1] .a4-page {
@@ -157,7 +135,6 @@
       }
       @media(max-width:1399px) {
         --spread:calc(100% - 36px);
-        .patron-picker {right:18px}
         main > .flex.justify-center > .overflow-x-auto {
           > div > .mx-auto:has(button[title="打开存档管理"]) {
             position:static;visibility:visible;width:100%;padding:0 120px;margin-bottom:10px;
@@ -173,7 +150,6 @@
       }
       @media(max-width:1050px) {
         --spread:100%;
-        .patron-picker {right:0;position:absolute}
         main > .flex.justify-center > .overflow-x-auto > div > .mx-auto:has(button[title="打开存档管理"]) {
           background:var(--shade);margin-bottom:8px;
           > div,button {height:44px}
@@ -236,7 +212,7 @@
       .border-gray-800 {border-color:var(--accent)}
       .text-gray-600 {color:var(--muted)}
       :is(.rounded-md,.rounded-t-md,.rounded-b-md,.rounded-lg,.rounded) {border-radius:2px}
-      h3 {color:var(--accent);font-weight:800;letter-spacing:.08em;font-size:16px;line-height:1.45}
+      h3:not(.text-white) {color:var(--accent);font-weight:800;letter-spacing:.08em;font-size:16px;line-height:1.45}
     }
 
     /* 档案抬头 */
@@ -356,8 +332,8 @@
         input {height:30px;font-size:21px;color:var(--ink);border-color:var(--hair)}
         input+div {font-size:clamp(10px,.8vw,12px);margin-top:4px}
       }
-      h3 {display:flex;align-items:center;justify-content:center;gap:10px}
-      h3:before,h3:after {
+      h3:not(.text-white) {display:flex;align-items:center;justify-content:center;gap:10px}
+      h3:not(.text-white):before,h3:not(.text-white):after {
         content:"";height:7px;background:var(--divider);flex:1;
         clip-path:polygon(0 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,0 100%);
       }
@@ -374,6 +350,11 @@
         .group,.h-6 {height:31px}
         button {min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
         .group button:first-child {color:var(--accent);font-size:14px}
+        .group:has([data-arm]) {
+          > .w-px {display:block;background:var(--hair)}
+          > button[title="编辑名称"] {display:flex;flex:none;color:var(--muted)}
+          > button:is(:hover,:focus-visible) {background:var(--flash);color:var(--ink)}
+        }
         input:not(.h-full) {height:31px;font-size:14px}
         input {padding:2px 5px}
       }
@@ -430,7 +411,7 @@
       > :first-child {display:none}
       > .grid {gap:15px}
       > .grid:has(textarea) {padding:0;margin:0 0 18px}
-      h3 {font-size:16px!important}
+      h3:not(.text-white) {font-size:16px!important}
       textarea {
         background:repeating-linear-gradient(transparent 0 22px,var(--hair) 22px 23px) 0 5px,var(--wash);
         border-color:var(--hair)!important;font-size:14px!important;line-height:23px!important;
@@ -470,7 +451,10 @@
           &:not(:has(>.group)) > .h-px {display:none}
           &:not(:has(>.group)):after {content:"+";display:grid;place-items:center;height:100%;font-size:20px;color:var(--muted)}
           &:hover {background:var(--light);border-color:var(--accent);border-style:solid}
-          .bg-yellow-100 {color:var(--paper);background:var(--plate);border:none;font-size:12px;padding:1px 9px;clip-path:var(--cut)}
+          .bg-yellow-100,.bg-red-100.border-red-300 {
+            color:var(--paper);background:var(--plate);border:none;font-size:12px;padding:1px 9px;clip-path:var(--cut)
+          }
+          &[data-domain] .border-red-300 {color:var(--gold)}
           [title="点击钉住卡牌"]:before {
             content:"";display:inline-block;width:12px;height:12px;margin-right:4px;
             background:var(--accent);mask:var(--pin-icon) center/contain no-repeat;
@@ -485,6 +469,14 @@
           }
           .bg-gray-300 {background:var(--hair)}
           .text-gray-500 {color:var(--muted)}
+          > .pointer-events-none > .flex.overflow-auto {
+            max-width:calc(100vw - 24px);background:var(--light);border-color:var(--trim);
+            box-shadow:0 4px 8px #140b0726,0 12px 28px #140b074a;
+            > .flex-shrink-0 {width:40%}
+            .bg-gray-100 {background:var(--wash);color:var(--muted)}
+            .w-px {background:var(--hair)}
+            .text-gray-700 {color:var(--ink);line-height:1.65}
+          }
         }
       }
     }
@@ -508,7 +500,7 @@
         button.bg-red-500 {background:#873b27}
         button.bg-gray-500 {background:var(--plate)}
         button.bg-blue-500 {background:var(--plate)}
-        button:hover {filter:brightness(1.15)}
+        button:not(.dlh-domain-option):hover {filter:brightness(1.1)}
         .p-4.border-b.flex-wrap {background:var(--paper);border-color:var(--hair);gap:8px;padding-block:12px}
         .border-b :is(input.h-10,button.bg-white),[role=combobox] {background:var(--light);color:var(--ink);border-color:var(--hair)}
         &:has(input:is([aria-label="搜索武器"],[aria-label="搜索护甲"])) {
@@ -527,14 +519,30 @@
           td:last-child {white-space:normal;overflow-wrap:anywhere;min-width:14em}
         }
         .grid.justify-items-center {
-          gap:18px;
+          gap:20px;
+          &:has(> .group.max-w-sm) {grid-template-columns:repeat(auto-fill,minmax(min(100%,266px),1fr))}
           > .group {
-            background:var(--light);border:1px solid var(--trim);border-radius:2px;
-            &:hover {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 6px 16px #26170933}
-            .bg-gradient-to-t {background:linear-gradient(transparent,#100e0caa)}
+            cursor:pointer;min-width:0;min-height:0;background:var(--light);border:1px solid var(--hair);border-radius:3px;
+            box-shadow:0 2px 6px #2013071f;
+            transform:none!important;
+            transition:border-color .18s,box-shadow .22s var(--ease-out)!important;
+            > .w-full.overflow-hidden {background:var(--plate)}
+            .text-gray-500 {color:var(--muted)}
             .text-gray-700 {color:var(--ink)}
-            .border-gray-200 {border-color:var(--trim)}
-            .rounded-full.bg-white {background:var(--plate);color:var(--paper);border:none;border-radius:1px;clip-path:var(--cut)}
+            :is(.border-gray-200,.border-gray-100) {border-color:var(--hair)}
+            .rounded-full.bg-white {
+              background:var(--subtle);color:var(--accent);border:0;border-radius:2px;
+              padding:3px 9px;line-height:1.45;letter-spacing:.035em
+            }
+            .border-dashed {background:transparent;border-bottom-style:solid}
+            .backdrop-blur-md {
+              color:var(--card-title);background:color-mix(in srgb,var(--shade) 90%,transparent);
+              border:1px solid var(--soft);border-radius:2px;letter-spacing:.04em;
+            }
+            @media(hover:hover) {
+              &:hover {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 14px #26170936}
+              &:hover > .w-full > img {transform:scale(1.03)}
+            }
           }
         }
       }
@@ -550,6 +558,17 @@
         .border-t {border-color:var(--hair)}
         .grid button {color:var(--light);background:var(--plate);border:none}
       }
+    }
+    /* 标题底纹跟随文字区高度，换行时也能压住亮色插画。 */
+    .group.max-w-sm .bg-gradient-to-t:has(+ .absolute h3.text-white) {display:none}
+    .group.max-w-sm .bg-gradient-to-t + .absolute:has(h3.text-white) {
+      background:linear-gradient(0deg,#080a0eeb,#090b10bf calc(100% - 46px),transparent);
+      padding:46px 16px 13px;
+      h3.text-white {
+        color:var(--card-title);font:900 21px/1.26 var(--body);letter-spacing:.045em;
+        text-shadow:0 1px 3px #000,0 2px 10px #0009!important;text-wrap:balance;overflow-wrap:anywhere
+      }
+      .text-gray-200 {color:#fff9ed;letter-spacing:.09em}
     }
     [role=dialog].bg-background {
       background:var(--light);color:var(--ink);border:1px solid var(--trim);border-radius:2px;
@@ -619,8 +638,8 @@
           > .w-full.overflow-hidden {flex:1;min-height:0;aspect-ratio:auto;background:var(--plate)}
           > .w-full.overflow-hidden > img {height:100%;object-fit:cover;object-position:50% 22%}
           .bg-gradient-to-t {height:68%;background:linear-gradient(transparent,#100e0ce0)}
-          .absolute.inset-x-0.p-4 {padding:9px}
-          h3 {font-size:17px;line-height:1.25}
+          .absolute.inset-x-0.p-4:has(h3.text-white) {padding:46px 9px 9px}
+          .absolute h3.text-white {font-size:17px;line-height:1.25}
           > .p-3 {padding:6px;max-height:44%;overflow:auto}
           > .p-3 .flex {gap:4px}
           > .p-3 .rounded-full {color:var(--ink);background:var(--wash);border-color:var(--hair);border-radius:2px;padding:1px 5px}
@@ -668,7 +687,10 @@
         .rounded-full {border-color:var(--hair);background:var(--subtle);border-radius:2px}
       }
       &:has(.dlh-mini) {width:min(440px,90vw,calc((100dvh - 20px)/1.4))}
-      .dlh-mini {max-width:none}
+      @media(hover:hover) and (pointer:fine) {
+        &:has(.dlh-mini) {width:min(368px,90vw,42dvh)}
+      }
+      .dlh-mini {max-width:none;box-shadow:none;border:none;background:none}
       .dlh-mini .dlh-face {width:100%;aspect-ratio:5/7}
       @media(max-height:580px) and (min-width:540px) {
         &:not(:has(.dlh-mini)) {width:min(710px,92vw)}
@@ -761,18 +783,42 @@
     :is([role=menuitem],[role=menuitemcheckbox])[data-highlighted] {background:var(--lit);color:var(--gold)}
     [role=menu] [role=separator] {background:var(--trim)}
     @media(prefers-reduced-motion:no-preference) {
-      body:after {transition:opacity .34s ease-out}
-      .patron-picker button[aria-pressed=true]:before {animation:sheet-mark .24s ease-out}
+      body:after {transition:opacity .3s var(--ease-out)}
       [role=tabpanel][data-state=active]:is([id$=content-page1],[id$=content-page2]) .a4-page {
-        animation:sheet-arrive .21s cubic-bezier(.22,.72,.2,1);
+        animation:sheet-arrive .23s var(--ease-out);
       }
-      .tabs-container [role=tab],.print-control-buttons button {transition:color .12s,background-color .12s}
+      .tabs-container [role=tab],.print-control-buttons button,
+      .fixed.inset-0.z-50 :is(button,tbody tr[role=button]),.card-drawer-content button,
+      .group:has(> [data-arm]) > button {
+        transition:color .16s,background-color .18s,border-color .18s,box-shadow .2s,filter .18s
+      }
+      .grid.justify-items-center > .group > .w-full > img {transition:transform .38s var(--ease-out)}
+      .group.h-16 > .pointer-events-none {animation:sheet-fade .18s var(--ease-out) .11s backwards}
+      .card-drawer-content {
+        animation:drawer-in .28s var(--ease-out);
+        .slide-in-from-right {animation:none}
+        .w-72 {animation:sheet-fade .2s ease-out backwards;animation-delay:0s!important}
+      }
+      .fixed.inset-0.z-50:has(> .card-drawer-content) {
+        > .bg-black {animation:sheet-fade .2s ease-out;transition:background-color .25s}
+        + .fixed > .w-80 {
+          animation:sheet-fade .18s ease-out;
+          @media(hover:hover) and (pointer:fine) {animation-delay:.11s;animation-fill-mode:backwards}
+        }
+      }
       [id$=content-page1] .a4-page {
         .flex-col:has(>div>#character-image-upload) > .group {transition:transform .18s,border-color .18s}
         .flex-col:has(>div>#character-image-upload) > .group:hover {transform:rotate(0) translateY(-2px)}
         .grid-cols-3 > div > .bg-gray-800,.grid-cols-3 .h-14 > div {transition:background-color .13s}
         .cursor-pointer.bg-gray-800,.rotate-45.bg-gray-800 {animation:sheet-mark .18s ease-out}
       }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .fixed.inset-0.z-50 > .relative.flex-col.bg-white:has(> .border-b:first-child) .grid.justify-items-center > .group,
+      .grid.justify-items-center > .group > .w-full > img {transition:none!important;transform:none!important}
+      .fixed.inset-0.z-50 > .relative.flex-col.bg-white {transform:none!important}
+      .card-drawer-content,.card-drawer-content .animate-in,
+      .fixed.inset-0.z-50:has(> .card-drawer-content) + .fixed > .w-80 {animation:none;transition:none}
     }
     [id$=content-page1] .a4-page .grid-cols-3:has([data-testid^="attribute-upgrade"]) > div:focus-within {
       > .bg-gray-800 {background:var(--plate)}
@@ -782,11 +828,8 @@
       --width:100%;
       scroll-padding-top:56px;
       main {padding-top:0}
-      .patron-picker {position:fixed;top:0;right:0;height:44px}
-      .patron-picker button {width:44px}
-      .patron-picker button span {display:none}
       main > .flex.justify-center > .w-full:not(.overflow-x-auto) {
-        .tabs-container {width:calc(100% - 91px)}
+        .tabs-container {width:100%}
         > div > .mx-auto:has(button[title="打开存档管理"]) {display:none}
       }
       .tabs-container {
@@ -947,9 +990,6 @@
     @media(max-width:405px) {
       .tabs-container [role=tab] {padding:0 8px;gap:4px}
       .tabs-container [role=tablist]>div {width:36px}
-      .patron-picker {gap:0}
-      .patron-picker button {width:40px}
-      main > .flex.justify-center > .w-full:not(.overflow-x-auto) .tabs-container {width:calc(100% - 80px)}
     }
     @media(max-width:375px) {
       .tabs-container [role=tab]:is([aria-controls$=content-page1],[aria-controls$=content-page2]):before {display:none}

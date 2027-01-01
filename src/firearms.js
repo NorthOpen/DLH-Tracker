@@ -144,11 +144,17 @@
     <section class="sec" data-part="icon"><h2>枪械配图</h2>
       <button class="btn" data-act="upload">上传图片</button>
       <button class="btn ghost" data-act="gun-art" data-art=""${st.gunArt?'':' disabled'}>移除配图</button>
-      <div class="gun-gallery">${Object.keys(gunPhotos).sort().map(key=>{
-        const name = esc(gunPhotos[key].title);
-        return `<button data-act="gun-art" data-art="${key}" title="${name}" aria-pressed="${key===st.gunArt}"><img class="${gunPhotos[key]?.flip?'facing-left':''}" src="${IMG[key]}" alt="${name}"></button>`;
-      }).join('')}</div>
+      <div class="gun-gallery"></div>
     </section>`;
+  }
+
+  function renderGunGallery(st) {
+    const gallery = $('.gun-gallery');
+    if (gallery.hasChildNodes()) return;
+    gallery.innerHTML = Object.keys(gunPhotos).sort().map(key=>{
+      const name = esc(gunPhotos[key].title);
+      return `<button data-act="gun-art" data-art="${key}" title="${name}" aria-pressed="${key===st.gunArt}"><img loading="lazy" class="${gunPhotos[key]?.flip?'facing-left':''}" src="${IMG[key]}" alt="${name}"></button>`;
+    }).join('');
   }
 
   function paintGun(ctx, st) {

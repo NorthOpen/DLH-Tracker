@@ -1,0 +1,63 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {run,url} = require('./browser.cjs');
+
+run(async browser => {
+  const context = await browser.newContext({viewport:{width:1440,height:900},offline:true,reducedMotion:'reduce'});
+  const desk = await context.newPage();
+  const errors = [];
+  desk.on('pageerror', e => errors.push(e.message));
+  desk.setDefaultTimeout(10000);
+  await desk.goto(url,{timeout:60000});
+  await desk.waitForSelector('.card-top canvas[width="1500"]');
+  await desk.evaluate(()=>document.fonts.ready);
+  const picker = desk.locator('.logotype .patron-picker');
+  const scene = async () => {
+    await desk.mouse.move(0,0);
+    return desk.screenshot({animations:'disabled',mask:[picker]});
+  };
+  const colors = {hiddenking:'rgb(255, 189, 81)',archmother:'rgb(142, 229, 227)'};
+  const check = async key => {
+    assert.equal(await picker.locator('[aria-pressed=true]').getAttribute('data-pick-patron'),key);
+    assert.equal(await desk.getAttribute('html','data-patron'),key);
+    await desk.click('#roster');
+    assert.equal(await desk.locator('#sheetTitle').evaluate(el=>getComputedStyle(el).color),colors[key]);
+    await desk.keyboard.press('Escape');
+    await desk.click('#workshop');
+    await desk.waitForSelector('.legend-card:nth-child(3) canvas');
+    assert.equal(await desk.locator('#openPacks').evaluate(el=>getComputedStyle(el).backgroundColor),colors[key]);
+    const city = await desk.locator('.workshop-scenery').evaluate(el=>getComputedStyle(el).backgroundColor);
+    await desk.click('[data-top=desk]');
+    return city;
+  };
+  const amber = await check('hiddenking');
+  const before = await scene();
+  await picker.locator('[data-pick-patron=archmother]').click();
+  assert(before.equals(await scene()),'换肤应保留除切换按钮外的桌面画面');
+  const blue = await check('archmother');
+  assert.notEqual(amber,blue);
+  assert.equal(await desk.evaluate(()=>localStorage.getItem('dlht.sheet.patron')),'archmother');
+  await desk.reload({timeout:60000});
+  await desk.waitForSelector('#workshop:enabled');
+  assert.equal(await check('archmother'),blue);
+  const other = await context.newPage();
+  await other.goto(url,{timeout:60000});
+  await other.click('[data-pick-patron=hiddenking]');
+  await desk.waitForSelector('html[data-patron=hiddenking]');
+  assert.equal(await check('hiddenking'),amber);
+  await desk.click('#workshop');
+  await desk.click('.legend-card:nth-child(2)');
+  await desk.click('#packCopy');
+  const png = async key => {
+    await desk.waitForSelector('#card[width="1500"]');
+    assert.equal(await desk.locator('#libCount').evaluate(el=>getComputedStyle(el).color),colors[key]);
+    const [download] = await Promise.all([desk.waitForEvent('download'),desk.evaluate(()=>window.__DL__.exportPNG())]);
+    return fs.readFile(await download.path());
+  };
+  const original = await png('hiddenking');
+  await other.click('[data-pick-patron=archmother]');
+  await desk.waitForSelector('html[data-patron=archmother]');
+  assert(original.equals(await png('archmother')),'换肤后同一张卡的导出图应完全一致');
+  assert.deepEqual(errors,[]);
+  console.log('通过桌面换肤、弹窗、工坊首页和编辑器、桌面与导出图一致性、偏好保留和跨页同步');
+}).catch(e=>{console.error(e);process.exitCode=1;});

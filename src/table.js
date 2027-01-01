@@ -18,9 +18,11 @@ const Campaign = (() => {
       values[2][0] = [2,1,4,0][n];
       values[3][0] = [4,3,2,5][n];
     }
-    return {name, art:'', x:50, y:50, zoom:100, values};
+    const person = {name, art:'', x:50, y:50, zoom:100, values};
+    if (enemy) person.adversary = HostCards.fromActor(person);
+    return person;
   }
-  const minLimit = (enemy,i) => !enemy && i === 1 ? 0 : 1;
+  const minLimit = (enemy,i) => (!enemy && i === 1) || (enemy && i === 2) ? 0 : 1;
   const portrait = /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/;
   function sheetPlayer(data) {
     if (data?.schemaVersion !== 5 || typeof data.name !== 'string')
@@ -115,6 +117,8 @@ const Campaign = (() => {
     }
     data.squads ??= [];
     data.encounters ??= [];
+    data.hostCards ??= [];
+    data.environments ??= [];
     return data;
   }
   function fresh(demo = false) {
@@ -123,7 +127,7 @@ const Campaign = (() => {
       count:card.iconSrc === 'p_vitality_healing_rite' ? 2 : 1
     })) : [];
     return {
-      demo, hand, squads:[], encounters:[], heat:1, battle:false,
+      demo, hand, squads:[], encounters:[], hostCards:[], environments:[], heat:1, battle:false,
       playerCount:demo ? 4 : 1, enemyCount:1, selected:0,
       players:Array.from({length:demo ? 4 : 1}, (_,i) => actor(false,i,demo)),
       enemies:[actor(true,0,demo)],
@@ -152,6 +156,14 @@ const Campaign = (() => {
     const title = obj => check(typeof obj.name === 'string' && obj.name.trim());
     num(value.heat,1,6);
     check(typeof value.battle === 'boolean');
+    check(Array.isArray(value.hostCards) && Array.isArray(value.environments));
+    const ids = new Set();
+    for (const entry of value.hostCards) {
+      check(typeof entry.id === 'string' && !!entry.id && !ids.has(entry.id));
+      ids.add(entry.id);
+      HostCards.validate(entry.card);
+    }
+    for (const environment of value.environments) HostCards.validate(environment,'environment');
     for (const key of ['relations','clocks','players','enemies','squads','encounters','hand']) check(Array.isArray(value[key]));
     num(value.playerCount,1,value.players.length);
     num(value.enemyCount,1,value.enemies.length);
@@ -176,6 +188,10 @@ const Campaign = (() => {
     }
     for (const [enemy,team] of [value.players,value.enemies,...value.encounters.map(s=>s.members)].entries()) for (const person of team) {
       title(person);
+      if (person.adversary) {
+        check(!!enemy);
+        HostCards.validate(person.adversary,'enemy');
+      }
       check(!person.art || portrait.test(person.art));
       num(person.x,0,100); num(person.y,0,100); num(person.zoom,100,250);
       check(person.values.length === 4);

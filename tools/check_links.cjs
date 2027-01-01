@@ -97,6 +97,7 @@ async function verify(browser, mobile) {
     await reload();
     assert.equal(await studio.getAttribute('src'),null);
     await press(host);
+    await press(page.locator('[data-host=lineup]:visible').first());
     await bind(0,b);
     assert(await page.locator('#characterStudio').isHidden());
     await dialog.locator('[name=p0v0]').fill('1');
@@ -106,6 +107,7 @@ async function verify(browser, mobile) {
 
     // 同一个存档不可重复绑定。调序后同时改资源与上限，确认变更仍归到正确人物。
     await press(host);
+    await press(page.locator('[data-host=lineup]:visible').first());
     await bind(0,a);
     await bind(1,b,a);
     await press(row(0).locator('[data-do=later]'));
@@ -191,6 +193,7 @@ async function verify(browser, mobile) {
     assert.equal((await disk(b)).hp.filter(Boolean).length,2);
 
     await press(host);
+    await press(page.locator('[data-host=lineup]:visible').first());
     await press(row(0).locator('.connect-row input'));
     await save();
     assert.equal(await player(0).locator('.link-status').count(),0);

@@ -327,33 +327,35 @@
   }
 
   /* ---------- 图片 ---------- */
-  const IMAGES = {};
-  function loadImages() {
-    const jobs = [];
-    for (const k in IMG) {
-      if (!IMG[k] || typeof IMG[k] !== 'string') continue;
-      if (k.startsWith('p_') || k.startsWith('gun_')) continue;   /* 预设图标按需加载 */
-      jobs.push(new Promise(res => {
+  const IMAGES = Object.create(null);
+  const pendingImages = new Map();
+  function loadImage(key) {
+    if (IMAGES[key] || !key || !Object.hasOwn(IMG,key)) return Promise.resolve(IMAGES[key]);
+    if (!pendingImages.has(key)) {
+      const job = new Promise(resolve => {
         const im = new Image();
-        im.onload = () => { IMAGES[k] = im; res(); };
-        im.onerror = () => { res(); };
-        im.src = IMG[k];
-      }));
+        im.onload = () => { IMAGES[key] = im; resolve(im); };
+        im.onerror = () => resolve(null);
+        im.src = IMG[key];
+      });
+      pendingImages.set(key,job);
+      job.then(() => pendingImages.delete(key));
     }
-    return Promise.all(jobs);
+    return pendingImages.get(key);
+  }
+
+  function loadImages() {
+    const keys = Object.values(THEMES).flatMap(t => [t.header,t.backer,'type_' + t.en]);
+    return Promise.all([...keys, ...Object.values(ICON_SRC), 'weapon_panel_bg', 'damage_bullet_color'].map(loadImage));
   }
 
   /* 预设图标懒加载：用到哪张解码哪张，解码完再重绘一次 */
-  const _loadingIcon = {};
   function ensureIconImg(key) {
     if (!key) return null;
     if (IMAGES[key]) return IMAGES[key];
-    if (!IMG[key] || _loadingIcon[key]) return null;
-    _loadingIcon[key] = true;
-    const im = new Image();
-    im.onload = () => { IMAGES[key] = im; _loadingIcon[key] = false; scheduleRender(); };
-    im.onerror = () => { _loadingIcon[key] = false; };
-    im.src = IMG[key];
+    loadImage(key).then(im => {
+      if (im && cardImage(state) === key) requestPreview();
+    });
     return null;
   }
 
@@ -1176,10 +1178,9 @@
 
   /* 喷绘素材有的四周带透明边（活力那张右侧空了三分之一），
      先量出真正有像素的范围，只把这部分铺满页眉，避免横幅「短一截」 */
-  const _bboxCache = new Map();
+  const _bboxCache = new WeakMap();
   function alphaBBox(img) {
-    const key = (img.currentSrc || img.src || '') + img.naturalWidth + 'x' + img.naturalHeight;
-    if (_bboxCache.has(key)) return _bboxCache.get(key);
+    if (_bboxCache.has(img)) return _bboxCache.get(img);
     const iw = img.naturalWidth, ih = img.naturalHeight;
     const sw = 160, sh = Math.max(16, Math.round(160 * ih / Math.max(1, iw)));
     const cv = document.createElement('canvas');
@@ -1204,14 +1205,19 @@
     const box = (x1 < 0)
       ? { x: 0, y: 0, w: iw, h: ih }
       : { x: x0 / sw * iw, y: y0 / sh * ih, w: (x1 - x0 + 1) / sw * iw, h: (y1 - y0 + 1) / sh * ih };
-    _bboxCache.set(key, box);
+    _bboxCache.set(img, box);
     return box;
   }
 
   /* 页眉喷绘：底部做柔和淡出，避免在更高的卡面上出现生硬横切边 */
   const _hc = document.createElement('canvas');
+  let headerImage;
   function drawHeaderArt(dst, img, w, h) {
     const W2 = Math.ceil(w), H2 = Math.ceil(h);
+    if (headerImage === img && _hc.width === W2 && _hc.height === H2) {
+      dst.drawImage(_hc, 0, 0);
+      return;
+    }
     if (_hc.width !== W2 || _hc.height !== H2) { _hc.width = W2; _hc.height = H2; }
     const c = _hc.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1227,6 +1233,7 @@
     c.fillStyle = g;
     c.fillRect(0, 0, W2, H2);
     c.globalCompositeOperation = 'source-over';
+    headerImage = img;
     dst.drawImage(_hc, 0, 0);
   }
 
@@ -1241,15 +1248,19 @@
 
   let rafPending = false;
   function scheduleRender() {
+    if (!$('#app').hidden) saveLocal();
+    requestPreview();
+  }
+
+  function requestPreview() {
     if (rafPending) return;
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      if (store.active < 0) return;
+      if (store.active < 0 || $('#app').hidden) return;
       try {
         lastInfo = paintCard(ctx, state);
         updateStatus();
-        if (!$('#app').hidden) saveLocal();
       } catch (e) {
         console.error(e);
       }
@@ -1260,19 +1271,30 @@
     const el = $('#status');
     if (!el) return;
     const theme = THEMES[state.mode === 'gun' ? 'weapon' : state.theme];
-    $('#stage').style.setProperty('--glint',theme.accent);
-    el.className = 'pill' + (lastInfo.overflow ? ' warn' : '');
-    el.innerHTML = '<i class="dot"></i>' + (lastInfo.overflow
+    $('#stage').style.setProperty('--card-light',theme.accent);
+    el.title = state.mode === 'dlh' ? '异锁领域卡' : state.mode === 'gun' ? '枪械卡' : theme.cn;
+    el.classList.toggle('warn',lastInfo.overflow);
+    el.textContent = lastInfo.overflow
       ? (state.mode === 'gun' ? '内容超出 · 请精简标签或效果' : '内容超出 · 已缩放至 ' + Math.round(lastInfo.k * 100) + '%')
-      : '就绪 · ' + (state.mode === 'dlh' ? '异锁领域卡' : state.mode === 'gun' ? '枪械' : theme.cn) + ' · ' + cardSize(state).join('×'));
+      : cardSize(state).join(' × ');
   }
 
-  function toast(msg) {
+  function toast(msg, undo) {
     const t = $('#toast');
     t.textContent = msg;
+    if (undo) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '撤销';
+      button.onclick = undo;
+      t.append(button);
+    }
     t.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+    toast._t = setTimeout(() => {
+      t.classList.remove('show');
+      t.querySelector('button')?.remove();
+    }, undo ? 9000 : 2200);
   }
 
   /* =========================================================
@@ -1319,21 +1341,17 @@
   /* ---------- 图标选择块（两种模式共用） ---------- */
   function iconBlockHTML(st) {
     let html = '';
-    html += '<div class="field"><label>当前图标</label><div class="icon-row" id="iconRow">';
-    html += '<div class="icon-slot add" data-act="upload" title="上传自己的图片">+</div>';
+    html += '<div class="field"><div class="icon-row" id="iconRow">';
     if (st.iconSrc) {
       const nm = isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '自定义图标';
-      html += '<div class="icon-slot on" data-act="icon" data-src="' + esc(st.iconSrc) + '" style="background-image:url(' + esc(IMG[st.iconSrc] || '') + ')" title="' + esc(nm) + '"></div>';
+      html += `<button class="icon-slot" data-act="icon" data-src="${esc(st.iconSrc)}" title="重新应用图标英文名"><img src="${esc(IMG[st.iconSrc] || '')}" alt="${esc(nm)}"></button>`;
     }
-    html += '<div class="icon-slot clear" data-act="icon-clear" title="移除图标">✕</div>';
     html += '<div class="icon-cur" id="iconCur">' + (st.iconSrc ? esc(isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '自定义图片') : '无') + '</div>';
+    html += '<button class="btn" data-act="upload">上传图标</button><button class="btn ghost" data-act="icon-clear" title="移除图标" aria-label="移除图标"' + (st.iconSrc ? '' : ' disabled') + '><i class="stamp trash"></i></button>';
     html += '</div></div>';
 
     const tab = pickerTab || st.theme;
-    const q = pickerQuery.trim().toLowerCase();
-    let pool = presetsOf(tab);
-    if (q) pool = PRESETS.filter(x => x.n.toLowerCase().indexOf(q) >= 0);
-    html += '<div class="field"><label>预设图标 <span class="sub">' + PRESETS.length + ' 件 · 点选即用</span></label>';
+    html += '<div class="field"><label>预设图标 <span class="sub">' + PRESETS.length + ' 件</span></label>';
     html += '<div class="pk-tabs">';
     for (const k in THEMES) {
       const list = presetsOf(k);
@@ -1342,49 +1360,38 @@
     }
     html += '</div>';
     html += '<input type="search" class="pk-search" id="pkSearch" data-picker="q" value="' + esc(pickerQuery) + '" placeholder="搜索全部图标，如 Gauntlet" aria-label="搜索预设图标">';
-    html += '<div class="pk-grid" id="pkGrid">';
-    for (const it of pool) {
-      html += '<button class="pk' + (st.iconSrc === it.k ? ' on' : '') + '" data-act="icon" data-src="' + it.k + '" title="' + esc(it.n) + '">' +
-        '<img src="' + (IMG[it.k] || '') + '" alt="" loading="lazy"><span>' + esc(it.n) + '</span></button>';
-    }
-    if (!pool.length) html += '<div class="pk-empty">没有匹配的图标</div>';
-    html += '</div></div>';
+    html += '<div class="pk-grid" id="pkGrid"></div></div>';
     html += '<label class="switch" style="margin:10px 0 2px"><input type="checkbox" data-bind="iconFollow"' + (st.iconFollow !== false ? ' checked' : '') + '><span class="track"></span><span class="lbl">切模板时改用该类型的图标</span></label>';
     return html;
   }
 
   /* ---------- Deadlock Heart 面板 ---------- */
   function dlhPanelHTML(st) {
-    const theme = THEMES[st.theme] || THEMES.weapon;
-    let html = '';
-    html += '<section class="sec"><h2>异锁领域卡 <span class="cn">TRPG</span></h2>';
-    html += '<div class="field"><label>名称</label><input type="text" data-bind="title" value="' + esc(st.title) + '" placeholder="卡牌名称"></div>';
-
-    html += '<div class="field"><label>Tier <span class="sub">角标档位</span></label><div class="tier-row">';
-    for (const t of TIERS) {
-      html += '<button class="tier-btn' + (Number(st.dlhTier) === t.n ? ' on' : '') + '" data-act="tier" data-n="' + t.n + '" style="--tc:' + t.color + '">' + tierLabel(t.n) + '</button>';
-    }
-    html += '</div></div>';
-
-    const kind = DLH_KINDS.indexOf(st.dlhKind) >= 0 ? st.dlhKind : '法术';
-    html += '<div class="field"><label>类型</label>';
-    html += '<div class="tag-edit"><span class="tag-fixed">异锁</span>';
-    html += '<select data-bind="dlhKind">' + DLH_KINDS.map(k => '<option value="' + k + '"' + (kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>';
-    html += '</div></div>';
-
     const autoEn = isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '';
-    html += '<div class="field"><label>英文名 <span class="sub">留空则自动取图标英文名</span></label>' +
-      '<input type="text" data-bind="dlhEn" value="' + esc(st.dlhEn) + '" placeholder="' + esc(autoEn) + '"></div>';
-
     const selected = dlhEffects(st);
-    html += '<div class="field"><label>页脚效应标签</label><div class="effect-tags" role="group" aria-label="效应标签">' +
-      Object.entries(DLH_EFFECTS).map(([name, rule]) =>
-        `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}">${name}</button>`
-      ).join('') + '</div></div>';
-    html += '<div class="field"><label>正文 <span class="sub">空行分段，**加粗**</span></label>';
-    html += '<textarea data-bind="dlhBody" rows="11" placeholder="输入卡牌正文">' + esc(st.dlhBody) + '</textarea></div>';
-    html += '</section>';
-    return html;
+    const icons = {'震慑':'stun','沉默':'silence','迟缓':'slow','隐形':'invisible'};
+    return `<section class="sec domain-face">
+      <div class="card-identity">
+        <div class="field"><label>卡名</label><input type="text" data-bind="title" value="${esc(st.title)}" placeholder="未命名"></div>
+        <div class="field"><label>类型</label>
+          <select data-bind="dlhKind">${DLH_KINDS.map(k => `<option${k === st.dlhKind ? ' selected' : ''}>${k}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="field"><label>英文名 <span class="sub">留空时跟随图标</span></label>
+        <input type="text" data-bind="dlhEn" value="${esc(st.dlhEn)}" placeholder="${esc(autoEn || 'English Name')}">
+      </div>
+      <div class="field"><label>位阶</label><div class="tier-row" role="group" aria-label="位阶">
+        ${TIERS.map(t => `<button class="tier-btn${Number(st.dlhTier)===t.n?' on':''}" data-act="tier" data-n="${t.n}" aria-pressed="${Number(st.dlhTier)===t.n}" style="--tc:${t.color}">${tierLabel(t.n)}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>页脚效应</label><div class="effect-tags" role="group" aria-label="效应标签">
+        ${Object.entries(DLH_EFFECTS).map(([name, rule]) =>
+          `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}"><i class="stamp ${icons[name]}"></i>${name}</button>`
+        ).join('')}
+      </div></div>
+      <div class="field manuscript"><label>正文 <span class="sub">空行分段，**加粗**</span></label>
+        <textarea data-bind="dlhBody" rows="8" placeholder="输入卡牌正文">${esc(st.dlhBody)}</textarea>
+      </div>
+    </section>`;
   }
 
   /* 卡片库顺序：装备卡按手动顺序在前，异锁领域卡跟在后面并按 Tier 1→4、Legendary 自动排序 */
@@ -1406,7 +1413,7 @@
   }
 
   /* 卡片库 / 拼盘列表里的小徽章：类别用类别色，位阶用档位色单独一个框 */
-  function cardBadges(c, small) {
+  function cardBadges(c) {
     if (c.mode === 'gun') return '<span class="lib-tag th-weapon">枪械</span>';
     const th = THEMES[c.theme] || THEMES.weapon;
     const isDlh = c.mode === 'dlh';
@@ -1417,7 +1424,9 @@
   }
 
   let editing = 'face', libFilter = 'all';
+  let libraryRows = [], picked = null, pickAnchor = null;
   function editorView(view) {
+    if (picked && view !== 'library') setPicking(false);
     $('#app').dataset.view = view;
     document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed',b.dataset.view === view));
   }
@@ -1432,19 +1441,107 @@
       section.hidden = (section.dataset.part || 'face') !== editing ||
         (section.id === 'codeFooter' && state.mode === 'dlh' && dlhEffects(state).length > 0);
     }
-    if (reset) $('#panel').scrollTop = 0;
+    if (editing === 'icon') {
+      if (state.mode === 'gun') renderGunGallery(state);
+      else if (!$('#pkGrid').hasChildNodes()) renderPickerGrid();
+    }
+    if (editing === 'sheet') renderSheetOptions();
+    if (reset) {
+      const panel = $('#panel');
+      panel.scrollTop = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.animate([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+      }
+    }
+  }
+  function selectLibraryRow(button) {
+    const previous = $('#libraryList .on');
+    if (previous === button) return;
+    previous?.classList.remove('on');
+    previous?.setAttribute('aria-pressed','false');
+    button.classList.add('on');
+    button.setAttribute('aria-pressed','true');
+  }
+
+  function setPicking(on) {
+    if (on) editorView('library');
+    picked = on ? new Set() : null;
+    pickAnchor = null;
+    $('#library').classList.toggle('picking', on);
+    $('#libMulti').setAttribute('aria-pressed', on);
+    syncPicks();
+  }
+
+  function syncPicks() {
+    let shown = 0;
+    const list = $('#libraryList');
+    libraryRows.forEach(({c,i}, index) => {
+      const pressed = picked ? picked.has(c) : i === store.active;
+      if (pressed) shown++;
+      const button = list.children[index].firstElementChild;
+      if (button.getAttribute('aria-pressed') !== String(pressed)) button.setAttribute('aria-pressed', pressed);
+    });
+    if (!picked) return;
+    const hidden = picked.size - shown;
+    $('#batchCount').textContent = '已选 ' + picked.size + ' 张';
+    $('#batchHidden').textContent = hidden ? '其中 ' + hidden + ' 张已隐藏' : '';
+    const all = $('[data-act=lib-all]');
+    all.textContent = libFilter === 'all' && !$('#libSearch').value.trim() ? '全选' : '全选结果';
+    all.disabled = shown === libraryRows.length;
+    $('[data-act=lib-invert]').disabled = !libraryRows.length;
+    $('[data-act=lib-clear]').disabled = !picked.size;
+    for (const button of document.querySelectorAll('.batch-tools button')) button.disabled = !picked.size;
+  }
+
+  function pickCard(card, range) {
+    if (!picked) {
+      setPicking(true);
+      if (range) pickAnchor = state;
+    }
+    const from = range && pickAnchor ? libraryRows.findIndex(({c}) => c === pickAnchor) : -1;
+    if (from >= 0) {
+      const to = libraryRows.findIndex(({c}) => c === card);
+      for (let j = Math.min(from,to); j <= Math.max(from,to); j++) picked.add(libraryRows[j].c);
+    } else {
+      if (!picked.delete(card)) picked.add(card);
+      pickAnchor = card;
+    }
+    syncPicks();
+  }
+
+  function pickList(action) {
+    if (!picked) setPicking(true);
+    pickAnchor = null;
+    if (action === 'lib-clear') picked.clear();
+    else for (const {c} of libraryRows) {
+      if (action === 'lib-invert' && picked.has(c)) picked.delete(c);
+      else picked.add(c);
+    }
+    syncPicks();
+  }
+
+  function pickedCards() {
+    return orderedCards().map(({c}) => c).filter(c => picked.has(c));
+  }
+
+  function updateLibraryField(key) {
+    if ($('#libSearch').value.trim()) return renderLibrary();
+    const row = $('#libraryList .lib-item.on');
+    if (!row) return;
+    if (key === 'title') row.querySelector('.lib-name').textContent = row.title = state.title || '未命名';
+    if (key === 'gunGroup') row.querySelector('.lib-meta').innerHTML = cardBadges(state) + ' ' + esc(state.gunGroup);
   }
   function renderLibrary(reveal = false) {
     const list = $('#libraryList'), oldScroll = list.scrollTop;
     const q = $('#libSearch').value.trim().toLowerCase();
     const available = orderedCards();
-    const filtered = available.filter(({c}) =>
+    libraryRows = available.filter(({c}) =>
       (libFilter === 'all' || libFilter === c.mode) &&
       (!q || (c.mode === 'gun' ? [c.title,c.gunModel,c.gunGroup,c.gunTags] : [c.title,c.dlhEn,isPreset(c.iconSrc) && PRESET_BY_KEY[c.iconSrc].n,c.codename,c.mode === 'dlh' && c.dlhEffects]).some(x => x && String(x).toLowerCase().includes(q))));
-    $('#libCount').textContent = (filtered.length === available.length ? '' : filtered.length + ' / ') + available.length + ' 张';
+    $('#libCount').textContent = (libraryRows.length === available.length ? '' : libraryRows.length + ' / ') + available.length + ' 张';
     document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',b.dataset.filter === libFilter));
     $('#library [data-act=lib-del]').disabled = !available.length;
-    list.innerHTML = filtered.map(({c,i}) => {
+    list.innerHTML = libraryRows.map(({c,i}) => {
       const th = c.mode === 'gun' ? THEMES.weapon : THEMES[c.theme] || THEMES.weapon;
       const src = cardImageData(c) && /^custom:/.test(cardImage(c)) ? cardImageData(c) : IMG[cardImage(c)];
       const icon = src ? `<img loading="lazy" class="${gunPhotos[cardImage(c)]?.flip?'facing-left':''}" src="${esc(src)}" alt="">` : glyph('cards');
@@ -1452,35 +1549,48 @@
         <button data-act="lib-up" data-i="${i}" title="上移">↑</button>
         <button data-act="lib-down" data-i="${i}" title="下移">↓</button></div>`;
       return `<div class="entry">
-        <button class="lib-item${i===store.active?' on':''}" aria-pressed="${i===store.active}" data-act="lib-open" data-i="${i}">
+        <button class="lib-item${i===store.active?' on':''}" aria-pressed="${i===store.active}" data-act="lib-open" data-i="${i}" title="${esc(c.title || '未命名')}">
           <span class="thumb${c.mode==='gun'?' gun-thumb':''}" style="background:${th.bg};color:${th.accent}">${icon}</span>
           <span class="lib-detail"><span class="lib-name">${esc(c.title || '未命名')}</span>
           <span class="lib-meta">${cardBadges(c)} ${c.mode === 'dlh' ? esc(c.dlhKind) : c.mode === 'gun' ? esc(c.gunGroup) : '装备卡'}</span></span>
         </button>${move}</div>`;
     }).join('') || '<p class="no-card">没有匹配的卡片</p>';
+    if (picked) syncPicks();
     list.scrollTop = oldScroll;
     if (reveal) list.querySelector('.on')?.scrollIntoView({block:'nearest'});
   }
-  function confirmEdit(title, action) {
-    const dialog = $('#confirmCard'), original = state;
+  function confirmEdit(title, action, cards) {
+    const dialog = $('#confirmCard'), original = state, previous = store;
+    const list = $('#deleteList'), message = dialog.querySelector('p');
     dialog.querySelector('h2').textContent = title;
-    dialog.querySelector('p').textContent = '当前卡片「' + (state.title || '未命名') + '」';
+    dialog.querySelector('[value=ok]').textContent = cards ? '删除' : '确定';
+    list.hidden = !cards;
+    if (cards) {
+      const shown = new Set(libraryRows.map(({c}) => c));
+      const hidden = cards.filter(c => !shown.has(c)).length;
+      message.textContent = hidden ? '其中 ' + hidden + ' 张不在当前筛选结果中。' : '只从个人卡片库移除，已发放的手牌会保留。';
+      list.innerHTML = cards.map(c => `<li>${cardBadges(c)}<span class="delete-name">${esc(c.title || '未命名')}</span>${shown.has(c) ? '' : '<small>筛选外</small>'}</li>`).join('');
+    } else {
+      message.textContent = '当前卡片「' + (state.title || '未命名') + '」';
+    }
     dialog.returnValue = '';
-    dialog.onclose = () => {
+    dialog.addEventListener('close', () => {
+      list.replaceChildren();
       if (dialog.returnValue !== 'ok') return;
-      if (state !== original) return toast('卡库已更改，请重新操作');
+      if (state !== original || store !== previous) return toast('卡库已更改，请重新操作');
       action();
-    };
+    }, {once:true});
     dialog.showModal();
+    list.scrollTop = 0;
   }
   function standardPanel(st) {
     const theme = THEMES[st.theme];
     let html = '';
     /* 模板 */
-    html += '<section class="sec"><h2>主题</h2><div class="themes">';
+    html += '<section class="sec palette"><div class="themes" role="group" aria-label="卡片主题">';
     for (const k in THEMES) {
       const t = THEMES[k];
-      html += `<button class="theme-btn${st.theme===k?' on':''}" style="--tone:${t.accent};--base:${t.bg}" data-act="theme" data-theme="${k}">
+      html += `<button class="theme-btn${st.theme===k?' on':''}" style="--tone:${t.accent};--base:${t.bg}" data-act="theme" data-theme="${k}" aria-pressed="${st.theme===k}">
         ${themeIcon(k)}${t.cn}</button>`;
     }
     html += '</div></section>';
@@ -1568,14 +1678,17 @@
     return html;
   }
 
-  function renderPanel() {
+  function renderPanel({ refreshLibrary = true } = {}) {
     const st = state;
-    $('#app').classList.toggle('empty-library', store.active < 0);
+    const app = $('#app');
+    if (store.active >= 0 && app.classList.contains('empty-library')) $('.legend-fan').replaceChildren();
+    app.classList.toggle('empty-library', store.active < 0);
     $('[data-top="grant"]').hidden = st.mode === 'gun' || store.active < 0;
     const p = $('#panel');
     if (store.active < 0) {
       p.replaceChildren();
       renderLibrary();
+      showLegends();
       return;
     }
     const changed = p.dataset.card !== st.id;
@@ -1586,14 +1699,14 @@
       pickerTab = st.theme;
       pickerQuery = '';
     }
-    renderLibrary(changed);
+    if (refreshLibrary) renderLibrary(changed);
     let html = '';
 
     /* 模式 */
-    html += '<section class="sec"><h2>卡片模式</h2><div class="modes">';
+    html += '<section class="sec templates"><div class="modes" role="group" aria-label="卡片模式">';
     if (EQUIPMENT_ENABLED) html += '<button class="mode-btn' + (st.mode === 'wiki' ? ' on' : '') + '" data-act="mode" data-mode="wiki">装备卡</button>';
-    html += '<button class="mode-btn' + (st.mode === 'dlh' ? ' on' : '') + '" data-act="mode" data-mode="dlh">异锁领域卡</button>';
-    html += '<button class="mode-btn' + (st.mode === 'gun' ? ' on' : '') + '" data-act="mode" data-mode="gun">枪械卡</button>';
+    html += '<button class="mode-btn' + (st.mode === 'dlh' ? ' on' : '') + '" aria-pressed="'+(st.mode==='dlh')+'" data-act="mode" data-mode="dlh"><i class="stamp magic"></i>异锁领域卡</button>';
+    html += '<button class="mode-btn' + (st.mode === 'gun' ? ' on' : '') + '" aria-pressed="'+(st.mode==='gun')+'" data-act="mode" data-mode="gun"><i class="stamp gun"></i>枪械卡</button>';
     html += '</div></section>';
 
     html += st.mode === 'gun' ? gunPanel(st) : standardPanel(st);
@@ -1606,7 +1719,7 @@
     html += '</select></div></div>';
     html += '<label class="switch"><input type="checkbox" data-bind="autoFit"' + (st.autoFit ? ' checked' : '') + '><span class="track"></span><span class="lbl">内容自动适配卡片高度</span></label>';
     html += '<label class="switch" style="margin-top:10px"><input type="checkbox" data-bind="fullBleed"' + (st.fullBleed ? ' checked' : '') + '><span class="track"></span><span class="lbl">满版（不留边、无投影）</span></label>';
-    html += '<div class="field" style="margin-top:12px"><label>内容大小 <b id="densVal" style="color:#ffd277">' + Math.round((Number(st.density)||1)*100) + '%</b></label>' +
+    html += '<div class="field" style="margin-top:12px"><label>内容大小 <b id="densVal" style="color:var(--gold)">' + Math.round((Number(st.density)||1)*100) + '%</b></label>' +
       '<input type="range" min="85" max="115" step="1" value="' + Math.round((Number(st.density)||1)*100) + '" data-range="density" style="width:100%"></div>';
     if (st.mode === 'wiki') {
       html += '<div class="hint">中文用 SGH，英文与符号用 Oracle（VALVE Oracle），与 wiki 保持同一套字形。</div>';
@@ -1614,36 +1727,19 @@
     html += '</section>';
 
     /* 导出 */
-    html += '<section class="sec" data-part="sheet"><h2>导出 <span class="cn">Export</span></h2>';
+    html += '<section class="sec" data-part="sheet"><h2>导出设置</h2>';
     html += '<label class="switch"><input type="checkbox" data-global="bgBlack"' + (BG_BLACK ? ' checked' : '') + '><span class="track"></span><span class="lbl">导出带黑底（单张与拼盘共用）</span></label>';
-    html += '<div class="field" style="margin-top:12px"><label>拼盘导出 <span class="sub">多张合成一张</span></label>';
-    const options = orderedCards();
-    const pickAll = options.filter(({c}) => sheetSel[c.id] !== false);
-    const pickCount = Math.min(pickAll.length, SHEET_COUNT);
-    html += '<div class="sheet-head">';
-    html += '<select id="sheetCount">' + [4, 6, 8, 9, 12].map(n => '<option value="' + n + '"' + (n === SHEET_COUNT ? ' selected' : '') + '>' + n + ' 张</option>').join('') + '</select>';
-    const rOk = allowedRows(pickCount);
-    const rSel = pickRows(pickCount, SHEET_ROWS);
-    html += '<select id="sheetRows">' + rOk.map(n => '<option value="' + n + '"' + (n === rSel ? ' selected' : '') + '>' + n + ' 行</option>').join('') + '</select>';
-    html += '</div>';
-    html += '<div class="sheet-head" style="grid-template-columns:1fr"><span class="sheet-pick">勾选 <b>' + pickAll.length + '</b> / ' + options.length + ' 张，本次排 <b>' + pickCount + '</b> 张</span></div>';
-    html += '<div class="sheet-bar"><button class="btn sm ghost" data-act="sheet-all">全选</button>' +
-      '<button class="btn sm ghost" data-act="sheet-none">清空</button></div>';
-    html += '<div class="lib sheet-list">';
-    options.forEach(e => {
-      const c = e.c;
-      const on = sheetSel[c.id] !== false;
-      const th = c.mode === 'gun' ? THEMES.weapon : THEMES[c.theme] || THEMES.weapon;
-      html += '<label class="sheet-item' + (on ? ' on' : '') + '">' +
-        '<input type="checkbox" data-sheet="' + esc(c.id) + '"' + (on ? ' checked' : '') + '>' +
-        '<i class="lib-dot" style="background:' + th.swatch + '"></i>' +
-        '<span class="lib-name">' + esc(c.title || '未命名') + '</span>' +
-        cardBadges(c, true) +
-        '</label>';
-    });
-    html += '</div>';
-    html += '<button class="btn" data-act="sheet" style="width:100%;margin-top:8px">导出拼盘 PNG</button>';
-    html += '<div class="hint" id="sheetInfo">' + sheetInfo(pickCount, rSel) + '</div></div></section>';
+    html += `<div class="field sheet-options"><label>拼盘导出 <span class="sub">多张合成一张</span></label>
+      <div class="sheet-head">
+        <select aria-label="拼盘张数" id="sheetCount">${[4,6,8,9,12].map(n=>`<option value="${n}"${n === SHEET_COUNT?' selected':''}>${n} 张</option>`).join('')}</select>
+        <select aria-label="拼盘行数" id="sheetRows"></select>
+      </div>
+      <div class="sheet-pick"></div>
+      <div class="sheet-bar"><button class="btn sm ghost" data-act="sheet-all">全选</button>
+        <button class="btn sm ghost" data-act="sheet-none">清空</button></div>
+      <div class="sheet-list"></div>
+      <button class="btn" data-act="sheet" style="width:100%;margin-top:8px">导出拼盘 PNG</button>
+      <div class="hint" id="sheetInfo"></div></div></section>`;
 
     p.innerHTML = html;
     editorPart(editing,false);
@@ -1656,6 +1752,29 @@
         label.htmlFor = input.id;
       }
     }
+  }
+
+  function renderSheetOptions() {
+    $('.sheet-list').innerHTML = orderedCards().map(({c}) => {
+      const on = sheetSel[c.id] !== false;
+      return `<label class="sheet-item${on ? ' on' : ''}">
+        <input type="checkbox" data-sheet="${esc(c.id)}"${on ? ' checked' : ''}>
+        <span class="lib-name">${esc(c.title || '未命名')}</span>${cardBadges(c)}
+      </label>`;
+    }).join('');
+    updateSheetInfo();
+  }
+
+  function updateSheetInfo() {
+    const total = $('.sheet-list').childElementCount;
+    const selected = document.querySelectorAll('.sheet-item.on').length;
+    const cards = sheetCards();
+    const choices = allowedRows(cards);
+    const rows = pickRows(choices,SHEET_ROWS);
+    $('#sheetRows').innerHTML = choices.map(n=>
+      `<option value="${n}"${n === rows?' selected':''}>${n} 行</option>`).join('');
+    $('.sheet-pick').innerHTML = `勾选 <b>${selected}</b> / ${total} 张，本次排 <b>${cards.length}</b> 张`;
+    $('#sheetInfo').textContent = sheetInfo(cards,rows);
   }
 
   function iconSelectHTML(cur, attrs) {
@@ -1674,10 +1793,32 @@
   /* ---------- 交互 ---------- */
   function bindPanel() {
     const p = $('#workspace');
-    $('#libSearch').oninput = () => renderLibrary();
+    function filterLibrary() {
+      pickAnchor = null;
+      $('#libraryList').scrollTop = 0;
+      renderLibrary();
+    }
+    $('#libSearch').oninput = filterLibrary;
+    document.addEventListener('keydown', e => {
+      if ($('#app').hidden || e.isComposing || e.defaultPrevented || e.target.closest('dialog') || $('#app .project-menu[open]')) return;
+      if (e.key === 'Escape' && picked && !(e.target.id === 'libSearch' && e.target.value)) {
+        setPicking(false);
+        $('#libMulti').focus();
+        return;
+      }
+      if (e.target.closest('input,select,textarea,[contenteditable]') || (!picked && !e.target.closest('#library'))) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && store.active >= 0) {
+        e.preventDefault();
+        pickList('lib-all');
+      } else if (e.key === 'Delete' && !e.repeat && picked?.size) {
+        e.preventDefault();
+        confirmDelete(pickedCards());
+      }
+    });
     editorView('edit');
     $('#views').onclick = e => {
-      if (e.target.dataset.view) editorView(e.target.dataset.view);
+      const button = e.target.closest('button[data-view]');
+      if (button) editorView(button.dataset.view);
     };
     $('#editTabs').onclick = e => {
       if (e.target.dataset.part) editorPart(e.target.dataset.part);
@@ -1685,7 +1826,7 @@
     $('.shelf-filter').onclick = e => {
       if (!e.target.dataset.filter) return;
       libFilter = e.target.dataset.filter;
-      renderLibrary();
+      filterLibrary();
     };
     p.addEventListener('input', e => {
       const t = e.target;
@@ -1698,19 +1839,11 @@
         const k = t.dataset.bind;
         state[k] = t.type === 'checkbox' ? t.checked : t.value;
         if (k === 'cjkFont') { _wc.clear(); _mtc.clear(); }
-        if (state.mode === 'gun' && k.startsWith('gun')) {
-          if (k === 'gunTags') {
-            const selected = gunTags(state);
-            p.querySelectorAll('[data-tag]').forEach(b => b.setAttribute('aria-pressed',selected.includes(b.dataset.tag)));
-          }
-          renderLibrary();
+        if (k === 'gunTags') {
+          const selected = gunTags(state);
+          p.querySelectorAll('[data-tag]').forEach(b => b.setAttribute('aria-pressed',selected.includes(b.dataset.tag)));
         }
-        if (k === 'title') {
-          /* 卡片库里的名字跟着实时变，但不动输入框焦点 */
-          renderLibrary();
-          const label = document.querySelectorAll('.sheet-item .lib-name')[orderedCards().findIndex(e => e.i === store.active)];
-          if (label) label.textContent = t.value || '未命名';
-        }
+        if (['title','gunModel','gunGroup','gunTags','dlhEn','codename'].includes(k)) updateLibraryField(k);
         scheduleRender();
         return;
       }
@@ -1756,28 +1889,19 @@
       }
       if (t.dataset.sheet) {
         sheetSel[t.dataset.sheet] = t.checked;
-        const list = $('.sheet-list');
-        const scroll = list.scrollTop;
-        renderPanel();
-        $('.sheet-list').scrollTop = scroll;
+        t.closest('.sheet-item').classList.toggle('on',t.checked);
+        updateSheetInfo();
         return;
       }
       if (t.id === 'sheetCount' || t.id === 'sheetRows') {
         if (t.id === 'sheetCount') SHEET_COUNT = parseInt(t.value, 10) || 8;
         else SHEET_ROWS = parseInt(t.value, 10) || 2;
-        const total = store.cards.filter(c => visibleCard(c) && sheetSel[c.id] !== false).length;
-        const n = Math.min(total, SHEET_COUNT);
-        const info = document.getElementById('sheetInfo');
-        if (info) info.textContent = sheetInfo(n, pickRows(n, SHEET_ROWS));
-        const pick = document.querySelector('.sheet-pick b');
-        if (pick) pick.textContent = total;
-        renderPanel();
+        updateSheetInfo();
         return;
       }
       if (t.type === 'checkbox' && t.dataset.global === 'bgBlack') {
         BG_BLACK = t.checked;
         scheduleRender();
-        saveLocal();
         return;
       }
       if (t.type === 'checkbox' && t.dataset.bind) {
@@ -1802,14 +1926,14 @@
           const active = selected.includes(tag);
           state.dlhEffects = active ? selected.filter(name => name !== tag) : [...selected, tag];
           btn.setAttribute('aria-pressed', !active);
-          renderLibrary(); scheduleRender(); break;
+          updateLibraryField('dlhEffects'); scheduleRender(); break;
         }
         case 'gun-tag': {
           const tag = btn.dataset.tag, tags = gunTags(state);
           state.gunTags = (tags.includes(tag) ? tags.filter(x=>x!==tag) : [...tags,tag]).join(' ');
           btn.setAttribute('aria-pressed',!tags.includes(tag));
           $('[data-bind="gunTags"]').value = state.gunTags;
-          renderLibrary(); scheduleRender(); break;
+          updateLibraryField('gunTags'); scheduleRender(); break;
         }
         case 'gun-art':
           state.gunArt = btn.dataset.art;
@@ -1822,17 +1946,32 @@
             Object.assign(state, blankGun(), {title:state.title,theme:state.theme});
           }
           state.mode = m;
-          ensureIconData().then(scheduleRender);
+          ensureIconData();
           renderPanel(); scheduleRender(); break;
         }
         case 'tier':
           state.dlhTier = parseInt(btn.dataset.n, 10) || 1;
           renderPanel(); scheduleRender(); break;
         case 'lib-open':
+          if (picked || e.shiftKey || e.ctrlKey || e.metaKey) {
+            pickCard(store.cards[i], e.shiftKey);
+            break;
+          }
+          selectLibraryRow(btn);
           editorView('edit');
-          openCard(+btn.dataset.i); break;
+          openCard(i, {refreshLibrary:false}); break;
+        case 'lib-multi':
+          setPicking(!picked); break;
+        case 'lib-all': case 'lib-invert': case 'lib-clear':
+          pickList(act); break;
+        case 'lib-copy':
+          duplicateCards(pickedCards()); break;
+        case 'lib-export':
+          exportLibrary(pickedCards(), '所选卡片'); break;
+        case 'lib-delete':
+          confirmDelete(pickedCards()); break;
         case 'lib-del':
-          confirmEdit('删除当前卡片？',() => delCard(store.active)); break;
+          confirmDelete([state]); break;
         case 'lib-dup':
           libFilter = 'all'; $('#libSearch').value = '';
           editorView('edit'); dupCard(); break;
@@ -1859,16 +1998,16 @@
           break;
         case 'sheet-all':
           sheetSel = {};
-          renderPanel(); break;
+          renderSheetOptions(); break;
         case 'sheet-none':
           sheetSel = {};
           store.cards.forEach(c => { sheetSel[c.id] = false; });
-          renderPanel(); break;
+          renderSheetOptions(); break;
         case 'pick-tab':
           pickerTab = btn.dataset.tab;
           pickerQuery = '';
           $('#pkGrid').scrollTop = 0;
-          renderPanel();
+          renderPanel({refreshLibrary:false});
           break;
         case 'upload':
           pickImage();
@@ -1984,8 +2123,8 @@
     return orderedCards().map(e => e.c).filter(c => sheetSel[c.id] !== false).slice(0,SHEET_COUNT);
   }
 
-  function sheetGrid(n, rows) {
-    const cards = sheetCards();
+  function sheetGrid(cards, rows) {
+    const n = cards.length;
     const cols = Math.ceil(Math.max(1,n)/rows);
     const slots = cards.map(card => {
       const [w,h] = cardSize(card);
@@ -2010,37 +2149,30 @@
     return {n,rows,cols,w,h,land:w>h,slots};
   }
 
-  function allowedRows(n) {
-    const out = [1,2,3].filter(r => r<=n && sheetGrid(n,r).land);
+  function allowedRows(cards) {
+    const out = [1,2,3].filter(r => r<=cards.length && sheetGrid(cards,r).land);
     return out.length ? out : [1];
   }
 
-  function pickRows(n, wanted) {
-    const ok = allowedRows(n);
+  function pickRows(ok, wanted) {
     return ok.indexOf(wanted) >= 0 ? wanted : ok[ok.length - 1];
   }
 
-  function sheetInfo(n, rows) {
-    if (!n) return '请选择卡片';
-    const g = sheetGrid(n, rows);
+  function sheetInfo(cards, rows) {
+    if (!cards.length) return '请选择卡片';
+    const g = sheetGrid(cards, rows);
     return g.n + ' 张 · ' + g.cols + ' 列 × ' + g.rows + ' 行 · ' + g.w + '×' + g.h +
       (g.land ? '（横版）' : '（竖版）');
   }
 
   function ensureImagesFor(list) {
-    const keys = [];
+    const keys = new Set();
     list.forEach(c => {
       const key = cardImage(c), data = cardImageData(c);
       if (data && /^custom:/.test(key)) IMG[key] = data;
-      if (key && !IMAGES[key] && IMG[key]) keys.push(key);
+      if (key && !IMAGES[key]) keys.add(key);
     });
-    const uniq = keys.filter((k, i) => keys.indexOf(k) === i);
-    return Promise.all(uniq.map(k => new Promise(res => {
-      const im = new Image();
-      im.onload = () => { IMAGES[k] = im; res(); };
-      im.onerror = () => res();
-      im.src = IMG[k];
-    })));
+    return Promise.all(Array.from(keys,loadImage));
   }
 
   async function exportSheet() {
@@ -2048,7 +2180,7 @@
     if (list.length < 1) { toast('先勾选要拼的卡'); return; }
     await ensureImagesFor(list);
 
-    const g = sheetGrid(list.length, pickRows(list.length, SHEET_ROWS));
+    const g = sheetGrid(list, pickRows(allowedRows(list), SHEET_ROWS));
 
     const W = g.w;
     const H = g.h;
@@ -2123,6 +2255,11 @@
     toast('已导出工程 JSON');
   }
 
+  function exportLibrary(cards, name) {
+    const pack = {format:'DLH-cards-1', cards, active:Math.max(0,cards.indexOf(state))};
+    download(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}), '异锁之心-' + name + '.json');
+  }
+
   function importJSON() {
     const inp = document.createElement('input');
     inp.type = 'file';
@@ -2141,8 +2278,6 @@
           const obj = readCard(data);
           if (!visibleCard(obj)) return toast('装备卡功能暂未开放，当前卡未更改');
           replaceActive(obj);
-          await ensureIconData();
-          renderPanel(); scheduleRender();
           toast('工程已载入当前卡');
         } catch (err) { toast('JSON 解析失败：' + err.message); }
       };
@@ -2216,7 +2351,7 @@
     }
   }
 
-  function mergeLibrary(library) {
+  function mergeLibrary(library, {refresh = true} = {}) {
     const added = library.cards.map(readCard);
     const previous = store;
     const empty = store.cards.length === 0;
@@ -2241,7 +2376,7 @@
       ensureStore();
       throw Error('卡库未合并，请检查可用空间或刷新后重试');
     }
-    ensureIconData().then(() => { renderPanel(); scheduleRender(); });
+    if (refresh && !$('#app').hidden) refreshWorkshop();
   }
 
   function newCardId() {
@@ -2293,24 +2428,25 @@
 
   /* 把当前 state 换成一个新的对象，同时写回卡片库 */
   function replaceActive(obj) {
+    if (picked) setPicking(false);
     if (store.active < 0) return addCard(obj);
     const next = normalizeDLH(Object.assign(defaultState(), obj));
     next.id = (state && state.id) || newCardId();
     store.cards[store.active] = next;
     state = next;
+    ensureIconData();
     renderPanel();
     scheduleRender();
     return next;
   }
 
-  function openCard(i) {
+  function openCard(i, options) {
     if (!visibleCard(store.cards[i])) return;
     store.active = i;
     state = store.cards[i];
-    ensureIconData().then(scheduleRender);
-    renderPanel();
+    ensureIconData();
+    renderPanel(options);
     scheduleRender();
-    saveLocal();
   }
 
   function addCard(seed) {
@@ -2318,9 +2454,9 @@
     store.cards.push(c);
     store.active = store.cards.length - 1;
     state = c;
+    ensureIconData();
     renderPanel();
     scheduleRender();
-    saveLocal();
     return c;
   }
 
@@ -2331,7 +2467,6 @@
     state = c;
     renderPanel();
     scheduleRender();
-    saveLocal();
     toast('已复制当前卡');
   }
 
@@ -2347,18 +2482,61 @@
     else if (store.active === j) store.active = i;
     renderPanel();
     scheduleRender();
-    saveLocal();
   }
 
-  function delCard(i) {
-    if (!visibleCard(store.cards[i])) return;
-    store.cards.splice(i, 1);
-    if (store.active > i) store.active -= 1;
-    if (store.active >= store.cards.length) store.active = store.cards.length - 1;
+  function commitCards(cards, active, resetFilter = false) {
+    const previous = store;
+    store = {cards, active:cards.indexOf(active)};
     ensureStore();
-    renderPanel();
-    scheduleRender();
-    saveLocal();
+    if (!flushLibrary()) {
+      store = previous;
+      ensureStore();
+      return false;
+    }
+    if (picked) setPicking(false);
+    if (resetFilter) {
+      libFilter = 'all';
+      $('#libSearch').value = '';
+    }
+    refreshWorkshop();
+    return true;
+  }
+
+  function duplicateCards(cards) {
+    const copies = new Map(cards.map(c => [c,makeCard(structuredClone(c))]));
+    const next = store.cards.flatMap(c => copies.has(c) ? [c,copies.get(c)] : [c]);
+    const first = libraryRows.find(({c}) => copies.has(c));
+    if (commitCards(next, copies.get(first?.c || cards[0]), !first)) toast('已复制 ' + cards.length + ' 张卡片');
+  }
+
+  function confirmDelete(cards) {
+    const title = picked ? '删除所选的 ' + cards.length + ' 张卡片？' : '删除当前卡片？';
+    confirmEdit(title, () => {
+      const remove = new Set(cards), current = state, deleted = [];
+      const left = store.cards.filter((c,i) => {
+        if (!remove.has(c)) return true;
+        deleted.push({c,i});
+        return false;
+      });
+      const hasResults = libraryRows.some(({c}) => !remove.has(c));
+      let active = current;
+      if (remove.has(current)) {
+        const order = hasResults ? libraryRows : orderedCards();
+        const index = order.findIndex(({c}) => c === current);
+        active = order.slice(index+1).find(({c}) => !remove.has(c))?.c ||
+          order.slice(0,index).reverse().find(({c}) => !remove.has(c))?.c;
+      }
+      if (!commitCards(left, active, !hasResults)) return;
+      const fallback = state;
+      toast('已删除 ' + deleted.length + ' 张卡片', () => {
+        if (store.cards !== left) return toast('卡库已更改，无法撤销');
+        const restored = store.cards.slice();
+        for (const {c,i} of deleted) restored.splice(i,0,c);
+        if (commitCards(restored, state === fallback && remove.has(current) ? current : state)) {
+          toast('已恢复 ' + deleted.length + ' 张卡片');
+        }
+      });
+    }, cards);
   }
 
   function ensureIconData() {
@@ -2374,7 +2552,7 @@
     const wrap = $('.canvas-wrap'), pose = $('#cardPose'), turn = $('#cardTurn');
     const toggle = $('#toggle3D'), flip = $('#flipCard'), back = $('.preview-back img');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let enabled, reversed = false, activeCard, activeMode;
+    let enabled, reversed = false, activeCard, activeMode, activeBack;
     let angle = 0, drag = null;
     function showBack(value, direction = 1) {
       if (value !== reversed) angle += direction * 180;
@@ -2393,7 +2571,8 @@
         activeCard = card.id;
         activeMode = card.mode;
         showBack(false);
-        back.src = cardBack(card);
+        const src = cardBack(card);
+        if (src !== activeBack) back.src = activeBack = src;
         pose.classList.toggle('sideways', card.mode === 'gun' && !IMG.cardback_gun);
       }
       const [w,h] = cardSize(card);
@@ -2450,11 +2629,16 @@
     return {sync};
   }
 
-  function bindTopbar() {
+  function bindWorkshop() {
     document.querySelectorAll('#app [data-glyph]').forEach(el => el.innerHTML = glyph(el.dataset.glyph));
     $('.stage-city').src = window.__DESK_ART__.background;
+    $('.workshop-mark').src = IMG.dlh_mark;
+    $('.workshop-word').src = IMG.dlh_word;
     $('.stage-seal').innerHTML = occultSeal();
     $('#panel').style.setProperty('--foil', 'url(' + IMG.pricetag_legendary + ')');
+    for (const [key,theme] of Object.entries(THEMES)) {
+      $('#panel').style.setProperty('--header-' + key, 'url(' + IMG[theme.header] + ')');
+    }
     bindOfficialPacks();
     preview3D = bindCardPreview();
     const closeMenus = except => {
@@ -2465,7 +2649,7 @@
     if (!EQUIPMENT_ENABLED) {
       document.querySelectorAll('[data-mode="wiki"],[data-filter="wiki"]').forEach(el => el.remove());
     }
-    document.querySelector('#app .topbar').addEventListener('click', e => {
+    $('#workspace').addEventListener('click', e => {
       const b = e.target.closest('[data-top]');
       if (!b) return;
       closeMenus();
@@ -2476,12 +2660,7 @@
         case 'jpg': exportJPG(); break;
         case 'json-out': exportJSON(); break;
         case 'json-in': importJSON(); break;
-        case 'library-out': {
-          const cards = orderedCards().map(({c}) => c);
-          const pack = {format:'DLH-cards-1', cards, active:cards.indexOf(state)};
-          download(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}),'异锁之心-卡库.json');
-          break;
-        }
+        case 'library-out': exportLibrary(orderedCards().map(({c}) => c), '卡库'); break;
         case 'reset':
           confirmEdit('重置当前卡片？',() => {
             replaceActive(state.mode === 'gun' ? blankGun() : {mode:state.mode});
@@ -2491,6 +2670,11 @@
         case 'desk': case 'grant':
           if (b.dataset.top === 'grant' && state.mode === 'gun') return;
           if (!flushLibrary()) return;
+          if (picked) setPicking(false);
+          if ($('#toast button')) {
+            $('#toast').classList.remove('show');
+            $('#toast').replaceChildren();
+          }
           window.dispatchEvent(new CustomEvent('return-table', { detail: b.dataset.top === 'grant' ? state.id : null }));
           break;
       }
@@ -2515,13 +2699,27 @@
     });
   }
 
+  function openWorkshop() {
+    if (!preview3D) {
+      bindPanel();
+      bindWorkshop();
+    }
+    $('#app').hidden = false;
+    document.title = '卡牌工坊 · 异锁之心';
+    refreshWorkshop();
+  }
+
+  function refreshWorkshop() {
+    ensureIconData();
+    renderPanel();
+    requestPreview();
+  }
+
   async function init() {
     const preview = /[?&]card(=|&|$)/.test(location.search);
     const mm = /[?&]mode=(wiki|dlh)/.exec(location.search);
     if (preview || mm) $('#desk').hidden = true;
-    bindPanel();
-    bindTopbar();
-    await loadImages();
+    const images = loadImages();
     try { await document.fonts.ready; } catch (e) { }
     /* 确保所有字重真正就绪 */
     try {
@@ -2535,6 +2733,7 @@
         document.fonts.load('600 40px "SGHR"', '中文字体测试')
       ]);
     } catch (e) { }
+    await images;
     loadLocal();
     ensureStore();
     if (mm && visibleCard({mode:mm[1]})) {
@@ -2547,13 +2746,11 @@
     window.addEventListener('storage', e => {
       if (e.key !== STORE_KEY || !e.newValue || serialize() !== saved || readError) return;
       if (!loadLocal()) return;
+      if (picked) setPicking(false);
       ensureStore();
       saved = serialize();
-      ensureIconData().then(() => { renderPanel(); scheduleRender(); });
+      if (!$('#app').hidden) refreshWorkshop();
     });
-    await ensureIconData();
-    renderPanel();
-    scheduleRender();
     if (preview && store.active >= 0) {
       const pm = /[?&]paras=(\d+)/.exec(location.search);
       const im2 = /[?&]icon=([a-z0-9_]+)/.exec(location.search);
@@ -2567,19 +2764,16 @@
       /* ?theme=spirit 走一遍真实的“切模板”逻辑，便于验证图标自动切换 */
       const tm = /[?&]theme=(\w+)/.exec(location.search);
       if (tm && THEMES[tm[1]]) setTheme(tm[1]);
-      renderPanel();
-      document.getElementById('app').style.display = 'none';
+      await ensureIconData();
       document.documentElement.style.cssText = 'height:auto;overflow:visible;background:#15171b';
       document.body.style.cssText = 'margin:0;height:auto;overflow:visible;background:#15171b';
       document.body.appendChild(canvas);
       canvas.style.cssText = 'width:' + cardSize(state)[0] + 'px;height:' + cardSize(state)[1] + 'px;max-height:none;max-width:none';
+      paintCard(ctx, state);
       window.__DL_READY__ = true;
       return;
     }
-    if (preview || mm) {
-      $('#app').hidden = false;
-      document.title = '卡牌工坊 · 异锁之心';
-    }
+    if (preview || mm) openWorkshop();
     window.__DL_READY__ = true;
     window.dispatchEvent(new Event('library-ready'));
   }
@@ -2597,7 +2791,7 @@
     setState: s => { replaceActive(s); },
     store: () => store,
     library: () => JSON.parse(serialize()),
-    readCard, mergeLibrary, defaultState, download, toast,
+    readCard, mergeLibrary, defaultState, download, toast, openWorkshop,
     async preview(target, card, {black = false} = {}) {
       await ensureImagesFor([card]);
       paintCard(target.getContext('2d',{alpha:!black}), { ...card, fullBleed:true, transparentPreview:!black });

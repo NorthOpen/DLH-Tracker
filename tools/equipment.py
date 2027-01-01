@@ -61,6 +61,26 @@ def sources(sheet):
               </button>""", "<WeaponName name={slot.name} choose={openWeaponModal} />")
         ])
 
+    # 小屏沿用同一份卡种分组和筛选状态，把侧栏收进下拉框。
+    patch("modals/card-selection/CardTypeSidebar", 'import { embedded } from "@/app/catalog"', [
+        ('<div className="flex flex-col p-2">', """<div className="flex flex-col p-2">
+      {embedded() && <select className="dlh-kind hidden" aria-label="卡牌类型"
+        value={activeTab} onChange={e => onTabChange(e.target.value)}>
+        {!activeTab && <option value="" disabled>选择卡牌类型</option>}
+        {([["standard","标准卡牌"], ["extended","扩展卡牌"]] as const).map(([key,label]) =>
+          <optgroup key={key} label={label}>
+            {cardTypesByCategory[key].map(type =>
+              <option key={type} value={type}>{ALL_CARD_TYPES.get(type) || getCardTypeName(type)}</option>)}
+          </optgroup>)}
+      </select>}""")
+    ])
+    patch("modals/filters/MultiSelectFilter", "", [
+        ('<span className="truncate">{label}: {displayText}</span>',
+         """<span className="truncate" data-compact={selected.length ? label + " " + selected.length : label}>
+            {label}: {displayText}
+          </span>""")
+    ])
+
     # 领域卡走原有的 handleCardClick → selectCardForSlot。保留普通和扩展卡的筛选状态。
     patch("modals/card-selection-modal", 'import { DomainNav, DomainPanel } from "@/app/domains"', [
         ("const [searchTerm, setSearchTerm]", """const [deskTier, changeDeskTier] = useState<number | null>(null)

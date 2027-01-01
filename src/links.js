@@ -34,15 +34,16 @@ function connectSheets({ frame, load, players, save, status, toast }) {
   }
   function bind(player,sheet) {
     Object.assign(player,sheet);
-    baseline.set(player,structuredClone(sheet));
+    // 主持人撤销时会重建人物行，同一次绑定沿用同一个 link。
+    baseline.set(player.link,structuredClone(sheet));
   }
 
   // 用存档 ID 关联，排列位置、候补和同名角色均不影响归属。重试只发送尚未写入的字段。
   function track(before) {
     for (const p of players()) {
       if (!p.link) continue;
-      const old = baseline.get(p) || before.find(person=>person.link?.id === p.link.id);
-      baseline.delete(p);
+      const old = baseline.get(p.link) || before.find(person=>person.link?.id === p.link.id);
+      baseline.delete(p.link);
       delete p.link.dirty;
       if (!old) continue;
       const stats = new Set(old.link.dirty?.stats);

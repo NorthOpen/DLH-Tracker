@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const {url, run} = require('./browser.cjs');
+const {root, url, run} = require('./browser.cjs');
 
 async function check(browser, width, touch) {
   const context = await browser.newContext({
@@ -39,8 +39,27 @@ async function check(browser, width, touch) {
     });
     assert.deepEqual(size, kind==='gun' ? [2100,1500] : [1500,2100]);
     await checkFit(detail);
+    if (!touch) {
+      await detail.evaluate(async el => {
+        for (let i=0; i<90; i++) {
+          if (getComputedStyle(el).opacity==='1') return;
+          await new Promise(requestAnimationFrame);
+        }
+        throw Error('卡面没有完成淡入');
+      });
+      const box = await detail.boundingBox(), slot = await locator.boundingBox();
+      const screen = desk.viewportSize();
+      assert(box.x>=0 && box.y>=0 && box.x+box.width<=screen.width && box.y+box.height<=screen.height,
+        '预览应在桌面可视范围内');
+      assert(box.x+box.width<=slot.x || box.x>=slot.x+slot.width ||
+        box.y+box.height<=slot.y || box.y>=slot.y+slot.height, '预览不能遮住当前卡位');
+      assert(box.width <= (kind==='gun' ? 560 : 375) && box.height < screen.height*.61);
+      assert(Math.abs(box.width/box.height-size[0]/size[1])<.01);
+      assert(await detail.evaluate(el => getComputedStyle(el).pointerEvents==='none'));
+    }
     await shot(kind);
     if (touch) await choose(detail.getByRole('button',{name:'返回'}));
+    else if (kind==='domain-narrow') await desk.keyboard.press('Escape');
     else await desk.mouse.move(6,6);
     await detail.waitFor({state:'hidden'});
   };
@@ -62,7 +81,7 @@ async function check(browser, width, touch) {
         const style = node.ownerDocument.createElement('style');
         style.textContent=css;
         node.ownerDocument.head.append(style);
-      },await fs.readFile('src/sheet/equipment.css','utf8'));
+      },await fs.readFile(path.join(root,'src/sheet/equipment.css'),'utf8'));
     }
     await choose(sheet.getByText('选择武器',{exact:true}).first());
     const search = find('[aria-label="搜索武器"]');
@@ -188,10 +207,49 @@ async function check(browser, width, touch) {
     await choose(button('装入武器栏'));
     const arm = find('[data-arm="'+chosen.id+'"]');
     await arm.waitFor();
+    if (!touch) {
+      await desk.mouse.move(6,6);
+      await arm.evaluate(el => {
+        el.dispatchEvent(new PointerEvent('pointerover',{pointerType:'mouse',bubbles:true}));
+        el.dispatchEvent(new PointerEvent('pointerout',{pointerType:'mouse',bubbles:true}));
+      });
+      await arm.evaluate(() => new Promise(done=>setTimeout(done,160)));
+      assert.equal(await find('.dlh-hover').count(),0,'快速经过不应触发悬停预览');
+    }
     await preview(arm,'gun');
     await choose(sheet.getByRole('tab',{name:'卡组与成长'}));
     const slots = find('[role=tabpanel][data-state=active] .grid-cols-4 > div > .group.h-16');
     await choose(slots.nth(5));
+    const titles = find('#cardSelectionScrollable .group h3.text-white');
+    const titleColor = () => titles.first().evaluate(el => {
+      const css = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.fillStyle = css.color;
+      ctx.fillRect(0,0,1,1);
+      const [r,g,b] = ctx.getImageData(0,0,1,1).data;
+      return {r,g,b,size:parseFloat(css.fontSize)};
+    });
+    const gold = await titleColor();
+    assert(gold.r>230 && gold.g>180 && gold.b<160 && gold.size>=19,'隐王插画标题应为亮金色');
+    if (touch) {
+      await checkFit(find('.dlh-sections'));
+      assert(await titles.first().evaluate(el=>el.closest('.group').clientWidth>=innerWidth*.8));
+      const kinds = find('select.dlh-kind');
+      await kinds.selectOption({label:'职业'});
+      await kinds.selectOption({label:'领域'});
+    } else {
+      await desk.keyboard.press('Escape');
+      await titles.first().waitFor({state:'hidden'});
+      await desk.click('#leaveStudio');
+      await desk.click('[data-pick-patron=archmother]');
+      await desk.click('#characters');
+      await find('html[data-patron=archmother]').waitFor();
+      await choose(slots.nth(5));
+      const cyan = await titleColor();
+      assert(cyan.g>205 && cyan.b>205 && cyan.r<200 && cyan.size>=19,'源母插画标题应为亮青色');
+      const frame = await desk.locator('#characterStudio iframe').boundingBox();
+      assert(frame.x===0 && frame.y===0,'选卡时不应滚动外层桌面');
+    }
     await choose(button('异锁领域卡'));
     const grid = find('.dlh-domains');
     await checkFit(grid);
@@ -242,6 +300,10 @@ async function check(browser, width, touch) {
     await domain.waitFor();
     await preview(domain,'domain-restored');
     if (!touch) {
+      await desk.setViewportSize({width:840,height:660});
+      await preview(domain,'domain-narrow');
+      await desk.mouse.move(6,6);
+      await desk.setViewportSize({width,height:820});
       await button('导出').click();
       const download = desk.waitForEvent('download');
       await sheet.getByText('导出JSON',{exact:true}).click();

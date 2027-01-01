@@ -1,6 +1,11 @@
 /* 异锁之心 · 桌面铅印图案 */
 const glyph = (() => {
   const plates = {
+    search:'M10 1a9 9 0 1 0 5.2 16.35l5.6 5.6 2.2-2.2-5.6-5.6A9 9 0 0 0 10 1zm0 3a6 6 0 1 1 0 12 6 6 0 1 1 0-12z',
+    earlier:'M1.5 15 12 5l10.5 10-2.8 2.8L12 10.5l-7.7 7.3z',
+    later:'M1.5 9 12 19l10.5-10-2.8-2.8L12 13.5 4.3 6.2z',
+    duplicate:'M1 1h16v4H5v12H1zm6 6h16v16H7zm3 3v10h10V10z',
+    exit:'M1 2h10v3H4v14h7v3H1zM7 10.5h11l-3.5-3.6L17 4.7l7 7.3-7 7.3-2.5-2.2 3.5-3.6H7z',
     checkmark:'M2 12l3-3 5 5 9-10 3 3-12 13z',
     list: 'M1 4h4v4H1zM8 5h15v2H8zM1 10h4v4H1zM8 11h15v2H8zM1 16h4v4H1zM8 17h15v2H8z',
     plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',

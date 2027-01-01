@@ -1,7 +1,7 @@
 from pathlib import Path
 from fontTools.ttLib import TTFont
 
-base = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+base = Path(__file__).resolve().parents[1] / "art" / "fonts"
 for p in sorted(base.rglob("*")):
     fn = p.name
     if not fn.lower().endswith((".ttf", ".woff2", ".otf")):

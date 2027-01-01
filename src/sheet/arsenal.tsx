@@ -58,6 +58,7 @@ function Drum({guns, stops, equip}: {guns: GunCard[]; stops: Map<string,number>;
   const [zoom, setZoom] = useState(false)
   const current = useRef(position)
   const target = useRef(position)
+  const speed = useRef(0)
   const frame = useRef(0)
   const drag = useRef<Drag | null>(null)
   const flip = useRef(0)
@@ -82,9 +83,13 @@ function Drum({guns, stops, equip}: {guns: GunCard[]; stops: Map<string,number>;
     const from = current.current
     const start = performance.now()
     const duration = reduced() || to === from ? 0 : Math.min(540, 230 + Math.abs(to-from)*190)
+    // 连续滚动时保留同向速度，收尾仍准确停在卡位上。
+    const distance = to - from
+    const slope = duration ? Math.max(0, Math.min(3, speed.current * duration / distance)) : 0
     const spin = (now: number) => {
       const t = duration ? Math.min(1,Math.max(0,(now-start)/duration)) : 1
-      current.current = to + (from-to) * (1+3*t) * (1-t)**3
+      current.current = to - distance * (1+(3-slope)*t) * (1-t)**3
+      speed.current = duration ? distance * (slope + 4*(3-slope)*t) * (1-t)**2 / duration : 0
       setPosition(current.current)
       if (t < 1) frame.current = requestAnimationFrame(spin)
     }
@@ -177,8 +182,10 @@ function Drum({guns, stops, equip}: {guns: GunCard[]; stops: Map<string,number>;
           if (Math.max(Math.abs(d.dx), Math.abs(d.dy)) < 7) return
           d.axis = d.face && d.face === activeTurn.current && Math.abs(d.dx) > Math.abs(d.dy) ? "x" : "y"
           d.at = current.current
-          if (d.axis === "y") cancelAnimationFrame(frame.current)
-          else turn(center)
+          if (d.axis === "y") {
+            cancelAnimationFrame(frame.current)
+            speed.current = 0
+          } else turn(center)
           e.currentTarget.setPointerCapture(d.id)
         }
         if (d.axis === "x") {

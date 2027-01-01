@@ -1,27 +1,36 @@
-# 桌面素材
+[异锁之心](../README.md)　/　素材
 
-## 车卡器
+# 素材目录
 
-[sheet](sheet/) 保存从本机 Valve《Deadlock》游戏包中选取的纸纹、边框、属性图标、守护神面具和阵营徽记，以及项目已有的两张 Old Gods New Blood 场景图。原始路径见 [sources.csv](sheet/sources.csv)。构建时把小图嵌入车卡器的离线样式，两张场景图复制到车卡器的 `out/` 目录。运行时无需安装游戏。
+[圆形徽记](DLH-8.png)、[英文标志](DLHword-8.png)和[默认卡背](cardback.png)供多个界面共用。其余素材按使用位置归档。更新后按[构建说明](../docs/development.md)刷新对应成品。
 
-压力使用双闪电 `condition_shock`，与希望的星形区分。原 `arcane.png` 仍保留。卡牌抽屉入口和空卡位使用 `menu_heroes_cards`，聚焦与库存分别使用眼睛和宝箱，图钉标出可钉住的卡名，镶嵌使用 `item_imbue`。存档操作沿用游戏的羽毛笔、双页、删除和勾选图形。新增 SVG 直接读取本机 VPK 中 `.vsvg_c` 的 DATA 段，保留原路径和画布，界面用 CSS 遮罩着色。游戏原件保持不变，素材权利归 Valve 所有。
+| 目录 | 内容 | 来源与维护 |
+| --- | --- | --- |
+| [desk](desk/) | 纽约背景、人物框、关系图标 | [关系图标数据](desk/relations.json) · [MIT 许可](desk/bootstrap-icons-LICENSE.txt) |
+| [cards](cards/) | 卡面底纹、页眉、属性图标、旧版枪械插画 | [Deadlock Wiki](https://deadlock.wiki/) 与 Valve Panorama |
+| [icons](icons/) | 武器、灵识、生命三组预设图标 | [173 枚图标清单](icons/manifest.json) |
+| [armory](armory/) | 枪械实拍与面板底图 | [验收记录](armory/README.md) · [照片署名与许可](armory/credits.json) · [补图清单](armory/reshoot.md) |
+| [workshop](workshop/) | 工坊控件、纹理与撕边纸条 | [Panorama 原始路径](workshop/sources.csv) |
+| [sheet](sheet/) | 车卡器纸纹、属性图标、阵营徽记与场景 | [原始路径与分包](sheet/sources.csv) |
+| [fonts](fonts/) | 页面内嵌的 WOFF2 与中文字体原件 | [TTF 原件](fonts/source/) |
 
-## 角色框
+## 战役桌面
 
-[frames](frames/) 里的 8 款 SVG 按桌面站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。修改后运行 `python tools/build.py` 更新离线页面。[查看八人预览](../preview/frames.png)
+[纽约背景](desk/background.jpg)由项目方提供。构建时原图内嵌，热度色调由 CSS 叠加。[八款人物框](desk/frames/)按站位从左到右循环，玩家和敌方连续计数。右半排只镜像外框，立绘保持原方向。[查看八人预览](../docs/images/battle-eight.png)
 
-## 纽约背景
+[Bootstrap Icons 1.13.1](https://icons.getbootstrap.com/) 提供 44 枚关系图标和一枚人物图标。原 SVG 的 16 × 16 坐标与路径保留，另加中文分组与标题。人物占位符由 person-fill 叠加斜杠组成。许可原文随页面内嵌。加上桌面的 11 枚纹章，共 55 枚可选关系图标。
 
-当前使用项目根目录中的 [background.jpg](../background.jpg)，由项目方提供。构建时嵌入原图，前端用 CSS 按热度叠色。替换照片后，运行 `python tools/build.py` 更新离线页面。
+## 卡面与工坊
 
-### 备用馆藏照片（不打包）
+- `cards/` 中的 PNG、JPEG 和 WebP 按文件名打包，文件名也用于存档引用。请把候选图放在本地工作区。活力页眉 [header_vitality.webp](cards/header_vitality.webp) 在打包时裁去透明尾部并调整 alpha，原图保留。
+- 装备图标来自 Wiki 的 Weapon Items、Spirit Items 和 Vitality Items 三类，原始尺寸为 200 × 200。需要更新时运行 `python tools/fetch_icons.py`，核对清单后再构建。加 `--raw` 可保留原始 PNG 到 `preview/icons_src/`。
+- `gun_*.webp` 对应 Panorama 的 `heroes/guns/*_gun_psd`，保留用于兼容旧卡。面板底图 [weapon_panel_bg.png](armory/weapon_panel_bg.png) 来自 `shop/catalog`。实拍图按数字编号关联各自的作者与许可。
+- 工坊首页直接绘制[官方卡包](../src/dlh-cards.json)里的三张传奇卡。飞牌背景、撕边纸条和控件使用本机游戏包的 Panorama 资源。旧版[眼纹牌背插画](../src/workshop-print.svg)作为设计原稿保留，当前离线包不加载它。
 
-[new-york-1931.jpg](new-york-1931.jpg) 是 Irving Underhill 于 1931 年拍摄的《New York Skyline from Brooklyn》。照片来自美国国会图书馆版画与照片部，馆藏号 LC-USZ62-125520，数字编号 cph.3c25520。
+## 车卡器与字体
 
-[馆藏记录及权利说明](https://www.loc.gov/item/00650351/)注明未发现已知出版限制，2014 年 9 月未查到美国版权续展记录。项目保留[馆藏 JPEG](https://tile.loc.gov/storage-services/service/pnp/cph/3c20000/3c25000/3c25500/3c25520v.jpg) 原文件，用 CSS 处理边缘、取景与明暗。
+场景来自 Old Gods New Blood。构建时两张场景图复制到车卡器的 `out/`，其余界面小图随样式内嵌。守护神徽记 [team1_hud.png](sheet/team1_hud.png) 和 [team2_hud.png](sheet/team2_hud.png) 也用于桌面切换配色。压力使用双闪电，聚焦与库存分别使用眼睛和宝箱。SVG 保留原画布，界面用 CSS 遮罩着色。
 
-## 图标
+英文和数字使用 Oracle、Valve Occult 与 Pulp，中文使用 SGH 与 SGHr。需要检查字形覆盖时运行 `python tools/inspect_fonts.py`。更换中文原件后用 `python tools/make_fonts.py` 生成 WOFF2。这两项维护操作需要 fontTools 与 Brotli。
 
-[relations.json](relations.json) 包含 [Bootstrap Icons 1.13.1](https://icons.getbootstrap.com/) 的 44 枚关系图标及一枚人物图标。项目保留原 SVG 的 16 × 16 坐标和图形路径，另加中文分组与标题。人物占位符由 person-fill 叠加斜杠组成。许可详见 [MIT 原文](bootstrap-icons-LICENSE.txt)，构建时一同写入离线 HTML。
-
-[DLH-8.png](DLH-8.png) 和 [DLHword-8.png](DLHword-8.png) 供战役桌面与卡牌工坊共用。默认卡背为 [cardback.png](cardback.png)。
+Deadlock 游戏素材权利归 Valve 所有。枪械照片的作者、许可与修改说明见[署名清单](armory/credits.json)。

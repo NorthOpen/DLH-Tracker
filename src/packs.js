@@ -11,12 +11,49 @@
     }
   ];
 
+  async function showLegends() {
+    const fan = $('.legend-fan');
+    if (fan.childElementCount) return;
+    const domains = officialPacks[0].cards;
+    const legends = ['weapon','spirit','vitality'].map(theme =>
+      domains.find(c => c.dlhTier === 5 && c.theme === theme)).filter(Boolean);
+    await ensureImagesFor(legends);
+    if (fan.childElementCount || store.active >= 0 || $('#app').hidden) return;
+
+    // 共用一张原尺寸画布，只保留空卡库所需的三张缩略图。
+    const buffer = document.createElement('canvas'), ctx = buffer.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    for (const card of legends) {
+      const button = document.createElement('button');
+      button.className = 'legend-card';
+      button.dataset.legend = domains.indexOf(card);
+      button.setAttribute('aria-label','查看传奇卡「' + card.title + '」');
+      button.setAttribute('aria-haspopup','dialog');
+      button.setAttribute('aria-controls','officialPacks');
+      button.innerHTML = '<span class="card-pose"><span class="card-turn"><canvas aria-hidden="true"></canvas></span></span>';
+      button.querySelector('.card-turn').style.setProperty('--legend-paper','url(' + IMG[THEMES[card.theme].backer] + ')');
+      const thumb = button.querySelector('canvas');
+      thumb.width = CARD_W / 2;
+      thumb.height = CARD_H / 2;
+      paintCard(ctx,{...card,fullBleed:true,transparentPreview:true});
+      const target = thumb.getContext('2d');
+      target.imageSmoothingQuality = 'high';
+      target.drawImage(buffer,0,0,thumb.width,thumb.height);
+      button.onpointermove = e => {
+        if (motion.matches && e.pointerType !== 'touch') followCard(button,e);
+      };
+      button.onpointerleave = () => poseCard(button,0,0);
+      fan.append(button);
+    }
+    buffer.width = 0;
+  }
+
   function bindOfficialPacks() {
     const dialog = $('#officialPacks'), select = $('#packSelect'), list = $('#packList');
     const preview = $('#packCard'), search = $('#packSearch'), credit = $('#packCredit');
     const copy = $('#packCopy'), save = $('#packExport');
     let pack = officialPacks[0], current = -1, revision = 0;
-    $('#openPacks .pack-count').textContent = officialPacks.reduce((n,p)=>n+p.cards.length,0)+' 张  ›';
+    $('#openPacks .pack-count').textContent = officialPacks.reduce((n,p)=>n+p.cards.length,0)+' 张';
     $('.pack-seal').innerHTML = occultSeal();
     select.innerHTML = officialPacks.map(p=>
       `<button data-pack="${p.mode}">${p.name} <span>${p.cards.length}</span></button>`
@@ -53,7 +90,7 @@
       save.disabled = false;
     }
 
-    function populate() {
+    function populate(index = -1) {
       const query = search.value.trim().toLowerCase();
       dialog.dataset.mode = pack.mode;
       search.placeholder = pack.hint;
@@ -74,14 +111,15 @@
           ${domain?`<span class="pack-kind">${esc(card.dlhKind)}</span>`:''}</button>`;
       }).join('') || '<p class="no-card">没有匹配的卡片</p>';
       list.scrollTop = 0;
-      display(first);
+      display(index < 0 ? first : index);
+      if (index >= 0) list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     }
 
     function copyToLibrary(cards) {
       const next = store.cards.length;
       try {
         const copies = cards.map(card=>makeCard(structuredClone(card)));
-        mergeLibrary({cards:copies});
+        mergeLibrary({cards:copies},{refresh:false});
       } catch (error) {
         dialog.close();
         toast(error.message);
@@ -96,11 +134,17 @@
       toast('已复制 '+cards.length+' 张到卡片库');
     }
 
-    $('#openPacks').onclick = () => {
+    function openPack(index = -1) {
+      if (index >= 0) pack = officialPacks[0];
       search.value = '';
       dialog.showModal();
-      populate();
+      populate(index);
       $('#packClose').focus();
+    }
+    $('#openPacks').onclick = () => openPack();
+    $('.legend-fan').onclick = e => {
+      const button = e.target.closest('[data-legend]');
+      if (button) openPack(+button.dataset.legend);
     };
     $('#packClose').onclick = () => dialog.close();
     dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
@@ -111,7 +155,7 @@
       search.value = '';
       populate();
     };
-    search.oninput = populate;
+    search.oninput = () => populate();
     list.onclick = e => {
       const b = e.target.closest('[data-card]');
       if (b) display(+b.dataset.card);

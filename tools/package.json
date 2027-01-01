@@ -1,0 +1,11 @@
+{
+  "name": "dlht-tools",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"check_*.cjs\"",
+    "preview": "node preview.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

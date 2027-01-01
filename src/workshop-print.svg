@@ -1,0 +1,72 @@
+<svg class="arcana" viewBox="-400 -365 800 730" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="spark" d="M0-16 3-4 12 0 3 3 0 16-3 3-12 0-3-4Z"/>
+    <path id="diamond" d="M0-11 6 0 0 11-6 0Z"/>
+    <path id="stock" d="M-158-240-139-245-111-243-108-245 142-246 158-242 162-202 159-201 162-168 161 125 158 131 161 129 160 234 152 244 121 244 118 241 110 245-151 246-161 241-162 102-159 92-162 96-161-198-158-204-162-204Z"/>
+    <path id="city-print" d="M-138 210V117l15 6v-18h9V89h9v65l12-5v-20l12 4V92h6V77h4V63l4-21 3 21v13h6v11h6v68l19-3v-28h5v-6h14v19l11 3V99h12v-8h5V71h4V55l3-15 3 15v18h4v15h5v37l14-5v-14h12v39l8 3v-55h10V81h5V59l3-14 3 14v22h6v8h9v35l12 5v-27h19v108l-12 12h-252Z"/>
+    <g id="frame-print">
+      <use href="#stock" fill="var(--paper)"/>
+      <g fill="none" stroke="currentColor">
+        <path stroke-width="3.6" d="M-147-213l16-16 261-2 16 16V214l-15 16-262 1-16-16Z"/>
+        <path stroke-width="1.6" d="M-138-191v-12q17 0 17-17h242q0 17 17 17v407q-17 0-17 17h-242q0-17-17-17Z"/>
+        <circle r="122" stroke-width="2.5"/><circle r="115" stroke-dasharray="1 5.02" stroke-width="6"/>
+        <path d="M0-202 127 0 0 202-127 0Z" stroke-width="2"/>
+      </g>
+      <g id="corners-print">
+        <use href="#spark" x="-115" y="-190"/><use href="#spark" x="115" y="-190"/>
+        <use href="#spark" x="-115" y="190"/><use href="#spark" x="115" y="190"/>
+        <path d="M-106-157h-19v36l10-20zm212 0h19v36l-10-20zM-93-207h29l-18 4zm186 0H64l18 4z"/>
+        <circle cx="0" cy="-203" r="5"/><circle cx="0" cy="203" r="5"/>
+      </g>
+    </g>
+    <g id="burst-print">
+      <path d="M-5-86 0-173 6-86ZM-16-85-26-143-10-88ZM10-88 25-143 16-85Z"/>
+      <path d="M-3-85 0-125 3-85Z" transform="rotate(18)"/>
+      <path d="M-3-85 0-125 3-85Z" transform="rotate(-18)"/>
+    </g>
+    <g id="wing-print">
+      <path d="M-77 0-130-48-75-30-91-43-57-29-29-32ZM-88-1-131-24-117-3-92 5-123 7-108 21-80 18-102 30-84 35-51 17Z"/>
+      <path d="M-49 34-86 54-77 40-55 28Z"/>
+    </g>
+    <g id="oracle-print">
+      <use href="#frame-print"/>
+      <use href="#city-print" opacity=".19"/>
+      <use href="#burst-print"/><use href="#burst-print" transform="rotate(180)"/>
+      <use href="#burst-print" transform="rotate(38) scale(.91)"/><use href="#burst-print" transform="rotate(-38) scale(.91)"/>
+      <use href="#burst-print" transform="rotate(142) scale(.91)"/><use href="#burst-print" transform="rotate(-142) scale(.91)"/>
+      <circle r="97" fill="var(--paper)" stroke="currentColor" stroke-width="4"/>
+      <circle r="85" stroke="currentColor" stroke-dasharray="2 3.93" stroke-width="14" fill="none"/>
+      <circle r="71"/>
+      <use href="#wing-print"/><use href="#wing-print" transform="scale(-1 1)"/>
+      <path fill="var(--paper)" d="M-86 0Q-14-81 83-3 5 77-86 0Z"/>
+      <path d="M-86 0Q-9-96 86 0 0-58-86 0Z"/>
+      <circle r="35"/>
+      <circle r="29" fill="var(--gem)"/>
+      <path d="M0-28Q29-1 0 28-29-1 0-28Z"/>
+      <use href="#spark" transform="translate(6 -9) scale(.62)" fill="var(--paper)"/>
+      <use href="#diamond" y="-53" fill="var(--paper)"/><use href="#diamond" y="53" fill="var(--paper)"/>
+      <path d="M-31-174a32 32 0 0 0 62 0q-30 28-62 0Z"/>
+      <use href="#spark" y="-181"/>
+      <use href="#diamond" transform="translate(0 179) scale(1.45)"/>
+      <use href="#spark" x="-81" y="-112"/><use href="#spark" x="81" y="-112"/>
+      <use href="#spark" x="-81" y="112"/><use href="#spark" x="81" y="112"/>
+    </g>
+    <pattern id="press-dots" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+      <circle r=".94" cx="2" cy="2" fill="#170c03"/>
+    </pattern>
+    <g id="printed-card">
+      <use href="#stock" transform="translate(-5 8)" fill="#090f11" stroke="#090f11" stroke-width="6"/>
+      <use href="#oracle-print"/>
+      <use href="#stock" fill="url(#press-dots)" opacity=".29"/>
+    </g>
+  </defs>
+  <g class="scattered">
+    <use href="#spark" x="-296" y="-221"/><use href="#diamond" x="-262" y="-239"/>
+    <use href="#spark" transform="translate(226 -264) scale(1.7)"/><use href="#diamond" x="256" y="-243"/>
+    <use href="#spark" x="333" y="206"/><use href="#spark" x="-310" y="239"/>
+    <path d="M-372-94l67 39-56-47zm9-52 78 67-59-65zm677 30 60-40-10 20zm-6 21 79-12-31-9z"/>
+  </g>
+  <g class="arcana-left"><use href="#printed-card"/></g>
+  <g class="arcana-right"><use href="#printed-card"/></g>
+  <g class="arcana-ace"><use href="#printed-card"/></g>
+</svg>

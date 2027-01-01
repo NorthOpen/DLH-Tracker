@@ -25,6 +25,7 @@ async function verify(browser) {
   };
   const roster = async (players, enemies) => {
     await act('roster');
+    await p.click('[data-host=lineup]:visible');
     await field('size0', players);
     await field('size1', enemies);
     await save();
@@ -60,7 +61,8 @@ async function verify(browser) {
   assert(await p.isVisible('.workshop-start'));
   await click('[data-top=desk]');
   assert.equal(await library(),null);
-  const background = await fs.readFile(path.join(root,'background.jpg'));
+  const background = await fs.readFile(path.join(root,'art/desk/background.jpg'));
+  const portrait = path.join(root,'art/sheet/patron_hiddenking.png');
   assert(await p.locator('.city img').evaluate(async (img,size) => {
     await img.decode();
     return img.naturalWidth > 0 && img.src === window.__DESK_ART__.background &&
@@ -97,6 +99,7 @@ async function verify(browser) {
   assert.equal(await p.locator('.photo.unassigned .silhouette svg path[d="M2 2l12 12"][stroke="currentColor"]').count(),4);
   assert.equal(await p.locator('.actor .silhouette strong').count(),0);
   await act('roster');
+  await p.click('[data-host=lineup]:visible');
   await field('p0name','取消改名');
   await field('p0v0',1);
   await field('size1',2);
@@ -104,10 +107,11 @@ async function verify(browser) {
   assert.equal(await value('.actor-name'),'示范人物1');
   assert.equal(await p.locator('.enemy').count(),0);
   await act('roster');
+  await p.click('[data-host=lineup]:visible');
   await field('p0name','调查员');
   await field('p0m0',9);
   await field('p0v0',7);
-  await p.setInputFiles('.member input[type=file] >> nth=0',path.join(root,'assets/covers/02-broadway.jpg'));
+  await p.setInputFiles('.member input[type=file] >> nth=0',portrait);
   await p.waitForSelector('.headshot img:not([hidden])');
   await hostButton(0,'later');
   await field('size1',1);
@@ -125,6 +129,7 @@ async function verify(browser) {
   assert.equal(await value('.enemy .actor-name'),'巡警');
   assert(await p.isVisible('.chosen .photo img'));
   await act('roster');
+  await p.click('[data-host=lineup]:visible');
   await hostButton(1,'deploy');
   assert.equal(await p.inputValue('[name=e0name]'),'巡逻队长');
   assert.equal(await p.inputValue('[name=e1v0]'),'2');
@@ -186,6 +191,7 @@ async function verify(browser) {
   await refresh();
   assert.equal(await visibleStats(),0);
   await act('roster');
+  await p.click('[data-host=lineup]:visible');
   await field('p0v0',5);
   await field('e0v0',3);
   await p.focus('#sheet [name=group]');
@@ -205,7 +211,7 @@ async function verify(browser) {
   await click('.enemy .actor-name');
   await field('name', '测试敌人');
   await field('v0', 4);
-  await p.setInputFiles('#sheet [type=file]', path.join(root,'assets/covers/02-broadway.jpg'));
+  await p.setInputFiles('#sheet [type=file]',portrait);
   await save();
   await click('.player[data-pos="2"] .portrait-hit');
   assert.deepEqual(await framePaths(),frames);

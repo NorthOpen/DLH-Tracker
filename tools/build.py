@@ -6,12 +6,15 @@
 import base64
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "index.html")
-FONTS = os.path.join(ROOT, "assets", "fonts")
+ART = os.path.join(ROOT, "art")
+DESK = os.path.join(ART, "desk")
+FONTS = os.path.join(ART, "fonts")
 
 FONT_FILES = {
     "{{FONT_ORACLE_MEDIUM}}": "oracle-medium.woff2",
@@ -61,11 +64,16 @@ def read(p):
         return f.read()
 
 def main():
-    css = "\n".join(read(os.path.join(SRC, name)) for name in ("app.css", "card3d.css", "desk.css", "campaign.css"))
+    css = "\n".join(read(os.path.join(SRC, name)) for name in ("patrons.css", "app.css", "workshop.css", "card3d.css", "desk.css", "campaign.css", "roster.css", "host.css"))
     guns = read(os.path.join(SRC, "firearms.js"))
     js = read(os.path.join(SRC, "app.js")).replace("/* FIREARMS */", guns + "\n" + read(os.path.join(SRC, "packs.js")))
     js = js.replace("/* CARD3D */", read(os.path.join(SRC, "card3d.js")).replace("export function ", "function "))
     tpl = read(os.path.join(SRC, "index.template.html"))
+    def workshop_art(match):
+        path = os.path.join(ART, match[1])
+        ext = os.path.splitext(path)[1]
+        return b64(path, "image/svg+xml" if ext == ".svg" else MIME[ext])
+    css = re.sub(r"{{UI:([\w./-]+)}}", workshop_art, css)
 
     for ph, name in FONT_FILES.items():
         path = os.path.join(FONTS, name)
@@ -74,7 +82,7 @@ def main():
             sys.exit(1)
         css = css.replace(ph, b64(path, "font/woff2"))
 
-    img_dir = os.path.join(ROOT, "assets", "img")
+    img_dir = os.path.join(ART, "cards")
     assets = {}
     for fn in sorted(os.listdir(img_dir)):
         ext = os.path.splitext(fn)[1].lower()
@@ -89,47 +97,26 @@ def main():
         else:
             assets[key] = b64(path, MIME[ext])
 
-    # 预设图标：icons/manifest.json 里登记的 173 件装备图标（webp）
     icon_list = []
-    icon_dir = os.path.join(ROOT, "icons")
-    icon_manifest = os.path.join(icon_dir, "manifest.json")
-    if os.path.exists(icon_manifest):
-        with open(icon_manifest, "r", encoding="utf-8") as f:
-            meta = json.load(f)
-        for m in meta:
-            key = "p_" + m["type"] + "_" + m["slug"]
-            path = os.path.join(icon_dir, m["file"])
-            if not os.path.exists(path):
-                print("缺少图标:", path)
-                continue
-            assets[key] = b64(path, "image/webp")
-            icon_list.append({"k": key, "n": m["title"], "t": m["type"]})
+    icon_dir = os.path.join(ART, "icons")
+    for m in json.loads(read(os.path.join(icon_dir, "manifest.json"))):
+        key = "p_" + m["type"] + "_" + m["slug"]
+        assets[key] = b64(os.path.join(icon_dir, m["file"]), "image/webp")
+        icon_list.append({"k": key, "n": m["title"], "t": m["type"]})
 
-    # A single placeholder serves all three card types until dedicated backs arrive.
-    back = next((os.path.join(folder, fn)
-                 for folder in (ROOT, os.path.join(ROOT, "art"), img_dir)
-                 for fn in sorted(os.listdir(folder))
-                 if os.path.splitext(fn)[0].upper() == "CARDBACK"
-                 and os.path.splitext(fn)[1].lower() in MIME), os.path.join(ROOT, "art", "cardback.png"))
-    assets["cardback"] = b64(back, MIME[os.path.splitext(back)[1].lower()])
-    print("卡背", os.path.relpath(back, ROOT))
-    assets["weapon_panel_bg"] = b64(os.path.join(ROOT, "art", "weapon-ui", "catalog_tooltip_bg_modifies_weapon.png"), "image/png")
+    armory = os.path.join(ART, "armory")
+    assets["cardback"] = b64(os.path.join(ART, "cardback.png"), "image/png")
+    assets["weapon_panel_bg"] = b64(os.path.join(armory, "weapon_panel_bg.png"), "image/png")
     assets["damage_bullet_color"] = b64(os.path.join(img_dir, "damage_bullet_color.svg"), "image/svg+xml")
 
-    # Deadlock Heart 的两个标志
-    for key, rel in {"dlh_mark": "art/DLH-8.png", "dlh_word": "art/DLHword-8.png"}.items():
-        path = os.path.join(ROOT, rel)
-        if os.path.exists(path):
-            assets[key] = b64(path, "image/png")
-        else:
-            print("缺少标志:", path)
+    assets["dlh_mark"] = b64(os.path.join(ART, "DLH-8.png"), "image/png")
+    assets["dlh_word"] = b64(os.path.join(ART, "DLHword-8.png"), "image/png")
 
     domain_cards = json.loads(read(os.path.join(SRC, "dlh-cards.json")))
     for card in domain_cards:
         if card["mode"] != "dlh" or card["dlhTier"] not in range(1, 6) or card["iconSrc"] not in assets:
             raise ValueError("请检查异锁领域卡的类型、位阶与图标：" + card["title"])
     domain_json = json.dumps(domain_cards, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    armory = os.path.join(ROOT, "art", "armory")
     credits = json.loads(read(os.path.join(armory, "credits.json")))
     for number in credits:
         assets["gun_photo_" + number] = b64(os.path.join(armory, number + ".webp"), "image/webp")
@@ -137,14 +124,14 @@ def main():
     assets_json = json.dumps(assets, ensure_ascii=False, separators=(",", ":"))
     icon_json = json.dumps(icon_list, ensure_ascii=False, separators=(",", ":"))
 
-    art = json.loads(read(os.path.join(ROOT, "art", "relations.json")))
-    frames = os.path.join(ROOT, "art", "frames")
+    art = json.loads(read(os.path.join(DESK, "relations.json")))
+    frames = os.path.join(DESK, "frames")
     art["frames"] = [read(os.path.join(frames, "%02d.svg" % i)) for i in range(1, 9)]
-    art["background"] = b64(os.path.join(ROOT, "background.jpg"), "image/jpeg")
-    tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(ROOT, "art", "bootstrap-icons-LICENSE.txt")))
-    stress_icon = os.path.join(ROOT, "art", "sheet", "stress.svg")
+    art["background"] = b64(os.path.join(DESK, "background.jpg"), "image/jpeg")
+    tpl = tpl.replace("{{ICON_LICENSE}}", read(os.path.join(DESK, "bootstrap-icons-LICENSE.txt")))
+    stress_icon = os.path.join(ART, "sheet", "stress.svg")
     css = css.replace("{{DESK_STRESS}}", b64(stress_icon, "image/svg+xml"))
-    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "sheet/cards.js", "table.js", "tilt.js", "boon.js", "links.js", "desk.js"))
+    desk_js = "\n".join(read(os.path.join(SRC, name)) for name in ("symbols.js", "sheet/cards.js", "table.js", "tilt.js", "boon.js", "links.js", "host-cards.js", "host-environment.js", "host.js", "roster.js", "desk.js"))
     html = tpl.replace("{{CSS}}", css).replace("{{ASSETS}}", assets_json) \
               .replace("{{ICONS}}", icon_json).replace("{{JS}}", js) \
               .replace("{{MARK}}", assets["dlh_mark"]).replace("{{WORD}}", assets["dlh_word"]) \

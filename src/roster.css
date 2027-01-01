@@ -1,0 +1,347 @@
+#sheet[data-kind=roster]{
+  --ally:#91deca;
+  --foe:#ff9872;
+  --paper:color-mix(in srgb,var(--patron-surface) 50%,#151515);
+  --back:color-mix(in srgb,var(--patron-shade) 66%,#101315);
+  --edge:color-mix(in srgb,var(--sand) 16%,transparent);
+  --quiet:color-mix(in srgb,var(--sand) 76%,#534b49);
+  --pad:clamp(14px,1.95vw,28px);
+  --gap:clamp(12px,1.6vw,24px);
+  --strip:url({{UI:workshop/strip.webp}});
+  form{min-height:0;max-height:none;height:100%}
+  .lineup-nav{display:flex;align-items:center;gap:12px;padding:12px var(--pad) 0}
+  .lineup-nav button{min-height:37px;color:var(--ochre)}
+  .member-search{
+    margin-left:auto;display:flex;align-items:center;gap:9px;border:1px solid var(--rule);
+    background:rgb(var(--patron-night-rgb)/.65);padding:0 9px 0 12px;color:var(--quiet);width:224px
+  }
+  .member-search:focus-within{border-color:var(--brass)}
+  .member-search .glyph{width:15px;height:15px}
+  .member-search button{flex:none;width:25px}
+  .member-search input[type=search]{
+    font-size:14px;margin:0;padding:0;border:none;background:none;min-width:0;height:36px;outline:none
+  }
+  .member-search input::placeholder{color:var(--quiet)}
+  [type=search]::-webkit-search-cancel-button{display:none}
+  .dialog-body{
+    flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 var(--pad);
+    background:radial-gradient(ellipse 85% 124% at 50% -40%,var(--paper),transparent)
+  }
+  .squads{min-height:0;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);position:relative}
+  .squads:before{content:'';position:absolute;left:50%;inset-block:0;width:1px;background:var(--edge)}
+  .side-tabs{display:none}
+  .squad{
+    min-width:0;min-height:0;display:flex;flex-direction:column;container-type:inline-size;
+    --team:var(--ally);--wash:color-mix(in srgb,var(--team) 9%,transparent);
+    --flash:color-mix(in srgb,var(--team) 20%,transparent)
+  }
+  .squad[data-side="1"]{--team:var(--foe)}
+  .team-head,.team-head b,.squad-size,.player-tools,.identity,.connect-row,.row-tools,.position,.quick-stat>div,
+  .reserves,.library-nav,.stored,.capture,.encounter,.batch-bar,.draft-history{display:flex;align-items:center}
+  .team-head{
+    position:relative;flex:none;gap:14px;margin:18px 0 6px;padding:6px 8px 6px 15px;isolation:isolate;
+    background:linear-gradient(105deg,var(--flash),var(--wash) 38%,transparent);
+    border-left:3px solid var(--team);color:var(--team)
+  }
+  .team-head b{font-size:20px;gap:9px;letter-spacing:.07em}
+  .team-head .filigree{opacity:.45;min-width:1px;margin-right:4px}
+  .team-head [data-do=batch]{font-size:14px;min-height:35px;padding:0 9px;color:var(--sand)}
+  .team-head [data-do=batch][aria-pressed=true]{background:var(--team);color:var(--ink)}
+  .squad-size{gap:1px}
+  .squad-size button{height:34px;width:34px;background:var(--wash)}
+  .squad-size button:hover:enabled{background:var(--flash)}
+  .squad-size .glyph{width:14px}
+  .squad input:is([type=number],[type=text]),.squad select{
+    min-width:0;margin:0;font:500 15px Oracle,SGH;padding:7px;border-radius:0
+  }
+  .squad input[type=number]{text-align:center}
+  .squad select{padding-right:26px}
+  .squad input:invalid{outline:1px solid #ff7c68}
+  .squad-size input[type=number]{border:0;width:43px;height:34px;font-size:19px;color:var(--team);font-weight:700}
+  .team-scroll,.encounter-list{
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--brass) transparent
+  }
+  .team-scroll{flex:1;min-height:0;display:flex;flex-direction:column;scroll-padding-block:4px}
+  .squad-list,.reserves{flex:none}
+  .member{
+    --row-gap:12px;display:grid;grid-template-columns:28px 68px minmax(0,1fr);align-items:center;
+    padding:9px 8px 9px 1px;gap:6px var(--row-gap);position:relative;
+    border-bottom:1px solid var(--edge);background:linear-gradient(90deg,var(--patron-dust),transparent 62%);
+    transition:background-color .15s
+  }
+  .member:is(:hover,:focus-within),.member.marked{background-color:var(--wash)}
+  .member.drop-target:after{
+    content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--team);box-shadow:0 0 9px var(--team)
+  }
+  .member.drop-after:after{inset:auto 0 0}
+  .position,.headshot{grid-row:1/3}
+  .position{justify-content:center;align-self:stretch;color:var(--team)}
+  .position strong{font-size:16px;opacity:.7;cursor:grab;user-select:none;padding:10px 0}
+  .position strong:after{
+    content:'';display:block;width:12px;height:7px;margin:5px auto 0;opacity:.7;
+    background:radial-gradient(circle,currentColor 1px,transparent 1.2px) 0 0/4px 3.5px
+  }
+  .position strong:hover{opacity:1}
+  .position input[type=checkbox],.batching .position strong{display:none}
+  .batching .position input[type=checkbox]{display:grid;width:20px;height:20px;border-color:var(--team)}
+  .batching .position input:checked:before{background:var(--team)}
+  label.headshot{
+    position:relative;overflow:hidden;cursor:pointer;width:100%;height:82px;margin:0;
+    color:var(--team);
+    clip-path:polygon(0 3%,100% 0,98% 96%,3% 100%)
+  }
+  .headshot img,.headshot input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .headshot input{cursor:pointer;opacity:0}
+  .headshot:after{
+    content:'立绘 +';pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;
+    opacity:0;background:#100f10bc;color:var(--ivory);font-size:12px;transition:opacity .16s
+  }
+  .headshot:is(:hover,:focus-within):after{opacity:1}
+  .identity{gap:10px;min-width:0}
+  .identity input[type=text]{
+    flex:1;width:0;padding:2px 3px 4px;height:33px;min-width:48px;
+    font-size:18px;letter-spacing:.03em;background:none;border:1px solid transparent;
+    font-weight:700;-webkit-text-stroke:.015em
+  }
+  .identity input[type=text]:hover{border-bottom-color:var(--rule)}
+  .identity input[type=text]:focus{background:var(--well)}
+  .connect-row{gap:6px;font-size:12px;color:var(--quiet)}
+  .connect-row .check{margin:0;gap:5px;flex:none;font-size:13px;color:inherit;white-space:nowrap;min-height:32px}
+  .connect-row input[type=checkbox]{width:15px;height:15px;border-color:var(--quiet);background:none}
+  .connect-row:has(:checked){color:var(--team)}
+  .connect-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12ch}
+  .connect-row select{font-size:13px;width:140px;height:33px}
+  .row-tools{gap:2px;color:var(--quiet);font-size:13px;flex:none}
+  .row-tools button{height:32px;min-width:30px;padding-inline:6px;gap:5px}
+  .row-tools button .glyph{width:14px;height:14px}
+  .row-tools :is([data-do=later],[data-do=earlier]) .glyph{width:12px}
+  .row-tools [data-do=bench]{margin-left:5px}
+  .row-tools button:hover:enabled,.library-nav button:hover:enabled,.player-tools button:hover:enabled{
+    background-color:var(--wash);color:var(--team)
+  }
+  .quick-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,3cqi,22px);padding:0 5px 4px}
+  .quick-stat{min-width:0;color:var(--stat)}
+  .quick-stat>div{gap:1px;justify-content:space-between}
+  .quick-stat .glyph{width:16px;height:16px;margin-right:2px}
+  .quick-stat input[type=number]{
+    padding:0;flex:1;height:29px;font-size:19px;font-weight:700;border:0;background:none;color:var(--stat)
+  }
+  .quick-stat input[type=number]:last-child{font-size:15px;color:var(--sand)}
+  .quick-stat input[type=number]:is(:focus,:hover){background:var(--well)}
+  .quick-stat i:not(.glyph){font:500 14px Oracle;color:var(--quiet);opacity:.7}
+  .quick-stat .gauge{position:relative;height:5px;margin-top:3px}
+  .gauge span{
+    width:100%;height:100%;position:relative;
+    background:color-mix(in srgb,currentColor 19%,#171616);
+    mask-image:repeating-linear-gradient(90deg,black 0 calc(var(--unit) - 2px),transparent calc(var(--unit) - 2px) var(--unit))
+  }
+  .gauge span:before{content:'';position:absolute;inset:0;background:currentColor;right:calc(100% - var(--fill))}
+  .gauge input[type=range]{position:absolute;inset:-5px 0 auto;margin:0;height:18px;cursor:pointer;opacity:0;touch-action:pan-y}
+  .gauge input:disabled{cursor:default}
+  .gauge:has(input:enabled):hover span{transform:scaleY(1.5)}
+  .quick-stat .gauge input:focus-visible{opacity:.35}
+  .reserves{gap:6px;flex-wrap:wrap;margin-block:12px;font-size:14px;color:var(--quiet)}
+  .reserves b{font-size:13px;margin:0 6px}
+  .reserves button{min-width:0;max-width:100%;padding:8px 12px;background:var(--wash);color:var(--team)}
+  .reserves button:hover:enabled{background:var(--flash)}
+  .reserves .glyph{width:12px}
+  .reserves span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .standby{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:5px 0 20px;min-height:250px;background:radial-gradient(ellipse at 50% 35%,var(--wash),transparent 72%)
+  }
+  .standby b{font-size:19px;letter-spacing:.1em;margin:5px auto 16px;color:var(--sand)}
+  .standby .recruit,.actions .primary{
+    color:var(--ink);font-size:16px;min-height:42px;padding:9px 24px;
+    mask:var(--strip) center/100% 100% no-repeat;
+    background:var(--team) var(--grain) center/325px;background-blend-mode:multiply
+  }
+  .standby .recruit:hover:enabled{color:var(--ink);transform:rotate(-1deg) scale(1.02)}
+  .standby+.reserves{border-top:1px solid var(--edge);margin:0;padding:12px 0}
+  .no-result{text-align:center;padding:22px;color:var(--sand)}
+  .enemy-tools,.player-tools{
+    flex:none;border-top:1px solid var(--edge);padding-block:10px 14px;position:relative
+  }
+  .player-tools,.library-nav{gap:6px;flex-wrap:wrap;font-size:14px}
+  .player-tools button,.library-nav button,.batch-bar button,.enemy-tools button{
+    min-height:37px;font-size:14px;white-space:nowrap;padding-inline:10px;color:var(--sand)
+  }
+  .player-tools .glyph,.library-nav .glyph{width:16px}
+  .player-tools [data-do=characters]{color:var(--ochre);margin-left:auto}
+  .library-nav .recruit{margin-left:auto}
+  .library-nav .recruit,.player-tools .recruit{color:var(--team);background:var(--wash);padding-inline:15px}
+  .library-nav button[aria-pressed=true]{color:var(--team);box-shadow:inset 0 -2px currentColor}
+  .library-nav strong{font-size:14px}
+  .capture,.stored{gap:8px;margin-top:8px}
+  .enemy-tools :is(.capture,.stored) :is(input,select){height:36px;font-size:14px}
+  .enemy-tools :is(.capture,.stored,.encounter) button{
+    background:var(--patron-dust);padding-inline:13px;min-height:36px;color:var(--ochre);flex:none
+  }
+  .enemy-tools :is(.capture,.stored,.encounter) button:hover:enabled{background:var(--patron-tint)}
+  .encounter-list{max-height:clamp(56px,14dvh,130px)}
+  .encounter{font-size:14px;gap:6px;padding:9px 0;border-bottom:1px solid var(--edge)}
+  .encounter>div{flex:1;min-width:0}
+  .encounter b,.encounter span{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  .encounter span{font-size:12px;color:var(--quiet);margin-top:4px}
+  .enemy-tools button.summon{clip-path:var(--cut);background:var(--ochre);color:var(--ink)}
+  .enemy-tools button.summon:hover:enabled{background:var(--patron-bright)}
+  .enemy-tools :is(button[data-do=forget],button[data-do=drop-encounter]){padding-inline:7px;background:none;color:var(--foe)}
+  .batch-bar{gap:5px;padding:4px 3px 10px;color:var(--team);flex:none}
+  .batch-bar button{padding-inline:9px;background:var(--wash);color:var(--team)}
+  .batch-bar output{font-size:14px;font-weight:700;text-align:center;min-width:43px;margin-right:auto}
+  .batch-bar select{width:90px}
+  .batch-bar input[type=number]{width:56px}
+  .batch-bar button[data-do=bench-many]{margin-left:6px}
+  .batch-bar button:hover:enabled{color:var(--ink);background:var(--team)}
+  .message:not(:empty){flex:none;max-height:18dvh;overflow:auto;font-size:14px}
+  .actions{gap:22px;padding:12px var(--pad);color:var(--sand)}
+  .actions button{min-height:38px}
+  .draft-history{margin-right:auto;gap:4px;color:var(--quiet)}
+  .draft-history button{width:36px}
+  [data-do=draft-redo] .glyph{transform:scaleX(-1)}
+  .draft-history span{font-size:13px;margin-left:10px}
+  .actions .primary{background-color:var(--ochre);min-width:140px;min-height:44px;clip-path:none}
+  .actions .primary:hover:enabled{transform:translateY(-1px)}
+  .save-only{color:var(--ochre)}
+  @container(max-width:510px){
+    .quick-stat.three-digits input[type=number]{font:600 13px SGHR,Oracle}
+    .member{grid-template-columns:23px 53px minmax(0,1fr);--row-gap:8px;padding-right:3px}
+    label.headshot{height:73px}
+    .quick-stats{gap:10px;padding-inline:2px}
+    .quick-stat .glyph{width:14px;height:14px}
+    .quick-stat input[type=number]{font-size:16px}
+    .quick-stat input[type=number]:last-child{font-size:13px}
+    .identity{gap:5px}
+    .identity input[type=text]{font-size:16px}
+    .connect-row select{width:110px}
+    .connect-row span{max-width:8ch}
+    .team-head{gap:9px;margin-top:10px}
+    .team-head b{font-size:18px}
+    .row-tools button{min-width:28px}
+    .row-tools button .glyph{width:12px}
+    .player-tools button,.library-nav button{font-size:13px;padding-inline:7px}
+    .player-tools .recruit,.library-nav .recruit{padding-inline:10px}
+    .batch-bar button{padding-inline:7px}
+    .batch-bar select{width:74px}
+    .batch-bar input[type=number]{width:48px}
+  }
+  @container(max-width:425px){
+    .team-head{gap:7px;padding:4px 4px 4px 9px}
+    .team-head b{font-size:16px;gap:6px}
+    .team-head [data-do=batch]{padding:0 6px}
+    .squad-size button{width:32px}
+    .squad-size input[type=number]{width:34px}
+    .member{grid-template-columns:20px 43px minmax(0,1fr);padding:8px 3px;gap:4px 7px}
+    .position,.headshot{grid-row:1}
+    .position strong{font-size:14px}
+    label.headshot{height:49px}
+    .identity{flex-wrap:wrap;gap:2px}
+    .identity input[type=text]{padding-inline:2px}
+    .connect-row:has(:checked){order:1;flex:1 0 100%}
+    .connect-row select,.connect-row span{flex:1;max-width:none}
+    .connect-row .check{font-size:12px}
+    .row-tools{gap:1px}
+    .row-tools [data-do=bench]{margin-left:0}
+    .row-tools button{font-size:12px;min-width:29px;padding:0 4px;min-height:36px}
+    .row-tools :is([data-do=bench],[data-do=copy]) .glyph{display:none}
+    .quick-stats{grid-column:1/-1;padding-inline:4px;gap:12px}
+    .quick-stat input[type=number]{font-size:17px}
+    .quick-stat .glyph{margin:0}
+    .quick-stat>div{gap:0}
+    .player-tools,.library-nav{gap:3px;justify-content:space-between}
+    .player-tools [data-do=characters]{margin-left:0}
+    .player-tools button,.library-nav button{font-size:13px;gap:4px;padding-inline:5px}
+    .player-tools .recruit,.library-nav .recruit{padding-inline:6px}
+    .player-tools .glyph,.library-nav .glyph{width:13px}
+    .library-nav strong{font-size:12px}
+    .enemy-tools,.player-tools{padding-block:7px}
+    .enemy-tools .encounter button{padding-inline:8px}
+    .batch-bar{gap:3px;padding-inline:0}
+    .batch-bar button{font-size:13px;padding-inline:5px}
+    .batch-bar output{min-width:34px;font-size:12px}
+    .batch-bar input[type=number]{width:40px;padding:5px}
+    .batch-bar button[data-do=bench-many]{margin:0}
+    .standby{min-height:235px}
+    .standby b{font-size:17px}
+  }
+  @container(max-width:350px){
+    .team-head .filigree,.team-head [data-do=batch] .glyph{display:none}
+    .team-head b{margin-right:auto;font-size:15px}
+    .team-head [data-do=batch]{font-size:13px}
+    .connect-row:not(:has(:checked)) .check{font-size:11px;gap:3px}
+    .row-tools button{padding:0 3px;min-width:26px}
+    .quick-stats{gap:9px;padding-inline:0}
+    .quick-stat input[type=number]{font-size:15px}
+    .quick-stat input[type=number]:last-child{font-size:13px}
+    .quick-stat .glyph{width:11px;height:11px}
+    .quick-stat.three-digits .glyph{width:10px}
+    .quick-stat.three-digits input[type=number]{font-size:12px}
+    .player-tools button,.library-nav button{font-size:12px}
+    .player-tools .glyph,.library-nav .glyph{width:12px}
+    .player-tools:has([data-do=read-player]:not([hidden])){display:grid;grid-template-columns:1fr 1fr}
+    .library-nav :is([data-do=groups],[data-do=presets]) .glyph{display:none}
+    .batch-bar select{width:64px;padding-left:4px;padding-right:18px;font-size:13px}
+    .batch-bar button{font-size:12px;padding:0 4px}
+  }
+}
+@media(max-width:920px){
+  #sheet[data-kind=roster]{
+    --pad:15px;
+    .side-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;border-bottom:1px solid var(--rule)}
+    .side-tabs button{height:44px;font-size:15px;color:var(--quiet);--team:var(--ally)}
+    .side-tabs [data-tab="1"]{--team:var(--foe)}
+    .side-tabs [aria-pressed=true]{color:var(--team);box-shadow:inset 0 -2px currentColor}
+    .squads{display:flex}
+    .squad{flex:1}
+    .squads:before,form[data-view-side="0"] .squad[data-side="1"],form[data-view-side="1"] .squad[data-side="0"]{display:none}
+    .actions{gap:14px;padding-block:10px}
+    .draft-history span{display:none}
+  }
+}
+@media(max-width:540px){
+  #sheet[data-kind=roster]{
+    --pad:12px;
+    form{height:100%}
+    .member-search{width:134px;min-width:0;padding:0 5px 0 8px;gap:5px}
+    .member-search input[type=search]{height:33px;font-size:13px}
+    .member-search button{width:19px}
+    .actions{font-size:14px;gap:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+    .actions .primary{min-width:0;min-height:40px;padding:7px 15px;font-size:14px}
+    .draft-history{gap:1px}
+    .draft-history button{width:30px}
+    .save-only{font-size:13px}
+  }
+}
+@media(max-width:365px){
+  #sheet[data-kind=roster]{
+    --pad:9px;
+    .actions{gap:9px}
+    .actions .primary{padding-inline:11px}
+    .actions .primary .glyph{display:none}
+  }
+}
+@media(max-height:770px) and (min-width:541px){
+  #sheet[data-kind=roster]{
+    .actions{padding-block:7px}
+    .team-head{margin-top:9px;padding-block:4px}
+    .member{padding-block:8px;row-gap:3px}
+    @container(min-width:426px){label.headshot{height:74px}}
+    .player-tools,.enemy-tools{padding-block:8px}
+    .standby{min-height:220px}
+  }
+}
+@media(max-height:560px){
+  #sheet[data-kind=roster]{
+    .actions{padding-block:3px}
+    .side-tabs button{height:34px}
+    .dialog-body{overflow:auto}
+    .squads{flex:none;min-height:0}
+    .team-scroll{flex:none}
+    .standby{min-height:210px}
+    .message{position:sticky;bottom:0}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  #sheet[data-kind=roster] .gauge span{transition:transform .15s ease}
+  #sheet[data-kind=roster] .gauge:not(:active) span:before{transition:right .16s ease}
+}
