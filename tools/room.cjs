@@ -128,6 +128,6 @@ if (require.main===module) {
   if (!Array.isArray(iceServers)) throw Error('ICE_SERVERS 应为 JSON 数组');
   createRoomServer({publicUrl:base.origin,iceServers}).listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
     console.log('异锁之心 · 联机服务已开启\n主持人   http://127.0.0.1:'+port+'/\n玩家入口 '+base.origin+
-      '/\n打开战役桌面，点齿轮 → 联机房间。按 Ctrl+C 关闭服务。');
+      '/\n打开战役桌面，点左上角「联机房间」。按 Ctrl+C 关闭服务。');
   });
 }

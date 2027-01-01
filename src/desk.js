@@ -1212,6 +1212,7 @@
     characterButton.disabled = false;
     draw();
     if (room.guest) room.initGuest();
+    else if (!table.room) room.update();
     if (location.hash === '#host' && !desk.hidden) roster();
     if (!reducedMotion.matches) (window.requestIdleCallback || setTimeout)(prepareBoonMask);
     tick();

@@ -87,8 +87,10 @@ async function verify(browser) {
     await p.setViewportSize({width,height});
     const fits = await p.evaluate(() => {
       const box = sel => document.querySelector(sel).getBoundingClientRect();
-      const bar = box('.toolbar'), heat = box('#heat'), picker = box('.patron-picker');
+      const bar = box('.toolbar'), heat = box('#heat'), picker = box('.patron-picker'), room = box('#roomBadge');
       return picker.left > box('.logotype').right && picker.right < bar.left && bar.right <= innerWidth &&
+        room.width > 0 && room.left >= 0 && room.right < heat.left &&
+        (room.left > picker.right || room.top > picker.bottom) &&
         (picker.bottom < heat.top || picker.right < heat.left) &&
         (bar.bottom < heat.top || bar.left > heat.right) &&
         box('#statsToggle').right <= box('#workshop').left && box('#workshop').right <= box('#gear').left &&
