@@ -244,6 +244,14 @@
   const actorAt = (key,n) => (key === 'player' ? table.players : table.enemies)[n];
   const onStage = () => table.playerCount + (table.battle ? table.enemyCount : 0);
   const visiblePlayers = () => table.players.slice(0,table.playerCount);
+  function enemyHealth(p) {
+    if (!p.hasHealth) return '';
+    const [now,max]=p.values[0];
+    return `<div class="enemy-health" role="meter" aria-label="生命 ${now}/${max}"
+      aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${now}" style="--hp:${100*now/max}%">
+      <span>${glyph('heart')}<strong>${now}</strong><small>/${max}</small></span>
+      <i></i></div>`;
+  }
   function closeAdjust() {
     const stat = $('#scene .adjusting');
     if (!stat) return;
@@ -275,8 +283,7 @@
       const n = isPlayer ? j : j-players.length;
       const selected = isPlayer && table.selected === n;
       const who = isPlayer ? '玩家' : '敌人';
-      const stats = resources(key).map(([icon,name,color],i) => {
-        if (room.guest && !isPlayer) return '';
+      const stats = room.guest && !isPlayer ? enemyHealth(p) : resources(key).map(([icon,name,color],i) => {
         if (p.adversary && i !== 0 && i !== 2) return '';
         const [current,max] = p.values[i];
         return `<div class="stat${max > 9 && current > 9 ? ' wide' : ''}" style="--stat:${color}" data-index="${i}">
@@ -989,7 +996,7 @@
     const logo = new Image();
     logo.onload = () => {
       characterButton.hidden = false;
-      for (const el of modal.querySelectorAll('.room-bond,.bring-sheet,.room-studio')) el.hidden=false;
+      for (const el of modal.querySelectorAll('.bring-sheet')) el.hidden=false;
       const button = $('.player-tools [data-do=characters]');
       if (button) button.hidden = false;
       for (const row of modal.querySelectorAll('.connect-row')) row.hidden = false;
@@ -1182,7 +1189,7 @@
         stat?.classList.add('adjusting');
         stat?.querySelector('.amount').setAttribute('aria-expanded','true');
       }
-      if (first) requestAnimationFrame(focusPlayer);
+      if (first || prev.battle!==next.battle) requestAnimationFrame(!first && next.battle?focusBattle:focusPlayer);
     }
     drawHeat();
     drawClocks();
@@ -1194,7 +1201,7 @@
       busy:()=>modal.open && ['roster','actor'].includes(modal.dataset.kind),
       editingSheet:()=>studio.open
     });
-    showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,check,nameInput,characterButton,openStudio,backup,
+    showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,nameInput,characterButton,studio,openStudio,backup,
       canSave:()=>db && !storageError});
     if (room.guest) {
       table=Campaign.fresh();

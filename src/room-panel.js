@@ -1,4 +1,4 @@
-function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStudio,characterButton,backup,canSave}) {
+function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStudio,characterButton,backup,canSave}) {
   const button=desk.querySelector('#roomBadge');
   const menu=desk.querySelector('#options [data-do=room]');
   const mark=glyph('broadcast');
@@ -152,20 +152,129 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       } catch (error) { form.querySelector('.message').textContent=error.message; }
     };
   }
+  function cardChoice(applying,bound) {
+    return `<div class="bring-sheet" hidden>
+      <div class="room-card-head"><h3>本团人物卡</h3>
+        ${btn('characters','打开车卡器',glyph('dossier')+'车卡器','room-studio')}
+      </div>
+      ${applying?`<div class="room-modes" role="group" aria-label="人物卡来源">
+        ${btn('assign','由主持分配',glyph('people-fill')+'主持分配','','aria-pressed="true"')}
+        ${btn('pick','选择本机人物卡',glyph('cards')+'自选人物卡','','aria-pressed="false"')}
+      </div>`:`<div class="room-bond">
+        <span>${bound?esc(room.user.link.name):'未关联本机存档'}</span>
+        ${btn('pick','选择本机人物卡',bound?'更换人物卡':'关联人物卡','','aria-expanded="false"')}
+        ${bound?btn('unbind','取消关联','解除'):''}</div>`}
+      <fieldset class="room-picker" disabled hidden>
+        <select name="sheetId" aria-label="本团人物卡" ${applying?'required':''}></select>
+        <div class="room-card-preview" role="status"></div>
+        ${applying?'<p class="room-note">入座后，资源变化会写回这份存档。</p>':''}
+        ${applying?'':btn('bind','确认关联这张人物卡','确认关联')}
+      </fieldset>
+    </div>`;
+  }
+  function setupCards(form,applying,bound) {
+    const box=form.querySelector('.bring-sheet');
+    if (!box) return;
+    box.hidden=characterButton.hidden;
+    const picker=box.querySelector('.room-picker'), select=form.elements.sheetId;
+    const preview=box.querySelector('.room-card-preview');
+    const pick=box.querySelector('[data-do=pick]'), assign=box.querySelector('[data-do=assign]');
+    const action=applying?form.querySelector('[type=submit]'):box.querySelector('[data-do=bind]');
+    const error=form.querySelector('.message');
+    let revision=0;
+    const current=n=>form.isConnected && active() && revision===n;
+    async function inspect() {
+      const n=++revision;
+      action.disabled=true;
+      error.textContent='';
+      preview.textContent=select.value?'读取人物卡…':'';
+      if (!select.value) return;
+      try {
+        const p=await room.readCard(select.value);
+        if (!current(n)) return;
+        const stats=p.values.map(([v,max],i)=>{
+          const [icon,name,color]=Campaign.ratings[i];
+          return `<span title="${name}" aria-label="${name} ${v}/${max}" style="color:${color}">${glyph(icon)}${v}<small>/${max}</small></span>`;
+        }).join('');
+        preview.innerHTML=`<div class="room-portrait">${p.art?'<img alt="">':glyph('dossier')}</div>
+          <div><b>${esc(p.name)}</b><div class="room-card-stats">${stats}</div></div>`;
+        if (p.art) preview.querySelector('img').src=p.art;
+        action.disabled=false;
+      } catch (err) { if (current(n)) preview.textContent=err.message; }
+    }
+    async function refresh() {
+      const n=++revision;
+      const previous=select.value || (bound?room.user.link.id:'');
+      action.disabled=select.disabled=true;
+      preview.textContent=error.textContent='';
+      select.replaceChildren(new Option('读取本机存档…',''));
+      try {
+        const {saves,activeId}=await room.listCards();
+        if (!current(n)) return;
+        select.replaceChildren(new Option(saves.length?'选择本机存档':'请先在车卡器创建或导入人物卡',''));
+        for (const {id,name,saveName} of saves) {
+          const label=(name || '未命名')+' · '+saveName+(id===activeId?'（当前）':'');
+          select.add(new Option(label,id));
+        }
+        select.disabled=!saves.length;
+        const index=previous?saves.findIndex(save=>save.id===previous):saves.length===1?0:-1;
+        select.selectedIndex=index+1;
+        await inspect();
+      } catch (err) {
+        if (!current(n)) return;
+        select.replaceChildren(new Option('未能读取存档',''));
+        preview.textContent=err.message;
+      }
+    }
+    function choose(local) {
+      if (local===!picker.hidden) {
+        if (local && select.disabled) refresh();
+        return;
+      }
+      revision++;
+      error.textContent='';
+      picker.hidden=picker.disabled=!local;
+      if (applying) {
+        pick.setAttribute('aria-pressed',String(local));
+        assign.setAttribute('aria-pressed',String(!local));
+      } else pick.setAttribute('aria-expanded',String(local));
+      if (local) refresh();
+      else action.disabled=false;
+    }
+    pick.onclick=()=>choose(applying || picker.hidden);
+    if (assign) assign.onclick=()=>choose(false);
+    select.onchange=inspect;
+    box.querySelector('.room-studio').onclick=()=>{
+      openStudio();
+      studio.addEventListener('close',()=>{
+        if (form.isConnected && active() && !picker.hidden) refresh();
+      },{once:true});
+    };
+    if (!applying) {
+      action.onclick=async()=>{
+        action.disabled=select.disabled=true;
+        try { await room.bind(select.value); }
+        catch (err) { error.textContent=err.message; }
+        finally { action.disabled=select.disabled=false; }
+      };
+      const unbind=box.querySelector('[data-do=unbind]');
+      if (unbind) unbind.onclick=room.unbind;
+    }
+  }
+  // 热度和战损随时会更新，不重建玩家正在填写的选卡面板。
+  let guestView;
+  const guestViewKey=()=>JSON.stringify([room.status,room.name,room.mine,room.own()?.name,room.binding,room.user?.link?.binding]);
   function join() {
+    guestView=guestViewKey();
     const applying=['identify','removed'].includes(room.status);
     const mine=room.own();
     const bound=room.user?.link && room.user.link.binding===room.binding;
     const live=room.status==='online';
-    const studio=btn('characters','打开车卡器',glyph('dossier')+' 车卡器','room-studio','hidden');
-    const content=applying?nameInput(room.user?.name || '','你的称呼')+
-      '<div class="bring-sheet" hidden>'+check('bring','同步本机车卡',false)+studio+'</div>':
+    const content=applying?nameInput(room.user?.name || '','你的称呼')+cardChoice(true,false):
       `<div class="room-presence"><i class="seat-dot ${live?'lit':''}"></i>
         <b>${esc(mine?.name || room.user?.application?.name || '玩家')}</b>
         <span>${live?(mine?'已入座':'候补'):room.mine?'只读':labels[room.status] || '正在连接'}</span></div>`+
-      (live && mine?`<div class="room-bond" hidden>${bound?esc(room.user.link.name):'本机车卡'}
-        ${btn('bind','同步当前车卡',bound?'重新关联':'关联当前车卡')}
-        ${bound?btn('unbind','取消关联','解除'):''}</div>`:'')+
+      (live && mine?cardChoice(false,bound):'')+
       (!live && room.mine?'<p class="room-note">你正在查看上次同步的桌面。重连后自动更新。</p>':'')+
       (room.status==='pending'?'<p class="room-note">主持人确认座位后，你会自动进入桌面。</p>':'')+
       (room.status==='offline'?'<p class="room-note">'+service()+'</p>':'');
@@ -175,24 +284,18 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       if (!applying) return;
       const submit=form.querySelector('[type=submit]');
       submit.disabled=true;
-      room.apply(v.name.trim(),!!v.bring).catch(error=>{
+      const local=!form.querySelector('.room-picker').disabled;
+      const choices=form.querySelectorAll('.bring-sheet button,.bring-sheet select');
+      for (const el of choices) el.disabled=true;
+      room.apply(v.name.trim(),local?v.sheetId || '':false).catch(error=>{
         submit.disabled=false;
+        for (const el of choices) el.disabled=false;
         form.querySelector('.message').textContent=error.message;
       });
       return false;
     },null,'room');
     if (!applying) form.querySelector('.cancel').hidden=true;
-    const reveal=()=>{
-      if (characterButton.hidden) return;
-      for (const el of form.querySelectorAll('.room-bond,.bring-sheet,.room-studio')) el.hidden=false;
-    };
-    reveal();
-    const open=form.querySelector('.room-studio');
-    if (open) open.onclick=openStudio;
-    const bind=form.querySelector('[data-do=bind]');
-    if (bind) bind.onclick=()=>room.bind().catch(error=>form.querySelector('.message').textContent=error.message);
-    const unbind=form.querySelector('[data-do=unbind]');
-    if (unbind) unbind.onclick=room.unbind;
+    setupCards(form,applying,bound);
     if (applying) form.elements.name.focus();
   }
   function badgeText(t,waiting) {
@@ -243,7 +346,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
     const was=last;
     last=room.status;
     if (guest && live && was!=='online' && active()) modal.close();
-    else if (active() || guest && !room.mine && room.status!==was && !modal.open) show();
+    else if (active() && (!guest || guestView!==guestViewKey()) || guest && !room.mine && room.status!==was && !modal.open) show();
   };
   return show;
 }

@@ -2783,7 +2783,7 @@ input[type='range']::-moz-range-thumb {
 .room-code[aria-expanded=true] img{width:min(288px,72vw)}
 .room-queue,.room-members{display:grid;gap:6px}
 .room-queue+.room-invite,.room-invite+.room-members,.bring-sheet,.room-bond{padding-top:18px;border-top:1px solid var(--rule)}
-.room-presence,.room-bond,.bring-sheet{display:flex;align-items:center;gap:12px}
+.room-presence,.room-bond,.room-card-head{display:flex;align-items:center;gap:12px}
 .seat-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) 65px;gap:14px;align-items:center;min-height:42px}
 .seat-row+.seat-row{border-top:1px solid var(--rule);padding-top:6px}
 .seat-row b,.seat-row span,.room-presence b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
@@ -2797,11 +2797,34 @@ input[type='range']::-moz-range-thumb {
 .seat-row [data-revoke]:hover{color:#ffab8a!important}
 .seat-dot{display:inline-block;width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--brass);margin:0 9px 1px 2px}
 .seat-dot.lit{background:var(--patina);border-color:var(--patina);box-shadow:0 0 9px #81cfb878}
-#sheet .bring-sheet label{margin:0;cursor:pointer}
-.room-bond{overflow-wrap:anywhere;font-size:14px;flex-wrap:wrap}
+.room-card-head{justify-content:space-between;margin-bottom:9px}
+.bring-sheet{padding-top:12px}
+.room-bond{overflow-wrap:anywhere;font-size:14px;flex-wrap:wrap;padding-top:6px}
+.room-bond span{flex:1;min-width:0;color:var(--sand)}
 .room-bond button:first-of-type{margin-left:auto}
 .room-bond button,#sheet .room-studio{color:var(--ochre);min-height:36px;white-space:nowrap;font-size:14px}
+#sheet .room-picker{border:0;padding:0;margin:14px 0 0;min-width:0}
+#sheet .room-picker select{min-width:0;display:block;margin:0;text-overflow:ellipsis;font-size:15px;min-height:44px}
+#sheet[data-kind=room] .room-picker .room-note{margin:8px 0 0}
+.room-card-preview:not(:has(.room-card-stats))+.room-note{display:none}
+#sheet .room-picker [data-do=bind]{margin:10px 0 0 auto;min-height:38px;color:var(--ochre);background:var(--patron-tint);padding:6px 15px}
+.room-card-preview{display:flex;align-items:center;gap:15px;color:var(--sand);font-size:14px}
+.room-card-preview:not(:empty){margin-top:12px;padding:10px 12px;background:var(--patron-dust);border-left:2px solid var(--brass)}
+.room-card-preview>div:last-child{min-width:0;flex:1}
+.room-card-preview b{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--ivory);font-size:16px}
+.room-portrait{flex:none;display:grid;place-items:center;width:46px;height:54px;color:var(--brass);font-size:23px;background:var(--well);clip-path:var(--cut)}
+.room-portrait img{width:100%;height:54px;object-fit:cover}
+.room-card-stats,.room-card-stats span{display:flex;align-items:center;gap:3px}
+.room-card-stats{margin-top:6px;font:700 16px Pulp,Oracle;gap:6px 16px;flex-wrap:wrap}
+.room-card-stats small{font:600 12px Oracle;color:var(--sand)}
+.room-card-stats .glyph{font-size:12px}
 @media(max-width:500px){
+  .room-card-stats{font-size:14px;gap:5px 10px}
+  .room-card-stats span{gap:2px}
+  .room-card-stats small{font-size:11px}
+  .room-card-preview{gap:10px}
+  .room-card-preview:not(:empty){padding:8px}
+  .room-portrait,.room-portrait img{width:38px;height:50px}
   #sheet[data-kind=room]{--gutter:18px}
   #sheet[data-kind=room] .dialog-top{min-height:86px;padding-block:13px}
   #sheet[data-kind=room] .dialog-top h2{font-size:22px}
@@ -2817,6 +2840,8 @@ input[type='range']::-moz-range-thumb {
   #sheet[data-kind=room] .actions .primary{min-width:76px;padding-inline:1em}
 }
 @media(max-width:365px){
+  .room-card-stats{display:grid;grid-template-columns:1fr 1fr}
+  #sheet .room-modes button{font-size:14px;gap:.3em}
   #sheet[data-kind=room]{--gutter:13px}
   .room-invite{gap:11px;grid-template-columns:minmax(0,1fr) 104px}
   .room-code img{width:86px}
@@ -2839,7 +2864,13 @@ input[type='range']::-moz-range-thumb {
 #desk.guest .actor:not(.mine) .stats,#desk.spectator .mine .stats{pointer-events:none;cursor:default}
 #desk.guest .actor:not(.mine) .adjust-tools,#desk.spectator .mine .adjust-tools{display:none}
 #desk.spectator [data-do=use]{pointer-events:none;opacity:.32}
-#desk.guest .enemy .actor-name{bottom:5%}
+#desk.guest .enemy .stats{grid-template-columns:minmax(0,1fr);padding:0 7%;bottom:8%}
+.enemy-health{color:#ff7869;font-size:clamp(14px,14cqw,27px);text-shadow:0 2px 3px #080506}
+.enemy-health span{display:flex;justify-content:center;align-items:center;gap:.18em}
+.enemy-health .glyph{width:.88em;height:.88em}
+.enemy-health small{color:#f7dfc5;font:600 .68em Oracle;align-self:end}
+.enemy-health i{display:block;height:clamp(4px,3.5cqw,7px);margin:.3em auto 0;background:linear-gradient(90deg,currentColor var(--hp),#51302d var(--hp));transform:skew(-18deg)}
+.enemy-health[aria-valuenow="0"]{color:#bd998b}
 #desk.guest .mine .ribbon{color:var(--ivory)}
 
 </style>
@@ -9015,12 +9046,12 @@ const RoomState = (() => {
       throw Error('请检查车卡数值和立绘大小');
     return {name:p.name,art:p.art,values:p.values};
   }
-  // 仅投影已上桌的信息。敌人的战损、特性和候补，主持人库、本地绑定、房间凭据都不进入公开快照。
+  // 敌人只公开出场立绘和生命，其他资源、特性与候补留在主持端。
   function project(t) {
     return {
       heat:t.heat, battle:t.battle,
       players:t.players.slice(0,t.playerCount).map(p=>({...portrait(p),values:p.values,seat:p.seat})),
-      enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(portrait):[],
+      enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(p=>({...portrait(p),hp:[...p.values[0]]})):[],
       environments:t.environments.map(c=>pick(c,['name','description'])),
       relations:t.relations.map(r=>pick(r,['name','icon','value','limit','hostile'])),
       clocks:t.clocks.map(c=>pick(c,['name','timed','end','left','total','marks','raise','completed'])),
@@ -9034,7 +9065,12 @@ const RoomState = (() => {
     t.selected=Math.max(0,t.players.findIndex(p=>p.seat===mine));
     t.battle=view.battle;
     if (view.battle) {
-      t.enemies=view.enemies.map(p=>({...portrait(p),values:Campaign.actor(true,0).values}));
+      t.enemies=view.enemies.map(p=>{
+        const values=Campaign.actor(true,0).values;
+        const hasHealth=Array.isArray(p.hp) && p.hp.length===2;
+        if (hasHealth) values[0]=p.hp;
+        return {...portrait(p),values,hasHealth};
+      });
       t.enemyCount=t.enemies.length;
     }
     Object.assign(t,pick(view,['heat','relations','clocks','hand']));
@@ -9351,9 +9387,17 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     }
   }
   function proposal(p) {
+    const player=character(p);
     user.proposed={id:p.link.id,name:p.link.name,binding:token(),last:p.values};
-    return {player:character(p),binding:user.proposed.binding};
+    return {player,binding:user.proposed.binding};
   }
+  state.listCards=()=>links.request('list');
+  state.readCard=async id=>{
+    if (typeof id!=='string' || !id) throw Error('请选择本团使用的人物卡');
+    const p=await links.read(id);
+    character(p);
+    return p;
+  };
   // 车卡器有延迟自动保存。先走存档桥的串行写入队列，确认本机已落盘再发布。
   async function commitSheet(p) {
     const reply=await links.request('sync',{id:p.link.id});
@@ -9362,16 +9406,18 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
   async function apply(name,sheet) {
     if (!text(name)) throw Error('请填写称呼');
     const data={type:'apply',name};
-    if (sheet) {
-      const p=await links.read(typeof sheet==='string'?sheet:undefined);
-      Object.assign(data,proposal(p));
+    if (sheet!==false && sheet!=null) {
+      const p=await state.readCard(sheet);
       await commitSheet(p);
-      sheet=p.link.id;
+      Object.assign(data,proposal(p));
+    } else {
+      delete user.proposed;
     }
     user.name=name;
     user.application={name,sheet};
     remember();
-    channel?.send(data);
+    if (!channel) throw Error('联机中断，恢复后将自动申请入座');
+    channel.send(data);
   }
   state.apply=apply;
   state.own=()=>state.mine && table()?.players.find(p=>p.seat===state.mine);
@@ -9380,13 +9426,13 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     if (!state.canPlay()) return toast('当前桌面只读');
     channel.send({...msg,seat:state.mine,handKey});
   };
-  state.bind=async()=>{
+  state.bind=async id=>{
     if (!state.canPlay()) throw Error('请先入座');
     const before=state.own().values;
-    const p=await links.read();
-    if (!confirm('将「'+p.name+'」的姓名、立绘和资源同步至当前角色，并将战役资源写回这份本机车卡？')) return;
-    const data=proposal(p);
+    const p=await state.readCard(id);
+    if (!confirm('本团改用「'+p.name+' · '+p.link.name+'」？姓名、立绘和资源将同步至桌面，资源变化会写回这份存档。')) return;
     await commitSheet(p);
+    const data=proposal(p);
     remember();
     state.send({type:'sheet',before,values:p.values,...data});
   };
@@ -9448,7 +9494,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
   return state;
 }
 
-function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStudio,characterButton,backup,canSave}) {
+function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStudio,characterButton,backup,canSave}) {
   const button=desk.querySelector('#roomBadge');
   const menu=desk.querySelector('#options [data-do=room]');
   const mark=glyph('broadcast');
@@ -9602,20 +9648,129 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       } catch (error) { form.querySelector('.message').textContent=error.message; }
     };
   }
+  function cardChoice(applying,bound) {
+    return `<div class="bring-sheet" hidden>
+      <div class="room-card-head"><h3>本团人物卡</h3>
+        ${btn('characters','打开车卡器',glyph('dossier')+'车卡器','room-studio')}
+      </div>
+      ${applying?`<div class="room-modes" role="group" aria-label="人物卡来源">
+        ${btn('assign','由主持分配',glyph('people-fill')+'主持分配','','aria-pressed="true"')}
+        ${btn('pick','选择本机人物卡',glyph('cards')+'自选人物卡','','aria-pressed="false"')}
+      </div>`:`<div class="room-bond">
+        <span>${bound?esc(room.user.link.name):'未关联本机存档'}</span>
+        ${btn('pick','选择本机人物卡',bound?'更换人物卡':'关联人物卡','','aria-expanded="false"')}
+        ${bound?btn('unbind','取消关联','解除'):''}</div>`}
+      <fieldset class="room-picker" disabled hidden>
+        <select name="sheetId" aria-label="本团人物卡" ${applying?'required':''}></select>
+        <div class="room-card-preview" role="status"></div>
+        ${applying?'<p class="room-note">入座后，资源变化会写回这份存档。</p>':''}
+        ${applying?'':btn('bind','确认关联这张人物卡','确认关联')}
+      </fieldset>
+    </div>`;
+  }
+  function setupCards(form,applying,bound) {
+    const box=form.querySelector('.bring-sheet');
+    if (!box) return;
+    box.hidden=characterButton.hidden;
+    const picker=box.querySelector('.room-picker'), select=form.elements.sheetId;
+    const preview=box.querySelector('.room-card-preview');
+    const pick=box.querySelector('[data-do=pick]'), assign=box.querySelector('[data-do=assign]');
+    const action=applying?form.querySelector('[type=submit]'):box.querySelector('[data-do=bind]');
+    const error=form.querySelector('.message');
+    let revision=0;
+    const current=n=>form.isConnected && active() && revision===n;
+    async function inspect() {
+      const n=++revision;
+      action.disabled=true;
+      error.textContent='';
+      preview.textContent=select.value?'读取人物卡…':'';
+      if (!select.value) return;
+      try {
+        const p=await room.readCard(select.value);
+        if (!current(n)) return;
+        const stats=p.values.map(([v,max],i)=>{
+          const [icon,name,color]=Campaign.ratings[i];
+          return `<span title="${name}" aria-label="${name} ${v}/${max}" style="color:${color}">${glyph(icon)}${v}<small>/${max}</small></span>`;
+        }).join('');
+        preview.innerHTML=`<div class="room-portrait">${p.art?'<img alt="">':glyph('dossier')}</div>
+          <div><b>${esc(p.name)}</b><div class="room-card-stats">${stats}</div></div>`;
+        if (p.art) preview.querySelector('img').src=p.art;
+        action.disabled=false;
+      } catch (err) { if (current(n)) preview.textContent=err.message; }
+    }
+    async function refresh() {
+      const n=++revision;
+      const previous=select.value || (bound?room.user.link.id:'');
+      action.disabled=select.disabled=true;
+      preview.textContent=error.textContent='';
+      select.replaceChildren(new Option('读取本机存档…',''));
+      try {
+        const {saves,activeId}=await room.listCards();
+        if (!current(n)) return;
+        select.replaceChildren(new Option(saves.length?'选择本机存档':'请先在车卡器创建或导入人物卡',''));
+        for (const {id,name,saveName} of saves) {
+          const label=(name || '未命名')+' · '+saveName+(id===activeId?'（当前）':'');
+          select.add(new Option(label,id));
+        }
+        select.disabled=!saves.length;
+        const index=previous?saves.findIndex(save=>save.id===previous):saves.length===1?0:-1;
+        select.selectedIndex=index+1;
+        await inspect();
+      } catch (err) {
+        if (!current(n)) return;
+        select.replaceChildren(new Option('未能读取存档',''));
+        preview.textContent=err.message;
+      }
+    }
+    function choose(local) {
+      if (local===!picker.hidden) {
+        if (local && select.disabled) refresh();
+        return;
+      }
+      revision++;
+      error.textContent='';
+      picker.hidden=picker.disabled=!local;
+      if (applying) {
+        pick.setAttribute('aria-pressed',String(local));
+        assign.setAttribute('aria-pressed',String(!local));
+      } else pick.setAttribute('aria-expanded',String(local));
+      if (local) refresh();
+      else action.disabled=false;
+    }
+    pick.onclick=()=>choose(applying || picker.hidden);
+    if (assign) assign.onclick=()=>choose(false);
+    select.onchange=inspect;
+    box.querySelector('.room-studio').onclick=()=>{
+      openStudio();
+      studio.addEventListener('close',()=>{
+        if (form.isConnected && active() && !picker.hidden) refresh();
+      },{once:true});
+    };
+    if (!applying) {
+      action.onclick=async()=>{
+        action.disabled=select.disabled=true;
+        try { await room.bind(select.value); }
+        catch (err) { error.textContent=err.message; }
+        finally { action.disabled=select.disabled=false; }
+      };
+      const unbind=box.querySelector('[data-do=unbind]');
+      if (unbind) unbind.onclick=room.unbind;
+    }
+  }
+  // 热度和战损随时会更新，不重建玩家正在填写的选卡面板。
+  let guestView;
+  const guestViewKey=()=>JSON.stringify([room.status,room.name,room.mine,room.own()?.name,room.binding,room.user?.link?.binding]);
   function join() {
+    guestView=guestViewKey();
     const applying=['identify','removed'].includes(room.status);
     const mine=room.own();
     const bound=room.user?.link && room.user.link.binding===room.binding;
     const live=room.status==='online';
-    const studio=btn('characters','打开车卡器',glyph('dossier')+' 车卡器','room-studio','hidden');
-    const content=applying?nameInput(room.user?.name || '','你的称呼')+
-      '<div class="bring-sheet" hidden>'+check('bring','同步本机车卡',false)+studio+'</div>':
+    const content=applying?nameInput(room.user?.name || '','你的称呼')+cardChoice(true,false):
       `<div class="room-presence"><i class="seat-dot ${live?'lit':''}"></i>
         <b>${esc(mine?.name || room.user?.application?.name || '玩家')}</b>
         <span>${live?(mine?'已入座':'候补'):room.mine?'只读':labels[room.status] || '正在连接'}</span></div>`+
-      (live && mine?`<div class="room-bond" hidden>${bound?esc(room.user.link.name):'本机车卡'}
-        ${btn('bind','同步当前车卡',bound?'重新关联':'关联当前车卡')}
-        ${bound?btn('unbind','取消关联','解除'):''}</div>`:'')+
+      (live && mine?cardChoice(false,bound):'')+
       (!live && room.mine?'<p class="room-note">你正在查看上次同步的桌面。重连后自动更新。</p>':'')+
       (room.status==='pending'?'<p class="room-note">主持人确认座位后，你会自动进入桌面。</p>':'')+
       (room.status==='offline'?'<p class="room-note">'+service()+'</p>':'');
@@ -9625,24 +9780,18 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       if (!applying) return;
       const submit=form.querySelector('[type=submit]');
       submit.disabled=true;
-      room.apply(v.name.trim(),!!v.bring).catch(error=>{
+      const local=!form.querySelector('.room-picker').disabled;
+      const choices=form.querySelectorAll('.bring-sheet button,.bring-sheet select');
+      for (const el of choices) el.disabled=true;
+      room.apply(v.name.trim(),local?v.sheetId || '':false).catch(error=>{
         submit.disabled=false;
+        for (const el of choices) el.disabled=false;
         form.querySelector('.message').textContent=error.message;
       });
       return false;
     },null,'room');
     if (!applying) form.querySelector('.cancel').hidden=true;
-    const reveal=()=>{
-      if (characterButton.hidden) return;
-      for (const el of form.querySelectorAll('.room-bond,.bring-sheet,.room-studio')) el.hidden=false;
-    };
-    reveal();
-    const open=form.querySelector('.room-studio');
-    if (open) open.onclick=openStudio;
-    const bind=form.querySelector('[data-do=bind]');
-    if (bind) bind.onclick=()=>room.bind().catch(error=>form.querySelector('.message').textContent=error.message);
-    const unbind=form.querySelector('[data-do=unbind]');
-    if (unbind) unbind.onclick=room.unbind;
+    setupCards(form,applying,bound);
     if (applying) form.elements.name.focus();
   }
   function badgeText(t,waiting) {
@@ -9693,7 +9842,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
     const was=last;
     last=room.status;
     if (guest && live && was!=='online' && active()) modal.close();
-    else if (active() || guest && !room.mine && room.status!==was && !modal.open) show();
+    else if (active() && (!guest || guestView!==guestViewKey()) || guest && !room.mine && room.status!==was && !modal.open) show();
   };
   return show;
 }
@@ -9944,6 +10093,14 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
   const actorAt = (key,n) => (key === 'player' ? table.players : table.enemies)[n];
   const onStage = () => table.playerCount + (table.battle ? table.enemyCount : 0);
   const visiblePlayers = () => table.players.slice(0,table.playerCount);
+  function enemyHealth(p) {
+    if (!p.hasHealth) return '';
+    const [now,max]=p.values[0];
+    return `<div class="enemy-health" role="meter" aria-label="生命 ${now}/${max}"
+      aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${now}" style="--hp:${100*now/max}%">
+      <span>${glyph('heart')}<strong>${now}</strong><small>/${max}</small></span>
+      <i></i></div>`;
+  }
   function closeAdjust() {
     const stat = $('#scene .adjusting');
     if (!stat) return;
@@ -9975,8 +10132,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       const n = isPlayer ? j : j-players.length;
       const selected = isPlayer && table.selected === n;
       const who = isPlayer ? '玩家' : '敌人';
-      const stats = resources(key).map(([icon,name,color],i) => {
-        if (room.guest && !isPlayer) return '';
+      const stats = room.guest && !isPlayer ? enemyHealth(p) : resources(key).map(([icon,name,color],i) => {
         if (p.adversary && i !== 0 && i !== 2) return '';
         const [current,max] = p.values[i];
         return `<div class="stat${max > 9 && current > 9 ? ' wide' : ''}" style="--stat:${color}" data-index="${i}">
@@ -10689,7 +10845,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
     const logo = new Image();
     logo.onload = () => {
       characterButton.hidden = false;
-      for (const el of modal.querySelectorAll('.room-bond,.bring-sheet,.room-studio')) el.hidden=false;
+      for (const el of modal.querySelectorAll('.bring-sheet')) el.hidden=false;
       const button = $('.player-tools [data-do=characters]');
       if (button) button.hidden = false;
       for (const row of modal.querySelectorAll('.connect-row')) row.hidden = false;
@@ -10882,7 +11038,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
         stat?.classList.add('adjusting');
         stat?.querySelector('.amount').setAttribute('aria-expanded','true');
       }
-      if (first) requestAnimationFrame(focusPlayer);
+      if (first || prev.battle!==next.battle) requestAnimationFrame(!first && next.battle?focusBattle:focusPlayer);
     }
     drawHeat();
     drawClocks();
@@ -10894,7 +11050,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       busy:()=>modal.open && ['roster','actor'].includes(modal.dataset.kind),
       editingSheet:()=>studio.open
     });
-    showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,check,nameInput,characterButton,openStudio,backup,
+    showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,nameInput,characterButton,studio,openStudio,backup,
       canSave:()=>db && !storageError});
     if (room.guest) {
       table=Campaign.fresh();

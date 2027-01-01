@@ -268,9 +268,17 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     }
   }
   function proposal(p) {
+    const player=character(p);
     user.proposed={id:p.link.id,name:p.link.name,binding:token(),last:p.values};
-    return {player:character(p),binding:user.proposed.binding};
+    return {player,binding:user.proposed.binding};
   }
+  state.listCards=()=>links.request('list');
+  state.readCard=async id=>{
+    if (typeof id!=='string' || !id) throw Error('请选择本团使用的人物卡');
+    const p=await links.read(id);
+    character(p);
+    return p;
+  };
   // 车卡器有延迟自动保存。先走存档桥的串行写入队列，确认本机已落盘再发布。
   async function commitSheet(p) {
     const reply=await links.request('sync',{id:p.link.id});
@@ -279,16 +287,18 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
   async function apply(name,sheet) {
     if (!text(name)) throw Error('请填写称呼');
     const data={type:'apply',name};
-    if (sheet) {
-      const p=await links.read(typeof sheet==='string'?sheet:undefined);
-      Object.assign(data,proposal(p));
+    if (sheet!==false && sheet!=null) {
+      const p=await state.readCard(sheet);
       await commitSheet(p);
-      sheet=p.link.id;
+      Object.assign(data,proposal(p));
+    } else {
+      delete user.proposed;
     }
     user.name=name;
     user.application={name,sheet};
     remember();
-    channel?.send(data);
+    if (!channel) throw Error('联机中断，恢复后将自动申请入座');
+    channel.send(data);
   }
   state.apply=apply;
   state.own=()=>state.mine && table()?.players.find(p=>p.seat===state.mine);
@@ -297,13 +307,13 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     if (!state.canPlay()) return toast('当前桌面只读');
     channel.send({...msg,seat:state.mine,handKey});
   };
-  state.bind=async()=>{
+  state.bind=async id=>{
     if (!state.canPlay()) throw Error('请先入座');
     const before=state.own().values;
-    const p=await links.read();
-    if (!confirm('将「'+p.name+'」的姓名、立绘和资源同步至当前角色，并将战役资源写回这份本机车卡？')) return;
-    const data=proposal(p);
+    const p=await state.readCard(id);
+    if (!confirm('本团改用「'+p.name+' · '+p.link.name+'」？姓名、立绘和资源将同步至桌面，资源变化会写回这份存档。')) return;
     await commitSheet(p);
+    const data=proposal(p);
     remember();
     state.send({type:'sheet',before,values:p.values,...data});
   };

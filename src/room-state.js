@@ -31,12 +31,12 @@ const RoomState = (() => {
       throw Error('请检查车卡数值和立绘大小');
     return {name:p.name,art:p.art,values:p.values};
   }
-  // 仅投影已上桌的信息。敌人的战损、特性和候补，主持人库、本地绑定、房间凭据都不进入公开快照。
+  // 敌人只公开出场立绘和生命，其他资源、特性与候补留在主持端。
   function project(t) {
     return {
       heat:t.heat, battle:t.battle,
       players:t.players.slice(0,t.playerCount).map(p=>({...portrait(p),values:p.values,seat:p.seat})),
-      enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(portrait):[],
+      enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(p=>({...portrait(p),hp:[...p.values[0]]})):[],
       environments:t.environments.map(c=>pick(c,['name','description'])),
       relations:t.relations.map(r=>pick(r,['name','icon','value','limit','hostile'])),
       clocks:t.clocks.map(c=>pick(c,['name','timed','end','left','total','marks','raise','completed'])),
@@ -50,7 +50,12 @@ const RoomState = (() => {
     t.selected=Math.max(0,t.players.findIndex(p=>p.seat===mine));
     t.battle=view.battle;
     if (view.battle) {
-      t.enemies=view.enemies.map(p=>({...portrait(p),values:Campaign.actor(true,0).values}));
+      t.enemies=view.enemies.map(p=>{
+        const values=Campaign.actor(true,0).values;
+        const hasHealth=Array.isArray(p.hp) && p.hp.length===2;
+        if (hasHealth) values[0]=p.hp;
+        return {...portrait(p),values,hasHealth};
+      });
       t.enemyCount=t.enemies.length;
     }
     Object.assign(t,pick(view,['heat','relations','clocks','hand']));
