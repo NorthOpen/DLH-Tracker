@@ -119,6 +119,7 @@
 .seat-row b,.seat-row span,.room-presence b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .seat-row b{font-size:15px}
 .seat-row span,.room-presence span{color:var(--sand);font-size:14px}
+.room-owner span:last-child{color:var(--patina);text-align:right;font-size:13px}
 .room-presence span{margin-left:auto;flex:none}
 #sheet .seat-row select{margin:0;min-width:0;font-size:14px;padding-block:9px}
 #sheet .seat-row [data-approve]{border:0;clip-path:var(--cut);background:var(--ochre);color:var(--ink)}

@@ -44,6 +44,17 @@ run(async browser=>{
   };
   const hp=(p,value)=>p.locator('.mine .amount[aria-label="生命 '+value+'"]').waitFor();
   const online=p=>p.waitForSelector('#roomBadge.connected');
+  const hosting=(p,n)=>p.waitForSelector('#roomBadge.connected[aria-label$="'+n+' 人在线"]');
+  const occupied=p=>p.waitForSelector('#roomBadge[aria-label*="另一窗口"]');
+  const take=async p=>{
+    await occupied(p);
+    await p.click('#roomBadge');
+    assert.equal(await p.locator('#sheet [type=submit]').innerText(),'接管主持');
+    p.once('dialog',d=>d.accept());
+    await submit(p);
+    await hosting(p,2);
+    await submit(p);
+  };
   const readonly=p=>p.waitForSelector('#desk.spectator:not(.no-view) #roomBadge');
   try {
     assert.equal((await fetch(site+'tools/room.cjs')).status,404);
@@ -51,6 +62,12 @@ run(async browser=>{
     const hc=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const gc=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
     let h=await newPage(hc,home);
+    const standby=await newPage(hc,home);
+    const instances=[];
+    h.on('websocket',ws=>ws.on('framesent',({payload})=>{
+      const msg=JSON.parse(payload);
+      if (msg.instance) instances.push(msg.instance);
+    }));
     await h.waitForSelector('.actor');
     await snap(h,'desktop');
     await h.click('#roomBadge');
@@ -60,6 +77,13 @@ run(async browser=>{
     const link=()=>h.locator('.room-invite input').inputValue();
     const invite=await link();
     assert.match(invite,/#room=[0-9a-f]{64}$/);
+    await hosting(h,1);
+    await occupied(standby);
+    await h.reload();
+    await hosting(h,1);
+    assert(instances.length>=2 && instances.every(v=>v===instances[0]),'刷新后应保留主持窗口标识');
+    await h.click('#roomBadge');
+    assert.equal(await link(),invite);
     assert.equal(await h.evaluate(()=>{
       const t=Campaign.fresh(true);
       t.battle=true;
@@ -112,6 +136,20 @@ run(async browser=>{
     await snap(h,'members');
     await hp(g,'6/6');
     await submit(h);
+    await hosting(h,2);
+    await h.reload();
+    await hosting(h,2);
+    await online(g);
+    await take(standby);
+    await take(h);
+    await occupied(standby);
+    await standby.close();
+    await online(g);
+    await h.click('#roomBadge');
+    assert.equal(await link(),invite);
+    assert.equal(await h.locator('.room-members .seat-row').count(),2);
+    await submit(h);
+    console.log('Host refresh, online count, duplicate window and deliberate takeover passed');
     await adjust(g);
     await hp(g,'5/6');
     await h.waitForSelector('.actor[data-pos="0"] [aria-label="生命 5/6"]');

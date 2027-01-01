@@ -66,22 +66,29 @@ function createRoomServer({publicUrl,iceServers=[]}={}) {
         if (ws===room.host) {
           room.host=null;
           for (const peer of room.players.values()) send(peer,{type:'away'});
-        } else {
+        } else if (ws.id) {
           room.players.delete(ws.id);
           send(room.host,{type:'left',id:ws.id});
         }
         if (!room.host && !room.players.size) rooms.delete(room.id);
       });
-      function join({key,id}) {
+      function join({key,id,instance,takeover}) {
         const host = key!==undefined;
         if (!/^[0-9a-f]{64}$/.test(host?key:id) || typeof (host?key:id)!=='string') return ws.close(1008);
         if (host) id=createHash('sha256').update(key).digest('hex');
         const room = rooms.get(id) || {id,host:null,players:new Map()};
-        if (host && room.host) return ws.close(4001,'busy');
+        const windowId=typeof instance==='string' && /^[a-f0-9]{64}$/.test(instance)?instance:null;
+        const resume=windowId && windowId===room.host?.instance;
+        if (host && room.host && !resume && takeover!==true) return ws.close(4001,'busy');
         if (!host && room.players.size>=40) return ws.close(4002,'full');
         ws.room=room;
         rooms.set(id,room);
         if (host) {
+          if (room.host) {
+            room.host.retired=true;
+            room.host.close(4003,'replaced');
+          }
+          ws.instance=windowId;
           room.host=ws;
           const invite = (publicUrl || (same ? origin : 'http://'+req.headers.host))+'/#room='+id;
           const code=qr(0,'M');
@@ -98,6 +105,7 @@ function createRoomServer({publicUrl,iceServers=[]}={}) {
       }
       let start=0, count=0;
       ws.on('message',(data,binary)=>{
+        if (ws.retired) return;
         if (Date.now()-start>10000) { start=Date.now(); count=0; }
         if (binary || ++count>(ws.room?.host===ws ? 2048 : 128)) return ws.close(1008);
         try {

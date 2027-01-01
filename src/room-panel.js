@@ -75,7 +75,8 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
     const members=t.room.members, waiting=pending();
     const live=room.status==='online';
     const link=live && room.invite;
-    const count=members.filter(online).length;
+    const count=members.filter(online).length+1;
+    const busy=room.status==='busy';
     const sharing=link?`<div class="room-invite">
         <div><h3>邀请玩家</h3>
           <input aria-label="邀请链接" readonly value="${esc(link)}">
@@ -98,15 +99,21 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
         <span title="${esc(role)}">${esc(role)}</span>
         <button type="button" data-revoke="${i}" aria-label="移出${esc(m.name)}">移出</button></div>`;
     }).join('');
-    const status=live?(waiting.length?waiting.length+' 人待入座':count?count+' 人在线':'等待玩家'):labels[room.status] || '正在连接';
+    const status=live?count+' 人在线':labels[room.status] || '正在连接';
+    const presence=live?`<section class="room-members"><h3>房间成员 <strong>${count} / ${members.length+1}</strong></h3>
+      <div class="seat-row room-owner"><b><i class="seat-dot lit"></i>主持人</b><span>你</span><span>在线</span></div>${list}</section>`:'';
     const form=sheet(heading('主持人',t.room.name,status),
       (queue?`<section class="room-queue"><h3>申请入座 <strong>${waiting.length}</strong></h3>${queue}</section>`:'')+
       sharing+(room.status==='offline'?'<p class="room-note">'+service()+'</p>':'')+
-      (list?`<section class="room-members"><h3>队员 <strong>${count} / ${members.length}</strong></h3>${list}</section>`:''),
-      '完成',()=>{},['解散房间',()=>{
+      (busy?'<p class="room-note">接管后，原窗口会停止主持。邀请链接和角色归属保持不变。</p>':presence),
+      busy?'接管主持':'完成',()=>{
+        if (!busy) return;
+        if (confirm('在当前窗口继续主持「'+t.room.name+'」？原窗口将停止主持。')) room.takeover();
+        return false;
+      },busy?null:['解散房间',()=>{
         if (confirm('解散后旧链接和角色归属将失效。战役桌面会保留。')) room.end();
       }],'room');
-    form.querySelector('.cancel').hidden=true;
+    form.querySelector('.cancel').hidden=!busy;
     const code=form.querySelector('.room-code');
     if (code) code.onclick=()=>{
       const zoom=code.getAttribute('aria-expanded')!=='true';
@@ -163,7 +170,8 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       (room.status==='pending'?'<p class="room-note">主持人确认座位后，你会自动进入桌面。</p>':'')+
       (room.status==='offline'?'<p class="room-note">'+service()+'</p>':'');
     const title=applying?'加入战役':room.status==='pending'?'等待主持人确认':room.name || '联机房间';
-    const form=sheet(heading('玩家',title,applying?'申请入座':room.mine && !live?'等待重连':''),content,applying?'申请入座':room.mine?'返回桌面':'关闭',(_,v)=>{
+    const detail=live?'主持在线':applying?'申请入座':room.mine?'等待重连':'';
+    const form=sheet(heading('玩家',title,detail),content,applying?'申请入座':room.mine?'返回桌面':'关闭',(_,v)=>{
       if (!applying) return;
       const submit=form.querySelector('[type=submit]');
       submit.disabled=true;
@@ -192,12 +200,12 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
     if (waiting) return [waiting+' 人待入座',waiting+' 待审'];
     if (room.status==='online') {
       if (room.guest) return [room.own()?'已入座':'候补'];
-      const count=t.room.members.filter(online).length;
+      const count=t.room.members.filter(online).length+1;
       return [count+' 人在线',count+' 在线'];
     }
     if (room.guest && room.mine) return ['只读'];
     const compact={offline:'断线',identify:'入座',pending:'待审',removed:'离席',waiting:'等待',
-      starting:'连接中',busy:'占用',storage:'存储异常',invalid:'无效',full:'已满'};
+      starting:'连接中',busy:'接管',storage:'存储异常',invalid:'无效',full:'已满'};
     return [labels[room.status] || '正在连接',compact[room.status] || '连接中'];
   }
   room.update=()=>{
@@ -220,7 +228,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,check,nameInput,desk,openStud
       }
       for (const b of desk.querySelectorAll('[data-do=use]')) b.disabled=!room.canPlay();
     }
-    const visible=waiting?waiting+' 待入座':label.length>5?short:label;
+    const visible=room.status==='busy'?'接管主持':waiting?waiting+' 待入座':label.length>5?short:label;
     button.hidden=false;
     button.classList.toggle('connected',live);
     button.classList.toggle('attention',!!waiting);

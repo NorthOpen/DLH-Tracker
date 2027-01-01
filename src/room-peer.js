@@ -1,5 +1,5 @@
 // 单个信令连接，主持人与每位玩家各有一条有序可靠的数据通道。
-function connectRoom({key,id,signalStatus,opened,closed,received}) {
+function connectRoom({key,id,instance,takeover=false,signalStatus,opened,closed,received}) {
   const host=!!key;
   const peers=new Map();
   let socket, retry, stopped=false, iceServers=[];
@@ -116,7 +116,11 @@ function connectRoom({key,id,signalStatus,opened,closed,received}) {
     const url=location.protocol==='file:'?'ws://127.0.0.1:8787/room':
       (location.protocol==='https:'?'wss://':'ws://')+location.host+'/room';
     const ws=socket=route?new WebSocket(url,route):new WebSocket(url);
-    ws.onopen=()=>{ if (!stopped) relay(host?{key}:{id}); };
+    ws.onopen=()=>{
+      if (stopped) return;
+      relay(host?{key,instance,takeover}:{id});
+      takeover=false;
+    };
     ws.onmessage=e=>{
       if (stopped) return;
       try {
@@ -142,8 +146,9 @@ function connectRoom({key,id,signalStatus,opened,closed,received}) {
     ws.onclose=e=>{
       for (const peer of peers.values()) drop(peer);
       if (stopped) return;
-      signalStatus(e.code===4001?'busy':e.code===4002?'full':'offline');
       clearTimeout(retry);
+      if (host && (e.code===4001 || e.code===4003)) return signalStatus('busy');
+      signalStatus(e.code===4002?'full':'offline');
       retry=setTimeout(listen,3500);
     };
   }

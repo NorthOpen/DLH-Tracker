@@ -1147,7 +1147,7 @@
 
   function sync(data, conflict) {
     table = data;
-    room.committed(structuredClone(table));
+    room.synced(structuredClone(table));
     history = [];
     if (modal.open) {
       modal.close();

@@ -26,11 +26,11 @@ export class SignalRoom extends DurableObject {
       if (ws.readyState!==WebSocket.OPEN) continue;
       const {id}=ws.deserializeAttachment();
       if (id==='host') host=ws;
-      else if (id) guests.set(id,ws);
+      else if (id && id!=='retired') guests.set(id,ws);
     }
     return {host,guests};
   }
-  async join(ws,session,{key,id}) {
+  async join(ws,session,{key,id,instance,takeover}) {
     const hosting=key!==undefined;
     if (hosting) {
       if (!valid(key)) return ws.close(1008);
@@ -40,13 +40,21 @@ export class SignalRoom extends DurableObject {
     if (ws.readyState!==WebSocket.OPEN) return;
     if (ws.deserializeAttachment().id || session.room!==id) return ws.close(1008);
     const {host,guests}=this.roster();
-    if (hosting && host) return ws.close(4001,'busy');
+    if (hosting && host) {
+      const resume=valid(instance) && host.deserializeAttachment().instance===instance;
+      if (!resume && takeover!==true) return ws.close(4001,'busy');
+    }
     if (!hosting && guests.size>=40) return ws.close(4002,'full');
     const local=['localhost','127.0.0.1'].includes(new URL(session.origin).hostname);
     const iceServers=this.env.ICE_SERVERS ? JSON.parse(this.env.ICE_SERVERS) : local ? [] : iceDefault;
     if (!Array.isArray(iceServers)) return ws.close(1011);
     const peer=hosting?'host':crypto.randomUUID();
-    ws.serializeAttachment({id:peer,start:Date.now(),count:0});
+    if (hosting && host) {
+      // 旧连接的 close 可能晚于新主持上线，不能再从它转发信令或广播离线。
+      host.serializeAttachment({id:'retired'});
+      host.close(4003,'replaced');
+    }
+    ws.serializeAttachment({id:peer,instance:hosting && valid(instance)?instance:null,start:Date.now(),count:0});
     if (hosting) {
       const invite=session.origin+'/#room='+id;
       const code=qr(0,'M');
@@ -65,6 +73,7 @@ export class SignalRoom extends DurableObject {
     try { msg=JSON.parse(raw); } catch { return ws.close(1008); }
     if (!msg || typeof msg!=='object') return ws.close(1008);
     const session=ws.deserializeAttachment();
+    if (session.id==='retired') return;
     if (!session.id) return this.join(ws,session,msg);
     const hosting=session.id==='host';
     if (Date.now()-session.start>10000) { session.start=Date.now(); session.count=0; }
@@ -80,7 +89,7 @@ export class SignalRoom extends DurableObject {
   }
   webSocketClose(ws) {
     const {id}=ws.deserializeAttachment();
-    if (!id) return;
+    if (!id || id==='retired') return;
     const {host,guests}=this.roster();
     if (id==='host') {
       if (!host || host===ws) for (const peer of guests.values()) send(peer,{type:'away'});

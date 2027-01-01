@@ -35,11 +35,12 @@ try {
   const id=createHash('sha256').update(key).digest('hex');
   const denied=await connect(id,{key:randomBytes(32).toString('hex')});
   assert.equal((await once(denied,'close',{signal:AbortSignal.timeout(5000)}))[0],1008);
-  const host=await connect(id,{key});
+  const instance=randomBytes(32).toString('hex');
+  let host=await connect(id,{key,instance});
   const ready=await read(host);
   assert.equal(ready.invite,origin+'/#room='+id);
   assert.match(ready.qr,/^data:image\/gif;base64,/);
-  const duplicate=await connect(id,{key});
+  const duplicate=await connect(id,{key,instance:randomBytes(32).toString('hex')});
   assert.equal((await once(duplicate,'close',{signal:AbortSignal.timeout(5000)}))[0],4001);
   const peer=read(host);
   const guest=await connect(id,{id});
@@ -47,6 +48,23 @@ try {
   const joined=await peer;
   assert.equal(joined.type,'peer');
   await wait(12000);
+  let awayCount=0;
+  guest.on('message',raw=>{ if (JSON.parse(raw).type==='away') awayCount++; });
+  const invalid=await connect(id,{key:randomBytes(32).toString('hex'),instance,takeover:true});
+  assert.equal((await once(invalid,'close',{signal:AbortSignal.timeout(5000)}))[0],1008);
+  for (const login of [{key,instance},{key,instance:randomBytes(32).toString('hex'),takeover:true}]) {
+    const previous=once(host,'close',{signal:AbortSignal.timeout(5000)});
+    host=await connect(id,login);
+    const messages=[];
+    host.on('message',raw=>messages.push(JSON.parse(raw)));
+    await once(host,'message',{signal:AbortSignal.timeout(5000)});
+    assert.equal((await previous)[0],4003);
+    for (let n=0;n<40 && messages.length<2;n++) await wait(50);
+    assert.equal(messages[0].invite,ready.invite);
+    assert.deepEqual(messages[1],joined);
+    assert.equal(awayCount,0);
+  }
+  console.log('Pages /room · reload over stale socket, authorized transfer and guest continuity passed');
   const retry=read(host);
   guest.send(JSON.stringify({type:'retry'}));
   assert.deepEqual(await retry,joined);

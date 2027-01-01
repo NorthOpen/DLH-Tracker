@@ -10,6 +10,25 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
   const peers=new Set();
   const state={guest,status:'idle',peers,update:()=>{},mine:null};
   let stop, owner, latest, view, cache, user, channel, handKey, syncing=false, writing=false;
+  const resumeKey='dlht.host.reload';
+  let instance;
+  if (!guest) {
+    // 仅在离开页面时交接窗口标识，复制一个正在主持的标签页不会复制接管权。
+    try {
+      const previous=sessionStorage.getItem(resumeKey);
+      sessionStorage.removeItem(resumeKey);
+      if (valid(previous) && performance.getEntriesByType('navigation')[0]?.type==='reload') instance=previous;
+    } catch { /* 临时存储不可用时仍可用主持凭据手动接管。 */ }
+    instance??=token();
+    window.addEventListener('pagehide',()=>{
+      if (!owner || state.status==='busy') return;
+      try { sessionStorage.setItem(resumeKey,instance); } catch {}
+      stop?.();
+    });
+    window.addEventListener('pageshow',e=>{
+      if (e.persisted && owner && state.status!=='busy') startHost();
+    });
+  }
   function status(value,info) {
     if (info?.invite) {
       state.invite=info.invite;
@@ -18,7 +37,18 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     state.status=value;
     state.update();
   }
-  function initHost(snapshot,effect) {
+  function startHost(takeover=false) {
+    stop?.();
+    status('starting');
+    stop=connectRoom({key:owner,instance,takeover,signalStatus:status,
+      opened:peer=>peers.add(peer),
+      closed:peer=>{ peers.delete(peer); state.update(); },
+      received:hostReceive});
+  }
+  state.takeover=()=>{
+    if (!guest && owner && table().room?.key===owner && state.status==='busy') startHost(true);
+  };
+  function initHost(snapshot,effect,remote=false) {
     if (guest) return;
     const room=snapshot.room;
     if (owner && owner!==room?.key) {
@@ -34,11 +64,8 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     view=RoomState.project(snapshot);
     if (!owner) {
       owner=room.key;
-      status('starting');
-      stop=connectRoom({key:owner,signalStatus:status,
-        opened:peer=>peers.add(peer),
-        closed:peer=>{ peers.delete(peer); state.update(); },
-        received:hostReceive});
+      if (remote) status('busy');
+      else startHost();
     } else {
       for (const peer of peers) if (peer.token) publish(peer,effect);
       state.update();
@@ -327,6 +354,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
   };
   state.initGuest=initGuest;
   state.committed=initHost;
+  state.synced=snapshot=>initHost(snapshot,undefined,true);
   state.failed=()=>{
     if (owner) {
       stop?.();
