@@ -26,13 +26,42 @@ function prepareBoonMask() {
   boonMask.src = mask.toDataURL();
 }
 
-function castBoon(desk,back,rect,theme,onReveal,onFinish) {
+function boonFace(card,print) {
+  const face = document.createElement('div');
+  face.className = 'card-action boon-face';
+  const canvas = document.createElement('canvas');
+  const library = window.__DL__;
+  const fallback = new Image();
+  fallback.src = library.cardBack(card);
+  face.append(fallback);
+  const ready = print ? print.ready.then(() => {
+    canvas.width = 750;
+    canvas.height = 1050;
+    canvas.getContext('2d').drawImage(print.canvas,0,0,750,1050);
+  }) : library.preview(canvas,card,{black:true});
+  ready.then(() => face.replaceChildren(canvas)).catch(() => {});
+  return face;
+}
+
+function castBoon(desk,back,rect,{theme,title},by,begins,onReveal,onFinish) {
   const [color,shade,tint] = boonColors[theme];
-  const {left,top,width:w,height:h} = rect;
   const W = innerWidth, H = innerHeight, short = Math.min(W,H);
   const layer = document.createElement('div');
   layer.className = 'boon-cast';
   layer.inert = true;
+  if (!rect) {
+    const width = Math.min(W*.60,H*.36,380), height = width*1.4;
+    rect = {left:(W-width)/2,top:H*.49-height/2,width,height};
+    const credit = document.createElement('div');
+    credit.className = 'boon-credit';
+    credit.style.top = rect.top+height+'px';
+    const actor = document.createElement('span'), name = document.createElement('b');
+    actor.textContent = by;
+    name.textContent = title;
+    credit.append(actor,document.createElement('i'),name);
+    layer.append(credit);
+  }
+  const {left,top,width:w,height:h} = rect;
   layer.style.setProperty('--boon',window.__DL__.THEMES[theme].accent);
   Object.assign(back.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
   const surface = document.createElement('canvas');
@@ -158,7 +187,7 @@ function castBoon(desk,back,rect,theme,onReveal,onFinish) {
     light.lineWidth = 4;
     light.strokeRect(0,0,W,H);
   }
-  let frameId, revealed = false, last, ms = 0;
+  let frameId, revealed = false;
   function stop() {
     cancelAnimationFrame(frameId);
     layer.remove();
@@ -166,8 +195,7 @@ function castBoon(desk,back,rect,theme,onReveal,onFinish) {
     onFinish();
   }
   function tick(now) {
-    ms += Math.min(34,now-(last ?? now));
-    last = now;
+    const ms = Math.max(0,now-begins);
     if (ms>=3160 || desk.hidden || document.hidden || !layer.isConnected) return stop();
     if (back.isConnected) {
       const progress = unit((ms-40)/(610*1.6));

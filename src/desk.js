@@ -136,7 +136,7 @@
     if (all || scope === 'scene') drawScene();
     if (all || scope === 'relations') drawRelations();
     if (all || scope === 'clocks') drawClocks();
-    if (all || scope === 'hand') drawHand();
+    if (all || scope === 'hand' || scope === 'cast') drawHand(scope === 'cast');
     showLinkStatus();
     $('[data-do="undo"]').disabled = !history.length;
   }
@@ -356,11 +356,16 @@
 
   const handArt = new WeakMap();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let stopCast;
+  const casts = new Set();
+  let castGeneration = 0;
+  function stopCasts() {
+    castGeneration++;
+    for (const stop of casts) stop();
+  }
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stopCasts(); });
   function pageSize() { return window.innerWidth <= 600 ? 2 : window.innerWidth <= 900 ? 4 : 5; }
-  function drawHand() {
-    stopCast?.();
-    stopCast = null;
+  function drawHand(keepCasts = false) {
+    if (!keepCasts) stopCasts();
     $('#hand').classList.toggle('empty-hand',!table.hand.length);
     $('#patron').innerHTML = line + btn('grant','向全队发放守护神恩惠', glyph('eye') + '<b>守护神恩惠</b>' + glyph('plus')) + line;
     const size = pageSize(), pages = Math.ceil(table.hand.length/size);
@@ -465,14 +470,14 @@
     action.inert = !back;
     (back ? action.querySelector('[data-do="use"]') : face).focus({preventScroll:true});
   }
-  function useBoon(node, i, keyboard, confirmed) {
-    if (!node.classList.contains('flipped')) return;
+  function useBoon(i, by, keyboard = false, confirmed, at) {
     const {card,count} = table.hand[i];
-    const back = node.querySelector('.card-action');
-    const rect = node.querySelector('.lift').getBoundingClientRect();
-    const animate = !reducedMotion.matches;
+    const node = $('#fan .flipped[data-index="'+i+'"]');
+    const rect = node?.querySelector('.lift').getBoundingClientRect();
+    const animate = !reducedMotion.matches && !desk.hidden && !document.hidden;
+    const generation = castGeneration;
     const previous = new Map();
-    if (animate && count === 1) {
+    if (node && animate && count === 1) {
       for (const slot of document.querySelectorAll('.hand-slot')) {
         previous.set(table.hand[slot.dataset.index].card,slot.getBoundingClientRect().left);
       }
@@ -480,31 +485,45 @@
     // 先结算。刷新、撤销和跨窗口同步都不依赖动画是否播完。
     if (confirmed) {
       table=confirmed;
-      drawHand();
+      drawHand(true);
     } else change(() => {
       if (--table.hand[i].count === 0) table.hand.splice(i,1);
-    },'','hand',{index:i,by:'主持人'});
-    $('#boonStatus').textContent = card.title + (count > 1 ? '，剩余 ' + (count-1) + ' 次' : '，恩惠已用尽');
-    const next = count > 1 && $('#fan [data-index="' + i + '"]');
+    },'','cast',{index:i,by:by || '主持人',play});
+    $('#boonStatus').textContent = (by ? by+' 使用了 ' : '') + card.title +
+      (count > 1 ? '，剩余 ' + (count-1) + ' 次' : '，恩惠已用尽');
+    const next = node && count > 1 && $('#fan [data-index="' + i + '"]');
     if (keyboard) (next ? next.querySelector('.card-top') : $('#patron button')).focus({preventScroll:true});
-    if (!animate) return;
-    if (next) {
-      next.classList.add('uncovering');
-      library.poseCard(next,0,0);
-      lift(next);
-    } else {
-      for (const slot of document.querySelectorAll('.hand-slot')) {
-        const from = previous.get(table.hand[slot.dataset.index].card);
-        if (from === undefined) continue;
-        const dx = from - slot.getBoundingClientRect().left;
-        slot.animate({translate:[dx + 'px','0px']},{duration:380,delay:380,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'});
+    if (confirmed || !table.room || !db) play(at);
+
+    function play(start) {
+      if (generation!==castGeneration) return;
+      const delay = Number.isFinite(start) ? Math.min(350,start-Date.now()-(room.timeOffset || 0)) : 0;
+      if (delay < -1500) return;
+      if (by && (node || !animate)) toast(by+' 使用了 '+card.title);
+      if (!animate || desk.hidden || document.hidden) return;
+      const begins = performance.now()+delay;
+      if (next?.isConnected) {
+        next.classList.add('uncovering');
+        next.querySelector('.boon-turn').style.animationDelay=delay+'ms';
+        library.poseCard(next,0,0);
+        lift(next);
+      } else if (previous.size) {
+        for (const slot of document.querySelectorAll('.hand-slot')) {
+          const from = previous.get(table.hand[slot.dataset.index].card);
+          if (from === undefined) continue;
+          const dx = from - slot.getBoundingClientRect().left;
+          slot.animate({translate:[dx + 'px','0px']},{duration:380,delay:380+delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'});
+        }
       }
+      const back = node?.querySelector('.card-action') || boonFace(card,handArt.get(card));
+      if (casts.size>=3) casts.values().next().value();
+      const stop = castBoon(desk,back,rect,card,by,begins,() => {
+        if (!next?.isConnected || !next.classList.contains('uncovering')) return;
+        next.classList.remove('uncovering');
+        if (!next.matches(':focus-within')) lower(next);
+      },() => casts.delete(stop));
+      casts.add(stop);
     }
-    stopCast = castBoon(desk,back,rect,card.theme,() => {
-      if (!next?.isConnected || !next.classList.contains('uncovering')) return;
-      next.classList.remove('uncovering');
-      if (!next.matches(':focus-within')) lower(next);
-    },() => { stopCast = null; });
   }
 
   function sheet(title, content, submit, onSave, remove = null, kind = '') {
@@ -1172,13 +1191,11 @@
     const first=!prev || !prev.players.some(p=>p.seat);
     desk.classList.remove('no-view');
     const index=effect?.index;
-    const cast=!first && Number.isInteger(index) && prev.hand[index] && $('#fan .flipped[data-index="'+index+'"]');
-    if (cast) useBoon(cast,index,false,next);
+    if (!first && Number.isInteger(index) && prev.hand[index]) useBoon(index,effect.by,false,next,effect.at);
     else {
       table=next;
       if (first || !RoomState.equal(prev.hand,next.hand)) drawHand();
     }
-    if (effect && prev.hand[index]) toast(effect.by+' 使用了 '+prev.hand[index].card.title);
     if (first || !RoomState.equal(prev.relations,next.relations)) drawRelations();
     if (first || !RoomState.equal(prev.players,next.players) || !RoomState.equal(prev.enemies,next.enemies) ||
         !RoomState.equal(prev.environments,next.environments) || prev.battle!==next.battle) {
@@ -1196,7 +1213,7 @@
   }
   async function init() {
     room=campaignRoom({
-      table:()=>table, change, links, toast, display:displayGuest,
+      table:()=>table, change, useBoon, links, toast, display:displayGuest,
       save:()=>{ history=[]; db.save(table); draw(); },
       busy:()=>modal.open && ['roster','actor'].includes(modal.dataset.kind),
       editingSheet:()=>studio.open
@@ -1332,7 +1349,7 @@
         break;
       case 'view': turnBoon(b.closest('.hand-slot'),e); break;
       case 'grant': give(); break;
-      case 'use': useBoon(b.closest('.hand-slot'),i,!e.detail); break;
+      case 'use': if (b.closest('.hand-slot.flipped')) useBoon(i,null,!e.detail); break;
       case 'manage':
         sheet('调整恩惠',stepper('count',h.count,1,Math.max(999,h.count),'剩余次数','',h.card.title+' · 剩余次数'),
           '保存',(_,v) => change(() => { h.count = +v.count; },'','hand'),

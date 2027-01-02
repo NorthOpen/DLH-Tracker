@@ -1235,7 +1235,27 @@ input[type='range']::-moz-range-thumb {
 .boon-cast{position:fixed;inset:0;pointer-events:none;z-index:11}
 .boon-cast .card-action{transform:none;box-shadow:none;mask-size:100% 260%;mask-repeat:no-repeat;--wash:0}
 .boon-cast .card-action::after{background:var(--boon);opacity:var(--wash);mix-blend-mode:screen}
-.boon-cast canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+.boon-cast>canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+.boon-cast .boon-face{animation:boon-arrive .22s cubic-bezier(.16,.8,.26,1) both;box-shadow:0 8px 42px #0009}
+.boon-face canvas{display:block;width:100%;height:100%}
+.boon-cast:has(.boon-credit)::before{
+  content:'';position:absolute;inset:0;background:radial-gradient(ellipse closest-side,#0a0806d9 25%,#100b0770 78%,transparent 150%);
+  animation:boon-focus 1.35s both
+}
+.boon-credit{
+  position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;
+  width:max-content;max-width:100%;gap:.75em;padding:.85em min(14vw,7em);color:var(--ivory);
+  font-size:clamp(15px,2.1vh,22px);text-shadow:0 2px 5px #080503;
+  background:linear-gradient(90deg,transparent,#100d0be6 24% 76%,transparent);animation:boon-focus 2.2s both
+}
+.boon-credit :is(span,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boon-credit b{color:var(--boon)}
+.boon-credit i{width:.36em;aspect-ratio:1;flex:none;rotate:45deg;background:var(--boon);box-shadow:0 0 .65em var(--boon)}
+@keyframes boon-focus{0%,100%{opacity:0}12%,63%{opacity:1}}
+@keyframes boon-arrive{
+  from{opacity:0;translate:0 14%;scale:.88;rotate:-3deg}
+  to{opacity:1;translate:0 0;scale:1;rotate:0deg}
+}
 @media(prefers-reduced-motion:reduce){
   .hand-slot .boon-pose{transform:none}
 }
@@ -7042,13 +7062,42 @@ function prepareBoonMask() {
   boonMask.src = mask.toDataURL();
 }
 
-function castBoon(desk,back,rect,theme,onReveal,onFinish) {
+function boonFace(card,print) {
+  const face = document.createElement('div');
+  face.className = 'card-action boon-face';
+  const canvas = document.createElement('canvas');
+  const library = window.__DL__;
+  const fallback = new Image();
+  fallback.src = library.cardBack(card);
+  face.append(fallback);
+  const ready = print ? print.ready.then(() => {
+    canvas.width = 750;
+    canvas.height = 1050;
+    canvas.getContext('2d').drawImage(print.canvas,0,0,750,1050);
+  }) : library.preview(canvas,card,{black:true});
+  ready.then(() => face.replaceChildren(canvas)).catch(() => {});
+  return face;
+}
+
+function castBoon(desk,back,rect,{theme,title},by,begins,onReveal,onFinish) {
   const [color,shade,tint] = boonColors[theme];
-  const {left,top,width:w,height:h} = rect;
   const W = innerWidth, H = innerHeight, short = Math.min(W,H);
   const layer = document.createElement('div');
   layer.className = 'boon-cast';
   layer.inert = true;
+  if (!rect) {
+    const width = Math.min(W*.60,H*.36,380), height = width*1.4;
+    rect = {left:(W-width)/2,top:H*.49-height/2,width,height};
+    const credit = document.createElement('div');
+    credit.className = 'boon-credit';
+    credit.style.top = rect.top+height+'px';
+    const actor = document.createElement('span'), name = document.createElement('b');
+    actor.textContent = by;
+    name.textContent = title;
+    credit.append(actor,document.createElement('i'),name);
+    layer.append(credit);
+  }
+  const {left,top,width:w,height:h} = rect;
   layer.style.setProperty('--boon',window.__DL__.THEMES[theme].accent);
   Object.assign(back.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
   const surface = document.createElement('canvas');
@@ -7174,7 +7223,7 @@ function castBoon(desk,back,rect,theme,onReveal,onFinish) {
     light.lineWidth = 4;
     light.strokeRect(0,0,W,H);
   }
-  let frameId, revealed = false, last, ms = 0;
+  let frameId, revealed = false;
   function stop() {
     cancelAnimationFrame(frameId);
     layer.remove();
@@ -7182,8 +7231,7 @@ function castBoon(desk,back,rect,theme,onReveal,onFinish) {
     onFinish();
   }
   function tick(now) {
-    ms += Math.min(34,now-(last ?? now));
-    last = now;
+    const ms = Math.max(0,now-begins);
     if (ms>=3160 || desk.hidden || document.hidden || !layer.isConnected) return stop();
     if (back.isConnected) {
       const progress = unit((ms-40)/(610*1.6));
@@ -9078,13 +9126,20 @@ const RoomState = (() => {
     t.environments=view.environments.map(c=>({name:String(c.name),description:String(c.description || '')}));
     return t;
   }
-  // 同一条有序通道内复用上一帧的立绘和手牌，单次扣血无需再传整组图片。
-  function pack(view,last) {
+  function spend(hand,index) {
+    const next=hand.slice(), item=next[index];
+    if (item.count===1) next.splice(index,1);
+    else next[index]={card:item.card,count:item.count-1};
+    return next;
+  }
+  // 同一条有序通道内复用上一帧的立绘和手牌，出牌时只传扣减的位置。
+  function pack(view,last,used) {
     if (!last) return view;
     const next={...view};
     for (const side of ['players','enemies']) next[side]=view[side].map((p,i)=>
       p.art && p.art===last[side][i]?.art ? {...p,art:null} : p);
-    if (equal(view.hand,last.hand)) next.hand=null;
+    if (Number.isInteger(used) && last.hand[used] && equal(view.hand,spend(last.hand,used))) next.hand={used};
+    else if (equal(view.hand,last.hand)) next.hand=null;
     return next;
   }
   function unpack(view,last) {
@@ -9092,6 +9147,7 @@ const RoomState = (() => {
       if (p.art===null) p.art=last[side][i].art;
     });
     if (view.hand===null) view.hand=last.hand;
+    else if (Number.isInteger(view.hand.used)) view.hand=spend(last.hand,view.hand.used);
     return view;
   }
 
@@ -9117,7 +9173,7 @@ const RoomState = (() => {
   return {token,valid,values,character,text,equal,project,read,pack,unpack,cache,checkBackup};
 })();
 
-function campaignRoom({table,save,change,display,links,toast,busy,editingSheet}) {
+function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editingSheet}) {
   const {valid,token,text,character,equal,values}=RoomState;
   const id=location.hash.startsWith('#room=') ? location.hash.slice(6) : '';
   const guest=location.hash.startsWith('#room=');
@@ -9178,6 +9234,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       status('idle');
     }
     if (!room || !valid(room.key)) return;
+    const previousKey=handKey;
     if (!latest || !equal(latest.hand,snapshot.hand)) handKey=token();
     latest=snapshot;
     view=RoomState.project(snapshot);
@@ -9186,7 +9243,10 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       if (remote) status('busy');
       else startHost();
     } else {
-      for (const peer of peers) if (peer.token) publish(peer,effect);
+      // 成功落盘后统一定时。播放回调和时间都不写进战役。
+      const event=effect?.play ? {index:effect.index,by:effect.by,from:previousKey,at:Date.now()+200} : effect;
+      for (const peer of peers) if (peer.token) publish(peer,event);
+      effect?.play?.(event.at);
       state.update();
     }
   }
@@ -9203,7 +9263,9 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       return;
     }
     peer.request=null;
-    peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent),
+    if (!peer.sent) effect=undefined;
+    const used=peer.castSync ? effect?.index : undefined;
+    peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent,used),
       mine:member.seat, binding:member.binding,handKey,now:Date.now(),effect});
     peer.sent=view;
   }
@@ -9213,10 +9275,13 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     if (!peer.token) {
       if (msg.type!=='hello' || !valid(msg.token)) return peer.pc.close();
       peer.token=msg.token;
+      peer.castSync=msg.castSync===true;
+      if (peer.castSync) peer.send({type:'clock',now:Date.now()});
       publish(peer);
       state.update();
       return;
     }
+    if (msg.type==='clock' && peer.castSync) return peer.send({type:'clock',now:Date.now()});
     const t=table();
     const member=t.room.members.find(m=>m.token===peer.token);
     if (!member) {
@@ -9240,8 +9305,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       const item=t.hand[msg.index];
       if (!Number.isInteger(msg.index) || !item || msg.handKey!==handKey || !equal(t.hand,latest.hand))
         return deny('恩惠已变化，请重新确认');
-      change(()=>{ if (--item.count===0) t.hand.splice(msg.index,1); },
-        actor.name+' 使用了 '+item.card.title,'hand',{index:msg.index,by:actor.name});
+      useBoon(msg.index,actor.name);
       return;
     }
     if (busy()) return deny('主持人正在编辑角色，请稍后再试');
@@ -9318,29 +9382,43 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     stop=connectRoom({id,signalStatus:status,
       opened:peer=>{
         channel=peer;
-        peer.send({type:'hello',token:user.token});
+        peer.ping=Date.now();
+        peer.send({type:'hello',token:user.token,castSync:true});
       },
-      closed:()=>{
+      closed:peer=>{
+        clearTimeout(peer.clockTimer);
         channel=null;
         status('waiting');
       },
       received:guestReceive});
   }
-  function render(msg,live) {
+  function render(msg,live,effect) {
     const next=RoomState.read(msg.view,msg.mine);
     const prev=table();
     state.name=msg.name;
     state.mine=msg.mine;
     state.binding=msg.binding;
-    state.timeOffset=msg.now-Date.now();
+    state.timeOffset=channel?.offset ?? msg.now-Date.now();
+    const play=live && channel.last && (!effect?.from || effect.from===handKey);
     handKey=msg.handKey;
     if (live) state.status='online';
-    display(next,prev,live?msg.effect:null);
+    display(next,prev,play?effect:null);
     state.update();
   }
   function guestReceive(peer,msg) {
     if (channel!==peer) return;
     switch(msg.type) {
+      case 'clock': {
+        const now=Date.now(), rtt=now-peer.ping;
+        if (Number.isFinite(msg.now) && rtt>=0 && rtt<1500)
+          state.timeOffset=peer.offset=msg.now-now+rtt/2;
+        clearTimeout(peer.clockTimer);
+        peer.clockTimer=setTimeout(()=>{
+          peer.ping=Date.now();
+          peer.send({type:'clock'});
+        },30000);
+        break;
+      }
       case 'identify':
         if (state.mine) {
           state.mine=null;
@@ -9369,8 +9447,10 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
         toast(msg.message);
         break;
       case 'table': {
+        if (peer.last && Number.isInteger(msg.effect?.index) && msg.handKey===handKey) return;
         msg.view=RoomState.unpack(msg.view,peer.last);
-        peer.last=msg.view;
+        const effect=msg.effect;
+        delete msg.effect;
         const first=state.status!=='online';
         delete user.application;
         if (user.proposed?.binding===msg.binding && msg.binding) {
@@ -9378,7 +9458,8 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
           delete user.proposed;
         }
         remember();
-        render(msg,true);
+        render(msg,true,effect);
+        peer.last=msg.view;
         cache({...msg,token:user.token}).catch(()=>toast('快照未保存，请检查浏览器空间'));
         syncLocal();
         if (first) toast('已入座 · '+msg.name);
@@ -9985,7 +10066,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     if (all || scope === 'scene') drawScene();
     if (all || scope === 'relations') drawRelations();
     if (all || scope === 'clocks') drawClocks();
-    if (all || scope === 'hand') drawHand();
+    if (all || scope === 'hand' || scope === 'cast') drawHand(scope === 'cast');
     showLinkStatus();
     $('[data-do="undo"]').disabled = !history.length;
   }
@@ -10205,11 +10286,16 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
 
   const handArt = new WeakMap();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let stopCast;
+  const casts = new Set();
+  let castGeneration = 0;
+  function stopCasts() {
+    castGeneration++;
+    for (const stop of casts) stop();
+  }
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stopCasts(); });
   function pageSize() { return window.innerWidth <= 600 ? 2 : window.innerWidth <= 900 ? 4 : 5; }
-  function drawHand() {
-    stopCast?.();
-    stopCast = null;
+  function drawHand(keepCasts = false) {
+    if (!keepCasts) stopCasts();
     $('#hand').classList.toggle('empty-hand',!table.hand.length);
     $('#patron').innerHTML = line + btn('grant','向全队发放守护神恩惠', glyph('eye') + '<b>守护神恩惠</b>' + glyph('plus')) + line;
     const size = pageSize(), pages = Math.ceil(table.hand.length/size);
@@ -10314,14 +10400,14 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     action.inert = !back;
     (back ? action.querySelector('[data-do="use"]') : face).focus({preventScroll:true});
   }
-  function useBoon(node, i, keyboard, confirmed) {
-    if (!node.classList.contains('flipped')) return;
+  function useBoon(i, by, keyboard = false, confirmed, at) {
     const {card,count} = table.hand[i];
-    const back = node.querySelector('.card-action');
-    const rect = node.querySelector('.lift').getBoundingClientRect();
-    const animate = !reducedMotion.matches;
+    const node = $('#fan .flipped[data-index="'+i+'"]');
+    const rect = node?.querySelector('.lift').getBoundingClientRect();
+    const animate = !reducedMotion.matches && !desk.hidden && !document.hidden;
+    const generation = castGeneration;
     const previous = new Map();
-    if (animate && count === 1) {
+    if (node && animate && count === 1) {
       for (const slot of document.querySelectorAll('.hand-slot')) {
         previous.set(table.hand[slot.dataset.index].card,slot.getBoundingClientRect().left);
       }
@@ -10329,31 +10415,45 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     // 先结算。刷新、撤销和跨窗口同步都不依赖动画是否播完。
     if (confirmed) {
       table=confirmed;
-      drawHand();
+      drawHand(true);
     } else change(() => {
       if (--table.hand[i].count === 0) table.hand.splice(i,1);
-    },'','hand',{index:i,by:'主持人'});
-    $('#boonStatus').textContent = card.title + (count > 1 ? '，剩余 ' + (count-1) + ' 次' : '，恩惠已用尽');
-    const next = count > 1 && $('#fan [data-index="' + i + '"]');
+    },'','cast',{index:i,by:by || '主持人',play});
+    $('#boonStatus').textContent = (by ? by+' 使用了 ' : '') + card.title +
+      (count > 1 ? '，剩余 ' + (count-1) + ' 次' : '，恩惠已用尽');
+    const next = node && count > 1 && $('#fan [data-index="' + i + '"]');
     if (keyboard) (next ? next.querySelector('.card-top') : $('#patron button')).focus({preventScroll:true});
-    if (!animate) return;
-    if (next) {
-      next.classList.add('uncovering');
-      library.poseCard(next,0,0);
-      lift(next);
-    } else {
-      for (const slot of document.querySelectorAll('.hand-slot')) {
-        const from = previous.get(table.hand[slot.dataset.index].card);
-        if (from === undefined) continue;
-        const dx = from - slot.getBoundingClientRect().left;
-        slot.animate({translate:[dx + 'px','0px']},{duration:380,delay:380,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'});
+    if (confirmed || !table.room || !db) play(at);
+
+    function play(start) {
+      if (generation!==castGeneration) return;
+      const delay = Number.isFinite(start) ? Math.min(350,start-Date.now()-(room.timeOffset || 0)) : 0;
+      if (delay < -1500) return;
+      if (by && (node || !animate)) toast(by+' 使用了 '+card.title);
+      if (!animate || desk.hidden || document.hidden) return;
+      const begins = performance.now()+delay;
+      if (next?.isConnected) {
+        next.classList.add('uncovering');
+        next.querySelector('.boon-turn').style.animationDelay=delay+'ms';
+        library.poseCard(next,0,0);
+        lift(next);
+      } else if (previous.size) {
+        for (const slot of document.querySelectorAll('.hand-slot')) {
+          const from = previous.get(table.hand[slot.dataset.index].card);
+          if (from === undefined) continue;
+          const dx = from - slot.getBoundingClientRect().left;
+          slot.animate({translate:[dx + 'px','0px']},{duration:380,delay:380+delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'});
+        }
       }
+      const back = node?.querySelector('.card-action') || boonFace(card,handArt.get(card));
+      if (casts.size>=3) casts.values().next().value();
+      const stop = castBoon(desk,back,rect,card,by,begins,() => {
+        if (!next?.isConnected || !next.classList.contains('uncovering')) return;
+        next.classList.remove('uncovering');
+        if (!next.matches(':focus-within')) lower(next);
+      },() => casts.delete(stop));
+      casts.add(stop);
     }
-    stopCast = castBoon(desk,back,rect,card.theme,() => {
-      if (!next?.isConnected || !next.classList.contains('uncovering')) return;
-      next.classList.remove('uncovering');
-      if (!next.matches(':focus-within')) lower(next);
-    },() => { stopCast = null; });
   }
 
   function sheet(title, content, submit, onSave, remove = null, kind = '') {
@@ -11021,13 +11121,11 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     const first=!prev || !prev.players.some(p=>p.seat);
     desk.classList.remove('no-view');
     const index=effect?.index;
-    const cast=!first && Number.isInteger(index) && prev.hand[index] && $('#fan .flipped[data-index="'+index+'"]');
-    if (cast) useBoon(cast,index,false,next);
+    if (!first && Number.isInteger(index) && prev.hand[index]) useBoon(index,effect.by,false,next,effect.at);
     else {
       table=next;
       if (first || !RoomState.equal(prev.hand,next.hand)) drawHand();
     }
-    if (effect && prev.hand[index]) toast(effect.by+' 使用了 '+prev.hand[index].card.title);
     if (first || !RoomState.equal(prev.relations,next.relations)) drawRelations();
     if (first || !RoomState.equal(prev.players,next.players) || !RoomState.equal(prev.enemies,next.enemies) ||
         !RoomState.equal(prev.environments,next.environments) || prev.battle!==next.battle) {
@@ -11045,7 +11143,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   }
   async function init() {
     room=campaignRoom({
-      table:()=>table, change, links, toast, display:displayGuest,
+      table:()=>table, change, useBoon, links, toast, display:displayGuest,
       save:()=>{ history=[]; db.save(table); draw(); },
       busy:()=>modal.open && ['roster','actor'].includes(modal.dataset.kind),
       editingSheet:()=>studio.open
@@ -11181,7 +11279,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         break;
       case 'view': turnBoon(b.closest('.hand-slot'),e); break;
       case 'grant': give(); break;
-      case 'use': useBoon(b.closest('.hand-slot'),i,!e.detail); break;
+      case 'use': if (b.closest('.hand-slot.flipped')) useBoon(i,null,!e.detail); break;
       case 'manage':
         sheet('调整恩惠',stepper('count',h.count,1,Math.max(999,h.count),'剩余次数','',h.card.title+' · 剩余次数'),
           '保存',(_,v) => change(() => { h.count = +v.count; },'','hand'),

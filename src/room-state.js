@@ -63,13 +63,20 @@ const RoomState = (() => {
     t.environments=view.environments.map(c=>({name:String(c.name),description:String(c.description || '')}));
     return t;
   }
-  // 同一条有序通道内复用上一帧的立绘和手牌，单次扣血无需再传整组图片。
-  function pack(view,last) {
+  function spend(hand,index) {
+    const next=hand.slice(), item=next[index];
+    if (item.count===1) next.splice(index,1);
+    else next[index]={card:item.card,count:item.count-1};
+    return next;
+  }
+  // 同一条有序通道内复用上一帧的立绘和手牌，出牌时只传扣减的位置。
+  function pack(view,last,used) {
     if (!last) return view;
     const next={...view};
     for (const side of ['players','enemies']) next[side]=view[side].map((p,i)=>
       p.art && p.art===last[side][i]?.art ? {...p,art:null} : p);
-    if (equal(view.hand,last.hand)) next.hand=null;
+    if (Number.isInteger(used) && last.hand[used] && equal(view.hand,spend(last.hand,used))) next.hand={used};
+    else if (equal(view.hand,last.hand)) next.hand=null;
     return next;
   }
   function unpack(view,last) {
@@ -77,6 +84,7 @@ const RoomState = (() => {
       if (p.art===null) p.art=last[side][i].art;
     });
     if (view.hand===null) view.hand=last.hand;
+    else if (Number.isInteger(view.hand.used)) view.hand=spend(last.hand,view.hand.used);
     return view;
   }
 

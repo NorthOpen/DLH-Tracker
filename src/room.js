@@ -1,4 +1,4 @@
-function campaignRoom({table,save,change,display,links,toast,busy,editingSheet}) {
+function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editingSheet}) {
   const {valid,token,text,character,equal,values}=RoomState;
   const id=location.hash.startsWith('#room=') ? location.hash.slice(6) : '';
   const guest=location.hash.startsWith('#room=');
@@ -59,6 +59,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       status('idle');
     }
     if (!room || !valid(room.key)) return;
+    const previousKey=handKey;
     if (!latest || !equal(latest.hand,snapshot.hand)) handKey=token();
     latest=snapshot;
     view=RoomState.project(snapshot);
@@ -67,7 +68,10 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       if (remote) status('busy');
       else startHost();
     } else {
-      for (const peer of peers) if (peer.token) publish(peer,effect);
+      // 成功落盘后统一定时。播放回调和时间都不写进战役。
+      const event=effect?.play ? {index:effect.index,by:effect.by,from:previousKey,at:Date.now()+200} : effect;
+      for (const peer of peers) if (peer.token) publish(peer,event);
+      effect?.play?.(event.at);
       state.update();
     }
   }
@@ -84,7 +88,9 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       return;
     }
     peer.request=null;
-    peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent),
+    if (!peer.sent) effect=undefined;
+    const used=peer.castSync ? effect?.index : undefined;
+    peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent,used),
       mine:member.seat, binding:member.binding,handKey,now:Date.now(),effect});
     peer.sent=view;
   }
@@ -94,10 +100,13 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     if (!peer.token) {
       if (msg.type!=='hello' || !valid(msg.token)) return peer.pc.close();
       peer.token=msg.token;
+      peer.castSync=msg.castSync===true;
+      if (peer.castSync) peer.send({type:'clock',now:Date.now()});
       publish(peer);
       state.update();
       return;
     }
+    if (msg.type==='clock' && peer.castSync) return peer.send({type:'clock',now:Date.now()});
     const t=table();
     const member=t.room.members.find(m=>m.token===peer.token);
     if (!member) {
@@ -121,8 +130,7 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
       const item=t.hand[msg.index];
       if (!Number.isInteger(msg.index) || !item || msg.handKey!==handKey || !equal(t.hand,latest.hand))
         return deny('恩惠已变化，请重新确认');
-      change(()=>{ if (--item.count===0) t.hand.splice(msg.index,1); },
-        actor.name+' 使用了 '+item.card.title,'hand',{index:msg.index,by:actor.name});
+      useBoon(msg.index,actor.name);
       return;
     }
     if (busy()) return deny('主持人正在编辑角色，请稍后再试');
@@ -199,29 +207,43 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
     stop=connectRoom({id,signalStatus:status,
       opened:peer=>{
         channel=peer;
-        peer.send({type:'hello',token:user.token});
+        peer.ping=Date.now();
+        peer.send({type:'hello',token:user.token,castSync:true});
       },
-      closed:()=>{
+      closed:peer=>{
+        clearTimeout(peer.clockTimer);
         channel=null;
         status('waiting');
       },
       received:guestReceive});
   }
-  function render(msg,live) {
+  function render(msg,live,effect) {
     const next=RoomState.read(msg.view,msg.mine);
     const prev=table();
     state.name=msg.name;
     state.mine=msg.mine;
     state.binding=msg.binding;
-    state.timeOffset=msg.now-Date.now();
+    state.timeOffset=channel?.offset ?? msg.now-Date.now();
+    const play=live && channel.last && (!effect?.from || effect.from===handKey);
     handKey=msg.handKey;
     if (live) state.status='online';
-    display(next,prev,live?msg.effect:null);
+    display(next,prev,play?effect:null);
     state.update();
   }
   function guestReceive(peer,msg) {
     if (channel!==peer) return;
     switch(msg.type) {
+      case 'clock': {
+        const now=Date.now(), rtt=now-peer.ping;
+        if (Number.isFinite(msg.now) && rtt>=0 && rtt<1500)
+          state.timeOffset=peer.offset=msg.now-now+rtt/2;
+        clearTimeout(peer.clockTimer);
+        peer.clockTimer=setTimeout(()=>{
+          peer.ping=Date.now();
+          peer.send({type:'clock'});
+        },30000);
+        break;
+      }
       case 'identify':
         if (state.mine) {
           state.mine=null;
@@ -250,8 +272,10 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
         toast(msg.message);
         break;
       case 'table': {
+        if (peer.last && Number.isInteger(msg.effect?.index) && msg.handKey===handKey) return;
         msg.view=RoomState.unpack(msg.view,peer.last);
-        peer.last=msg.view;
+        const effect=msg.effect;
+        delete msg.effect;
         const first=state.status!=='online';
         delete user.application;
         if (user.proposed?.binding===msg.binding && msg.binding) {
@@ -259,7 +283,8 @@ function campaignRoom({table,save,change,display,links,toast,busy,editingSheet})
           delete user.proposed;
         }
         remember();
-        render(msg,true);
+        render(msg,true,effect);
+        peer.last=msg.view;
         cache({...msg,token:user.token}).catch(()=>toast('快照未保存，请检查浏览器空间'));
         syncLocal();
         if (first) toast('已入座 · '+msg.name);

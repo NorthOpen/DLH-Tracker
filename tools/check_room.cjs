@@ -194,6 +194,10 @@ run(async browser=>{
     await snap(g,'live');
     console.log('Room joined, stats shared, enemy details private');
     const other=await browser.newContext({reducedMotion:'reduce'});
+    await other.addInitScript(()=>{
+      const now=Date.now;
+      Date.now=()=>now()+5000;
+    });
     const p=await newPage(other,invite);
     await p.fill('#sheet [name=name]','北风');
     await submit(p);
@@ -201,6 +205,56 @@ run(async browser=>{
     await h.click('[data-approve]');
     await online(p);
     await submit(h);
+    const desks=[h,g,p];
+    await Promise.all(desks.map(async page=>{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.evaluate(()=>{
+        window.casts=[];
+        new MutationObserver(records=>{
+          for (const record of records) for (const layer of record.addedNodes) {
+            if (!layer.classList?.contains('boon-cast')) continue;
+            const face=layer.querySelector('.card-action');
+            const cast={viewer:face.classList.contains('boon-face')};
+            window.casts.push(cast);
+            const check=()=>{
+              if (!face.isConnected) return;
+              if (parseFloat(face.style.maskPosition.split(' ')[1])>0) {
+                cast.start=performance.timeOrigin+performance.now();
+              } else requestAnimationFrame(check);
+            };
+            check();
+          }
+        }).observe(document.querySelector('#desk'),{childList:true});
+      });
+    }));
+    assert.equal(await g.locator('.hand-slot[data-index="2"]').count(),0);
+    await p.locator('.card-top').last().click();
+    await p.click('.flipped [data-do=use]');
+    await Promise.all(desks.map(page=>page.waitForFunction(()=>window.casts[0]?.start)));
+    await Promise.all([snap(g,'cast-phone'),snap(h,'cast-host')]);
+    const events=await Promise.all(desks.map(page=>page.evaluate(()=>window.casts)));
+    assert.deepEqual(events.map(c=>c.map(e=>e.viewer)),[[true],[true],[false]]);
+    const times=events.map(c=>c[0].start);
+    const spread=Math.round(Math.max(...times)-Math.min(...times));
+    console.log('Three local casts, first moving frame spread '+spread+' ms');
+    assert(spread<400,'出牌动画未按主持时间对齐');
+    await g.waitForFunction(async()=>{
+      window.readRoomCache ??= RoomState.cache(location.hash.slice(6));
+      const view=await window.readRoomCache();
+      return view?.view.hand.length===2 && !('effect' in view);
+    });
+    await h.keyboard.press('Control+z');
+    await p.waitForSelector('.hand-slot[data-index="2"]');
+    await h.locator('.card-top').nth(1).click();
+    await h.click('.flipped [data-do=use]');
+    await Promise.all(desks.map(async page=>{
+      await page.waitForFunction(()=>window.casts[1]?.start);
+      assert.equal(await page.locator('.hand-slot strong').nth(1).textContent(),'×1');
+      assert.equal(await page.evaluate(()=>window.casts.length),2);
+      await page.emulateMedia({reducedMotion:'reduce'});
+    }));
+    await h.keyboard.press('Control+z');
+    await Promise.all(desks.map(page=>page.waitForFunction(()=>document.querySelector('.stacked strong')?.textContent==='×2')));
     assert.equal(await p.locator('.mine').getAttribute('data-pos'),'1');
     await Promise.all([g,p].map(async page=>{
       await page.locator('.card-top').first().click();
@@ -210,6 +264,7 @@ run(async browser=>{
     await h.waitForFunction(()=>document.querySelectorAll('.hand-slot').length===2);
     await p.waitForFunction(()=>document.querySelectorAll('.hand-slot').length===2);
     assert.equal(await h.locator('.hand-slot strong').first().innerText(),'×2');
+    for (const page of desks) assert.equal(await page.evaluate(()=>window.casts.length),2);
     await h.click('#roster');
     await h.locator('[data-host=lineup]:visible').first().click();
     await h.locator('.squad[data-side="0"] [data-do=later]').first().click();
