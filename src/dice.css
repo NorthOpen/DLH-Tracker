@@ -1,0 +1,408 @@
+#options [data-do=toggle-dice]{color:var(--ochre)}
+#options [data-do=toggle-dice] i{
+  width:2.1em;height:1.1em;margin-left:auto;position:relative;border:1px solid var(--rule);border-radius:1em;background:var(--ink)
+}
+#options [data-do=toggle-dice] i:after{
+  content:'';position:absolute;inset:2px auto 2px 2px;aspect-ratio:1;border-radius:50%;background:var(--sand);transition:translate .18s
+}
+#options [data-do=toggle-dice][aria-checked=true] i{background:var(--ochre)}
+#options [data-do=toggle-dice][aria-checked=true] i:after{translate:1em 0;background:var(--ink)}
+#desk:has(#diceDock:not([hidden])){--heat-size:clamp(13px,min(1.27vw,2.1vh),24px)}
+#desk:has(#diceDock:not([hidden])) #heat{font-size:var(--heat-size)}
+#diceDock{display:contents}
+#fearTrack{
+  color:#ff9180;position:absolute;left:50%;translate:-50% 0;z-index:3;display:grid;align-items:center;
+  grid-template-columns:1.65em auto 1.65em;justify-items:center;
+  font-size:var(--heat-size);filter:drop-shadow(0 2px 3px #080105)
+}
+.fear-head,.fear-gems{display:flex;align-items:center}
+.fear-head{grid-column:1/-1;width:98%;gap:.46em;white-space:nowrap;color:#ffb29c}
+.fear-head .filigree{color:#ff8066}
+.fear-head .filigree:last-child{transform:scaleX(-1)}
+.fear-head>.glyph{font-size:1.13em;color:#ff735b}
+.fear-head b{font-size:1.03em;letter-spacing:.08em;color:var(--ivory)}
+.fear-head strong{font-size:1.45em;color:#ff9983;text-align:center}
+#fearTrack button{height:1.76em;width:1.7em;min-width:23px}
+#fearTrack button .glyph{width:.94em}
+.fear-gems{grid-column:2}
+#fearTrack .fear-gems>*{width:.84em;min-width:0;position:relative;display:block;height:1.76em}
+.fear-gems>*:before{
+  content:'';position:absolute;inset:0;margin:auto;width:74%;height:1em;background:#875852;
+  clip-path:polygon(28% 8%,100% 0,76% 97%,0 100%);transition:background-color .18s,scale .2s
+}
+.fear-gems>.lit:before{background:linear-gradient(163deg,#ff9276,#f34538 60%,#c62828)}
+.fear-gems>.lit{filter:drop-shadow(0 0 .28em #fb371a72)}
+.fear-gems>button:hover:before{scale:1 1.3;background:#ffdbc3}
+.fear-gems>:nth-child(7){margin-left:.25em}
+#rollDice{
+  color:var(--patron-gold);isolation:isolate;position:absolute;z-index:5;right:3.1%;bottom:13.4%;
+  font-size:clamp(14px,min(1.2vw,2vh),21px);min-height:2.94em;padding:0 1.15em;gap:.65em;letter-spacing:.1em
+}
+#rollDice:before,#rollDice:after{
+  content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(.65em 0,100% 0,100% calc(100% - .65em),calc(100% - .65em) 100%,0 100%,0 .65em);
+  background:currentColor
+}
+#rollDice:after{inset:1px;background:linear-gradient(135deg,var(--patron-surface),var(--patron-night))}
+#rollDice .glyph{font-size:1.42em;transition:rotate .3s}
+#rollDice:hover .glyph{rotate:30deg}
+#rollDice:hover{color:var(--patron-bright)}
+#desk.no-view #diceDock{display:none}
+@media(min-width:801px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) #heat{top:2.2%}
+  #fearTrack{
+    top:calc(2.2% + 3.47 * var(--heat-size));font-size:max(13px,calc(.88 * var(--heat-size)));
+    transform:translateY(var(--sink,0px)) rotate(var(--roll,0deg));transition:transform .27s cubic-bezier(.22,.76,.33,1)
+  }
+}
+@media(min-width:801px) and (max-width:980px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) #battle b,
+  #desk:has(#diceDock:not([hidden])) .logotype img+img{display:none}
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.08em}
+  #desk:has(#diceDock:not([hidden])) #battle{padding-inline:.55em}
+  #fearTrack .fear-gems>*{width:.72em}
+}
+@media(min-width:1121px) and (max-width:1230px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.55em}
+}
+@media(min-width:1231px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.84em}
+  #desk:has(#diceDock:not([hidden])) #roomBadge{margin-left:.45em;padding-inline:.75em}
+}
+@media(min-width:801px) and (max-height:570px) and (aspect-ratio>1/1){
+  #rollDice{bottom:11.6%;font-size:12px}
+  #desk:has(#diceDock:not([hidden])) .ledger{max-height:48vh}
+  #desk:has(#diceDock:not([hidden])) #heat{top:1%;display:flex;align-items:center;gap:.6em}
+  #desk:has(#diceDock:not([hidden])) .heat-caption .filigree{display:none}
+  #fearTrack{top:calc(1% + 1.83em)}
+  #fearTrack button,#fearTrack .fear-gems>*{height:1.54em}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+  #desk:has(#diceDock:not([hidden])){--heat-size:14px}
+  #rollDice{position:absolute;right:4vw;top:75px;width:52px;height:47px;font-size:14px;z-index:3;padding:0}
+  #rollDice .glyph{font-size:1.66em}
+  #rollDice b{display:none}
+  #fearTrack{top:130px;grid-template-columns:32px auto 32px}
+  .fear-head{gap:.38em;width:calc(100% - 22px)}
+  #fearTrack button{width:32px;height:32px}
+  #fearTrack .fear-gems>*{width:min(4vw,17px);height:32px}
+  .fear-gems>*:before{height:1.14em}
+  #desk:has(#diceDock:not([hidden])) #heat{margin-bottom:68px}
+  #desk:has(#diceDock:not([hidden])) :is(#back,#forward){margin-top:48px}
+}
+
+#diceDialog {
+  --ivory:var(--patron-light);--sand:var(--patron-paper);--ochre:var(--patron-gold);--rule:var(--patron-rule);
+  --accent:var(--ochre);--hope:#ffd174;--fear:#ff9386;--pad:28px;
+  inset:0;background:none;border:0;padding:0;margin:auto;max-width:none;max-height:none;
+  font-size:16px;color:var(--ivory);outline:0;overflow:visible;scrollbar-color:var(--patron-trim) transparent
+}
+#diceDialog::backdrop{background:rgb(5 5 9/.72);backdrop-filter:blur(5px) saturate(.68)}
+#diceDialog[data-phase=rolling]{width:100%;height:100%}
+#diceDialog[data-phase=rolling]::backdrop{background:rgb(5 5 8/.57);backdrop-filter:blur(2px)}
+.dice-table{width:100%;height:100%;display:block}
+.dice-panel{
+  display:grid;grid-template-columns:46% 54%;grid-template-rows:minmax(0,1fr);width:min(832px,94vw);max-height:94dvh;overflow:auto;
+  overscroll-behavior:contain;background:linear-gradient(150deg,var(--patron-plate),var(--patron-shade) 70%,var(--patron-night));
+  box-shadow:0 0 0 1px var(--rule),0 18px 72px #000c
+}
+.dice-heading{
+  position:relative;isolation:isolate;min-width:0;overflow:hidden;text-align:center;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;min-height:min(465px,90dvh);padding:32px 20px
+}
+.dice-heading .print-sky:before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(transparent 38%,rgb(var(--patron-night-rgb)/.9)),radial-gradient(ellipse at 50% 4%,#140f0991,transparent 61%)
+}
+.dice-heading .print-sky svg{width:155%;top:42%;left:50%}
+.dice-heading canvas{display:block;width:100%;height:clamp(105px,21vh,204px);position:relative}
+.setup-heading h2,.result-who{
+  margin:0;rotate:-3deg;text-shadow:1px 3px var(--patron-ink),0 3px 18px #000b;font-size:41px;letter-spacing:.04em
+}
+.setup-heading h2{margin-bottom:15px}
+.dice-identity{
+  width:max-content;max-width:84%;margin-top:28px;color:var(--patron-ink);
+  background:var(--ochre) var(--grain) center/114% 132%;background-blend-mode:multiply;mask:var(--strip) center/100% 100%
+}
+.dice-identity b,.result-who b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dice-identity b{padding:10px 32px}
+#diceDialog select{
+  max-width:100%;min-width:0;font:inherit;padding:8px 34px 8px 14px;border:0;appearance:none;
+  border-radius:0;color:inherit;text-overflow:ellipsis;background-color:transparent;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 17px center,right 12px center;background-size:5px 5px;background-repeat:no-repeat
+}
+#diceDialog .dice-identity select{field-sizing:content;min-width:min(158px,100%);padding:11px 40px 11px 28px}
+#diceDialog option{background:var(--patron-night);color:var(--ivory)}
+.pool-key,.pool-key span,.exp-title,.exp-title .hope,.roll-top,.roll-subhead,.result-who{display:flex;align-items:center}
+.pool-key{justify-content:center;gap:1.25em;font-size:15px;margin-top:10px;color:var(--sand)}
+.pool-key span,.exp-title .hope{gap:.36em}
+#diceDialog .hope,.dice-choice:has([value=hope]),#diceDialog [data-force=hope]{--accent:var(--hope)}
+#diceDialog .fear,.dice-choice:has([value=fear]),#diceDialog [data-force=fear]{--accent:var(--fear)}
+#diceDialog :is(.hope,.fear){color:var(--accent)}
+.dice-controls{
+  display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding-bottom:var(--pad);
+  isolation:isolate;position:relative;background:linear-gradient(117deg,var(--patron-dust),transparent 45%),
+    radial-gradient(ellipse at 75% -70%,var(--patron-lit),transparent 63%),var(--patron-shade)
+}
+.dice-controls:before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.26;mix-blend-mode:soft-light;
+  background:var(--grain) center/120% 110%
+}
+.dice-body{padding:var(--pad) var(--pad) 9px;margin-bottom:9px;overflow:auto;scrollbar-width:thin}
+.roll-top{justify-content:space-between;gap:12px;margin-bottom:21px}
+.roll-top>b,.roll-subhead b{rotate:-2deg;letter-spacing:.045em;color:var(--ivory);text-shadow:1px 2px var(--patron-night)}
+.roll-top>b{font-size:26px}
+.roll-top:after,.roll-subhead .filigree,.exp-title .filigree{
+  content:'';height:7px;flex:1;color:var(--ochre);opacity:.69;
+  background:linear-gradient(90deg,transparent,currentColor 90%);
+  clip-path:polygon(0 3px,calc(100% - 7px) 3px,calc(100% - 3.5px) 0,100% 50%,calc(100% - 3.5px) 100%,calc(100% - 7px) 4px,0 4px)
+}
+#diceDialog .filigree:before,#diceDialog .filigree:after{content:none}
+#diceDialog .roll-top button{order:1;color:var(--ochre);height:34px;min-width:34px;font-size:14px}
+#diceDialog .roll-top button:hover{color:var(--ivory)}
+#diceDialog [data-do=swap] .glyph{transition:rotate .3s}
+#diceDialog [data-do=swap]:hover .glyph{rotate:180deg}
+#diceDialog .dice-close{color:var(--sand);font-size:17px}
+.roll-counter,.roll-counter>div{display:flex;justify-content:space-between;align-items:center}
+.roll-counter label{font:900 17px SGH,Oracle;color:var(--sand);letter-spacing:.045em}
+.roll-counter>div{background:var(--patron-night);gap:3px;clip-path:var(--cut)}
+#diceDialog input[type=number]{
+  width:65px;text-align:center;appearance:textfield;background:none;color:var(--ivory);border:0;font:700 22px Pulp,Oracle;
+  padding:2px;height:36px
+}
+#diceDialog input::-webkit-inner-spin-button,#diceDialog input::-webkit-outer-spin-button{appearance:none}
+#diceDialog input:focus-visible,#diceDialog select:focus-visible{outline:1px solid var(--ochre)}
+#diceDialog .roll-counter button{
+  width:41px;height:41px;color:var(--ochre);font-size:15px;background:var(--patron-tint);
+  mask:var(--strip) center/100% 100%
+}
+#diceDialog .roll-counter button:hover:enabled{background:var(--ochre);color:var(--patron-ink)}
+.roll-edges,.roll-exp,.roll-traits,.roll-buttons{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dice-choice{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:.54em;cursor:pointer;min-height:44px;padding:7px 11px;
+  color:var(--sand);font-size:15px;transition:color .15s
+}
+.dice-choice:before{
+  content:'';position:absolute;inset:0;z-index:-1;background:var(--patron-dust);mask:var(--strip) center/100% 100%;
+  transition:background-color .18s,filter .16s
+}
+.dice-choice input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:inherit;z-index:1}
+.dice-choice span{overflow-wrap:anywhere}
+.dice-choice i{
+  width:13px;height:13px;rotate:45deg;border:1px solid currentColor;display:grid;place-items:center;flex:none;
+  color:var(--patron-dim);margin-inline:2px 3px
+}
+.dice-choice i .glyph{width:12px;height:12px;visibility:hidden;rotate:-45deg}
+.dice-choice strong{margin-left:auto;font-size:1.08em}
+.dice-choice:has(:checked){color:var(--accent)}
+.dice-choice:has(:checked):before{background-color:color-mix(in srgb,var(--accent) 16%,transparent)}
+.dice-choice:has(:checked) i{background:var(--accent);border-color:var(--accent)}
+.dice-choice:has(:checked) i .glyph{visibility:visible;color:var(--patron-night)}
+.dice-choice:has(:focus-visible){outline:1px dashed var(--ochre);outline-offset:2px}
+.dice-choice:has(:disabled){opacity:.47;cursor:default}
+.dice-choice:has([name=advantage]){--accent:#95e5c7}
+.dice-choice:has([name=disadvantage]){--accent:#ff997f}
+.dice-choice:hover:has(:enabled):before{filter:brightness(1.2);background-color:color-mix(in srgb,var(--accent) 23%,transparent)}
+.roll-edges{margin:20px 0 7px;gap:12px}
+.roll-edges .dice-choice{
+  display:grid;grid-template-columns:1.65em 1fr auto;gap:3px 12px;min-height:81px;padding:11px 17px;
+  color:var(--accent);transition:translate .18s
+}
+.roll-edges .dice-choice:before{
+  background:linear-gradient(108deg,color-mix(in srgb,var(--accent) 22%,var(--patron-night)),var(--patron-surface)),
+    var(--grain) center/110% 150%;background-blend-mode:multiply
+}
+.roll-edges .dice-choice:has(:checked){color:#231910}
+.roll-edges .dice-choice:has(:checked):before{background:var(--accent) var(--grain) center/105% 130%}
+.roll-edges .dice-choice:hover{translate:0 -2px}
+.roll-edges .dice-choice>.glyph{grid-row:1/3;width:100%;height:auto;filter:drop-shadow(0 .45em currentColor);margin-top:-.45em}
+.roll-edges .dice-choice span{grid-column:2;font:900 19px SGH;letter-spacing:.11em;-webkit-text-stroke:.03em}
+.roll-edges .dice-choice strong{grid-area:2/2;margin:0;font-size:15px}
+.roll-edges .dice-choice i{grid-area:1/3/3/4;color:currentColor}
+.roll-edges .dice-choice:has(:checked) i{background:var(--patron-night);border-color:var(--patron-night)}
+.roll-edges .dice-choice:has(:checked) i .glyph{color:var(--accent)}
+.roll-modifiers:not(:empty){font-size:14px;color:var(--sand);margin-bottom:17px}
+.roll-traits,.roll-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.roll-traits .dice-choice{min-height:37px;justify-content:center;padding-inline:4px}
+.roll-traits i{display:none}
+.roll-traits strong{margin:0}
+.exp-title{gap:10px;margin:16px 0 9px;font-size:13px}
+.exp-title b{font-size:16px;color:var(--ivory)}
+.exp-title .filigree{opacity:.4}
+.roll-exp .dice-choice{min-height:39px;font-size:14px}
+.roll-effect{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;margin-top:9px}
+.roll-effect input[type=checkbox]{accent-color:var(--ochre);width:16px;height:16px;cursor:pointer}
+#diceDialog .roll-effect input:not([type=checkbox]){border:1px solid var(--rule);background:var(--patron-night);border-radius:0;font-size:16px}
+#diceDialog .roll-effect button{width:30px;height:36px;color:var(--sand)}
+#diceDialog [data-do=effect]{min-height:40px;color:var(--ochre);font-size:15px;gap:.6em}
+#diceDialog [data-do=effect]:hover{color:var(--ivory)}
+#diceDialog [data-do=effect] .glyph{width:1em}
+#diceDialog .roll-submit{
+  margin-inline:var(--pad);gap:1.1em;min-height:52px;color:var(--patron-ink);font-size:19px;letter-spacing:.09em;
+  mask:var(--strip) center/100% 100%;background:var(--ochre) var(--grain) center/107% 120%;background-blend-mode:multiply
+}
+#diceDialog .roll-submit:hover:enabled{color:var(--patron-ink);background-color:var(--patron-bright)}
+.roll-submit span{font-size:15px;letter-spacing:.025em;padding-left:1em;border-left:1px solid #0005}
+#diceDialog .dice-error:not(:empty){margin-top:14px;color:#ffac91;font-size:14px}
+#diceDialog[data-outcome=fear]{--stamp:#9c2722}
+#diceDialog[data-outcome=hope]{--stamp:#8c5005}
+#diceDialog[data-outcome=critical]{--stamp:#a23015}
+.result-who{gap:.5em;max-width:100%;font-size:21px;margin-bottom:10px}
+.result-who>.glyph{color:var(--ochre)}
+.roll-ticket{
+  width:100%;padding:17px 14px 20px;rotate:-1.7deg;margin:15px 0 0;clip-path:var(--cut);color:#361e13;
+  background:linear-gradient(#ffe6c257,#f6e6c759),#fae3bd var(--grain) center/104% 111%;background-blend-mode:normal,multiply
+}
+.roll-ticket h2{display:flex;align-items:center;justify-content:center;font-size:26px;letter-spacing:.02em;gap:.56em;margin:0}
+.roll-ticket h2 strong{font-size:3em;letter-spacing:-.04em;-webkit-text-stroke:0}
+.roll-ticket h2 span{color:var(--stamp,var(--patron-ink));white-space:nowrap}
+#diceDialog.long-total h2 strong{font-size:1.79em}
+.crit-note{display:none;color:#873618;font-size:13px;letter-spacing:.07em}
+#diceDialog[data-outcome=critical] .crit-note{display:block}
+.roll-math{
+  display:flex;justify-content:space-evenly;font-size:13px;line-height:1.2;
+  margin-top:12px;padding-top:11px;border-top:1px solid #5c2e1e61;--hope:#804707;--fear:#a22d24
+}
+.roll-math span{flex:1;min-width:max-content}
+.roll-math span+span{border-left:1px solid #5c2e1e44}
+.roll-math strong{display:block;font-size:1.73em;margin-top:4px}
+.roll-buttons{gap:7px}
+#diceDialog .roll-buttons button{min-height:42px;font-size:15px;font-weight:700}
+#diceDialog .roll-buttons .glyph{width:1.04em;height:1.04em}
+.overrides{margin-bottom:17px;border-bottom:1px solid var(--rule)}
+#diceDialog .overrides button{position:relative;color:var(--sand);padding-bottom:7px;transition:color .18s}
+#diceDialog .overrides button:after{
+  content:'';position:absolute;inset:auto 0 -2px;height:4px;scale:0 1;transition:scale .21s ease-out;
+  background:var(--accent);clip-path:polygon(1% 10%,100% 20%,97% 93%,0 78%)
+}
+#diceDialog .overrides button .glyph{color:var(--accent)}
+#diceDialog .overrides button[aria-pressed=true],#diceDialog .overrides button:hover{color:var(--accent)}
+#diceDialog .overrides button[aria-pressed=true]:after{scale:1}
+.roll-subhead{margin:23px 0 14px;gap:14px;color:var(--ivory);font-size:21px}
+.roll-targets{display:flex;gap:7px}
+.roll-targets label{flex:1;min-height:45px;padding-inline:12px;gap:6px;font-size:15px}
+.roll-targets label strong{font-size:.94em;opacity:.85}
+.roll-targets label:has(:checked):before{background:linear-gradient(99deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent) 9%,transparent))}
+.roll-config,.roll-config .roll-counter{display:flex;flex:1;gap:.8em;align-items:center}
+.roll-config{margin:13px 0;gap:14px}
+#diceDialog .roll-config select{
+  height:41px;width:35%;font-size:15px;color:var(--sand);border-bottom:1px solid var(--rule);background-color:var(--patron-dust)
+}
+#diceDialog .roll-config select:disabled{opacity:.53;cursor:default}
+#diceDialog .rerolls button{
+  color:var(--ochre);background:color-mix(in srgb,var(--ochre) 18%,var(--patron-shade)) var(--grain) center/110% 120%;
+  background-blend-mode:multiply;mask:var(--strip) center/100% 100%;min-height:45px
+}
+#diceDialog .rerolls button:hover:enabled{background-color:var(--ochre);color:var(--patron-ink)}
+.roll-comparison:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px;margin-top:13px}
+#diceDialog .roll-comparison button{display:grid;gap:4px;color:var(--sand);background:var(--patron-dust);padding:6px 2px;border-bottom:2px solid transparent}
+#diceDialog .roll-comparison button[aria-pressed=true]{background:var(--patron-tint);border-bottom-color:var(--ochre)}
+.roll-comparison small{display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px}
+.roll-comparison strong{font-size:16px;color:var(--ivory)}
+.roll-comparison b{display:flex;gap:7px;justify-content:center;font:700 17px Pulp,Oracle;-webkit-text-stroke:0}
+.roll-impact:has(.roll-changes:not(:empty)){
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 18px;
+  margin-top:17px;padding-top:16px;border-top:1px solid var(--rule);font-size:15px
+}
+.roll-changes,.clear-stress{display:flex;align-items:center;gap:.43em}
+.roll-changes{color:var(--hope)}
+#diceDialog[data-outcome=fear] .roll-changes{color:var(--fear)}
+.clear-stress{cursor:pointer;font-size:14px;color:var(--sand)}
+.clear-stress input,.roll-effect input[type=checkbox]{
+  appearance:none;display:grid;place-items:center;margin:0;width:15px;height:15px;border:1px solid var(--ochre);cursor:pointer
+}
+.clear-stress input:checked,.roll-effect input[type=checkbox]:checked{background:var(--ochre)}
+.clear-stress input:checked:before,.roll-effect input[type=checkbox]:checked:before{
+  content:'';width:11px;height:9px;clip-path:polygon(0 46%,17% 30%,40% 57%,82% 0,100% 19%,40% 100%);background:var(--patron-ink)
+}
+@media(max-width:850px),(max-height:550px){
+  #diceDialog{--pad:18px;font-size:15px}
+  .dice-heading{padding:18px 15px}
+  .roll-top{margin-bottom:10px}
+  .roll-edges{gap:8px;margin-top:13px}
+  .roll-edges .dice-choice{min-height:66px;padding:9px 13px;column-gap:9px}
+  .roll-edges .dice-choice span{font-size:16px}
+  .roll-counter label{font-size:15px}
+  .roll-subhead{margin:12px 0 9px}
+  .roll-ticket h2{font-size:23px}
+  .roll-config{gap:7px}
+  #diceDialog .roll-submit{min-height:46px}
+}
+@media(max-width:735px) and (min-height:460px),(max-width:538px){
+  .dice-panel{width:min(454px,95vw);grid-template-columns:100%;grid-template-rows:max-content minmax(145px,1fr)}
+  .dice-heading{min-height:0;display:grid;grid-template-columns:42% minmax(0,1fr);gap:3px 10px;padding:16px}
+  .dice-heading .print-sky svg{width:77%;left:27%}
+  .dice-heading .print-sky:before{background:linear-gradient(100deg,transparent,rgb(var(--patron-night-rgb)/.86))}
+  .dice-heading canvas{height:105px}
+  .setup-heading canvas{grid-area:1/1/4/2}
+  .setup-heading h2{margin:0;font-size:27px}
+  .dice-identity{margin:5px auto 0;font-size:14px;max-width:100%}
+  #diceDialog .dice-identity select{padding-block:8px}
+  .pool-key{font-size:12px;gap:7px;margin:4px 0}
+  .pool-key .glyph{display:none}
+  .result-heading{grid-template-columns:33% minmax(0,1fr);grid-template-rows:auto auto;align-content:center}
+  .result-heading canvas{height:76px;grid-row:2}
+  .result-who{font-size:15px;min-width:0;margin:0;justify-content:center;align-self:end}
+  .roll-ticket{grid-area:1/2/3/3;padding:11px 7px 13px;margin:0}
+  .roll-ticket h2{font-size:20px}
+  .roll-ticket h2 strong{font-size:2.48em}
+  .crit-note{font-size:11px}
+  .roll-math{margin-top:7px;padding-top:8px;font-size:11px}
+  .roll-math strong{font-size:1.48em}
+  .roll-top>b{font-size:21px}
+  .dice-body{padding-block:13px 5px;margin-bottom:8px}
+  .roll-impact:has(.roll-changes:not(:empty)){margin-top:13px;padding-top:10px;font-size:14px}
+}
+@media(min-width:539px) and (max-height:459px){
+  #diceDialog{--pad:12px;font-size:14px}
+  .dice-panel{width:min(795px,97vw);grid-template-columns:42% 58%;max-height:96dvh}
+  .dice-heading{padding:10px;min-height:0}
+  .dice-heading canvas{height:clamp(72px,26vh,125px)}
+  .setup-heading h2{font-size:26px;margin-bottom:6px}
+  .dice-identity{margin-top:12px}
+  .pool-key{font-size:12px;gap:9px}
+  .pool-key .glyph{display:none}
+  .result-who{font-size:16px;margin-bottom:6px}
+  .roll-ticket{padding:10px 7px 13px;margin-top:7px}
+  .roll-ticket h2{font-size:19px}
+  .roll-ticket h2 strong{font-size:2.36em}
+  .crit-note{font-size:11px}
+  .roll-math{font-size:11px;margin-top:6px;padding-top:6px}
+  .roll-math strong{font-size:1.42em}
+  .roll-top>b{font-size:19px}
+  .dice-body{padding-block:9px 4px;margin-bottom:6px}
+  #diceDialog .roll-submit{min-height:40px;font-size:17px}
+}
+@media(max-width:420px),(min-width:539px) and (max-width:735px) and (max-height:459px){
+  #diceDialog{--pad:14px}
+  .dice-choice{font-size:14px;padding-inline:8px}
+  .roll-exp .dice-choice{font-size:13px}
+  .roll-targets label{padding-inline:6px;gap:4px;font-size:14px}
+  .roll-buttons,.roll-targets{gap:4px}
+  #diceDialog .roll-buttons button{font-size:14px;gap:.3em}
+  #diceDialog .roll-counter button{width:35px}
+  #diceDialog .roll-config select{padding-left:8px;font-size:14px}
+  .roll-comparison:not(:empty){grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
+}
+@media(max-width:360px),(min-width:539px) and (max-width:590px) and (max-height:459px){
+  #diceDialog{--pad:12px;font-size:14px}
+  .dice-heading{padding:10px 9px;gap:4px}
+  .result-who .glyph{display:none}
+  .roll-ticket h2{font-size:17px}
+  #diceDialog.long-total h2 strong{font-size:1.45em}
+  .roll-math{font-size:10px}
+  .roll-math strong{font-size:1.33em}
+  .roll-edges .dice-choice,.roll-traits .dice-choice{font-size:13px;padding-inline:8px}
+  .roll-targets label{font-size:13px;padding-inline:5px;gap:3px}
+  #diceDialog .roll-buttons button{font-size:13px}
+  .roll-counter label{font-size:14px}
+  .roll-traits .dice-choice{padding-inline:4px}
+  .roll-exp{grid-template-columns:1fr}
+  #diceDialog .roll-config input{width:45px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dice-panel{animation:dice-reveal .28s cubic-bezier(.2,.7,.16,1)}
+  .roll-ticket{animation:ticket-in .42s cubic-bezier(.19,.87,.16,1.1)}
+  @keyframes dice-reveal{from{opacity:0;translate:0 15px;scale:.965}}
+  @keyframes ticket-in{from{opacity:0;translate:-10px 22px;rotate:-7deg}}
+}

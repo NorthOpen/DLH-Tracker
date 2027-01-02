@@ -91,11 +91,11 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     if (!peer.sent) effect=undefined;
     const used=peer.castSync ? effect?.index : undefined;
     peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent,used),
-      mine:member.seat, binding:member.binding,handKey,now:Date.now(),effect});
+      mine:member.seat, binding:member.binding,lastRoll:member.lastRoll,handKey,now:Date.now(),effect});
     peer.sent=view;
   }
   function hostReceive(peer,msg) {
-    const deny=message=>peer.send({type:'error',message});
+    const deny=message=>peer.send({type:'error',message,rollId:msg.type==='roll' && valid(msg.id)?msg.id:undefined});
     if (!msg || !owner || table().room?.key!==owner) return;
     if (!peer.token) {
       if (msg.type!=='hello' || !valid(msg.token)) return peer.pc.close();
@@ -126,6 +126,8 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     }
     const actor=t.players.slice(0,t.playerCount).find(p=>p.seat===member.seat);
     if (!actor || msg.seat!==member.seat || !peer.sent || actor.link) return deny('角色暂不可操作');
+    if (actor.combatState && ['move','use','stat','roll'].includes(msg.type))
+      return deny(actor.combatState+'，无法移动或行动');
     if (msg.type==='use') {
       const item=t.hand[msg.index];
       if (!Number.isInteger(msg.index) || !item || msg.handKey!==handKey || !equal(t.hand,latest.hand))
@@ -134,7 +136,26 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
       return;
     }
     if (busy()) return deny('主持人正在编辑角色，请稍后再试');
-    if (msg.type==='stat') {
+    if (msg.type==='roll') {
+      if (!valid(msg.id) || !RollRules.valid(msg.roll,false)) return deny('掷骰数据无效');
+      if (msg.id===member.lastRoll) {
+        if (latest.room.members.some(m=>m.token===peer.token && m.lastRoll===msg.id)) publish(peer);
+        return;
+      }
+      if (!t.diceEnabled || msg.previous!==member.lastRoll) return deny('掷骰设置或座位已变化');
+      if (msg.roll.cost && (!member.binding || msg.binding!==member.binding || actor.values[3][0]<msg.roll.cost))
+        return deny('请核对车卡关联与剩余希望');
+      const outcome=RollRules.settlement(t,actor,msg.roll);
+      change(()=>{
+        member.lastRoll=msg.id;
+        outcome.apply();
+      },outcome.message,'scene',outcome.notice);
+    } else if (msg.type==='move') {
+      if (Campaign.restrained(actor)) return deny('束缚中，无法移动');
+      if (!t.battle || !Number.isInteger(msg.cell) || Math.abs(msg.cell)>Campaign.fieldRadius)
+        return deny('战场位置无效');
+      if (actor.battlePos !== msg.cell) change(()=>{ actor.battlePos=msg.cell; },'','range');
+    } else if (msg.type==='stat') {
       if (!Number.isInteger(msg.index) || ![-1,1].includes(msg.delta)) return;
       const pair=actor.values[msg.index];
       if (!pair || pair[0]+msg.delta<0 || pair[0]+msg.delta>pair[1]) return deny('资源已达边界');
@@ -223,6 +244,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     state.name=msg.name;
     state.mine=msg.mine;
     state.binding=msg.binding;
+    state.lastRoll=msg.lastRoll;
     state.timeOffset=channel?.offset ?? msg.now-Date.now();
     const play=live && channel.last && (!effect?.from || effect.from===handKey);
     handKey=msg.handKey;
@@ -269,7 +291,8 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
         status('removed');
         break;
       case 'error':
-        toast(msg.message);
+        if (msg.rollId) state.rollError?.(msg.rollId,msg.message);
+        else toast(msg.message);
         break;
       case 'table': {
         if (peer.last && Number.isInteger(msg.effect?.index) && msg.handKey===handKey) return;
@@ -328,6 +351,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
   state.apply=apply;
   state.own=()=>state.mine && table()?.players.find(p=>p.seat===state.mine);
   state.canPlay=()=>state.status==='online' && !!state.own();
+  state.canAct=()=>state.canPlay() && !state.own().combatState;
   state.send=msg=>{
     if (!state.canPlay()) return toast('当前桌面只读');
     channel.send({...msg,seat:state.mine,handKey});
@@ -351,6 +375,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
   // 只向本机明确选择的车卡写回资源，凭据、笔记和车卡存档 ID 都不发送给主持人。
   const bound=()=>state.canPlay() && user.link && user.link.seat===state.mine &&
     user.link.binding===state.binding && user.link;
+  state.bound=bound;
   async function syncLocal() {
     const link=bound();
     if (!link || writing || syncing || editingSheet()) return;

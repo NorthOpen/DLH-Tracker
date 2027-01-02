@@ -11,6 +11,7 @@ import { applyDeskPatch, deskWeapons, DeskError, type DeskPatch } from "./desk-r
 type Request =
   | { type: "dlht:list" }
   | { type: "dlht:read"; id?: string }
+  | { type: "dlht:modifiers"; id: string }
   | ({ type: "dlht:sync"; id: string } & DeskPatch)
 
 // 仅跟踪本页实际加载的存档。浏览器共享的 activeCharacterId 可能属于另一个标签页。
@@ -88,6 +89,13 @@ export async function handleDeskRequest(request: Request) {
     const { id, saveName } = requireSave(request.type === "dlht:read" && request.id === undefined ? activeId : request.id ?? null)
     const before = await getSheet(id)
     if (request.type === "dlht:read") return { id, saveName, player: await readPlayer(before) }
+    if (request.type === "dlht:modifiers") {
+      const traits = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"] as const
+      return {
+        id, traits: traits.map(key => before[key]?.value),
+        experiences: before.experience?.map((name, index) => [name, before.experienceValues?.[index]]) ?? [],
+      }
+    }
 
     const next = applyDeskPatch(before, request)
     requireSave(id)
@@ -113,7 +121,7 @@ export function installDeskBridge() {
     const port = event.ports[0]
     if (!port) return
     const request = event.data === "dlht:read-player" ? { type: "dlht:read" } : event.data
-    if (!["dlht:read", "dlht:list", "dlht:sync"].includes(request?.type)) return
+    if (!["dlht:read", "dlht:list", "dlht:sync", "dlht:modifiers"].includes(request?.type)) return
     void handleDeskRequest(request).then(
       reply => port.postMessage(reply),
       error => {

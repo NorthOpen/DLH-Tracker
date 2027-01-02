@@ -30,6 +30,7 @@
   ];
   /* DLH 标签：固定 “异锁” + 三选一后缀 */
   const DLH_KINDS = ['法术', '能力', '瞬间'];
+  const effectIcons = {震慑:'stun',沉默:'silence',迟缓:'slow',隐形:'invisible'};
   const DLH_EFFECTS = {
     震慑: '陷入震慑的敌人被视为短暂的击晕或被压制。若正在执行动作或维持某项特性，该行动将会中断。当主持人下一次聚焦该敌人时，如果不额外消耗1点恐惧，只能消耗这次聚焦来解除震慑状态。',
     沉默: '陷入沉默的敌人体内的元灵回路被截断。若其正在施法或触发法术特性，该行动立即中断。在状态持续期间，该敌人无法使用任何法术、秘术、特殊能力或需要游戏主持人花费恐惧点触发的特性，仅能进行常规移动与物理攻击。',
@@ -1280,9 +1281,19 @@
       : cardSize(state).join(' × ');
   }
 
-  function toast(msg, undo) {
+  function toast(msg, undo, roll) {
     const t = $('#toast');
-    t.textContent = msg;
+    const text=document.createElement('span');
+    t.replaceChildren(text);
+    if (roll && Number.isInteger(roll.total)) {
+      text.className='toast-roll';
+      text.dataset.kind=roll.kind;
+      const points=document.createElement('strong'), title=document.createElement('b'), formula=document.createElement('small');
+      points.textContent=roll.total;
+      title.textContent=roll.title;
+      formula.textContent=roll.formula;
+      text.append(roll.name+' · ',points,title,formula);
+    } else text.textContent=msg;
     if (undo) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1370,7 +1381,6 @@
   function dlhPanelHTML(st) {
     const autoEn = isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '';
     const selected = dlhEffects(st);
-    const icons = {'震慑':'stun','沉默':'silence','迟缓':'slow','隐形':'invisible'};
     return `<section class="sec domain-face">
       <div class="card-identity">
         <div class="field"><label>卡名</label><input type="text" data-bind="title" value="${esc(st.title)}" placeholder="未命名"></div>
@@ -1386,7 +1396,7 @@
       </div></div>
       <div class="field"><label>页脚效应</label><div class="effect-tags" role="group" aria-label="效应标签">
         ${Object.entries(DLH_EFFECTS).map(([name, rule]) =>
-          `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}"><i class="stamp ${icons[name]}"></i>${name}</button>`
+          `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}"><i class="stamp ${effectIcons[name]}"></i>${name}</button>`
         ).join('')}
       </div></div>
       <div class="field manuscript"><label>正文 <span class="sub">空行分段，**加粗**</span></label>
@@ -2792,6 +2802,7 @@
 
   /* 供自动化/调试使用 */
   window.__DL__ = {
+    effects:DLH_EFFECTS, effectIcons,
     guns: officialPacks[1].cards,
     tierLabel, visibleCard, cardBack, poseCard, themeSymbol,
     getState: () => state,

@@ -1,6 +1,22 @@
 /* 战役状态与持久化。立绘、桌面与原卡库分开，避免挤占 localStorage。 */
 const Campaign = (() => {
   const heatNames = ['', '隐匿', '瞩目', '盘查', '侦办', '拘捕', '肃清'];
+  const fieldRadius = 4;
+  const conditions = {
+    ...window.__DL__.effects,
+    隐藏:'当你处于所有敌人视线之外，且敌人不知道你的位置时，你获得隐藏状态。处于隐藏状态时，所有以你为目标的掷骰都具有劣势。一旦敌人移动到可以看到你的位置、你主动进入他们视线或者你进行攻击，你都将脱离隐藏状态。',
+    束缚:'当你处于束缚状态时，你无法移动，直到该状态被解除为止。但你仍然可以在当前位置执行动作。',
+    脆弱:'当你处于脆弱状态时，你在叙事中处于一个不利的位置。这可能意味着你被击倒、挣扎着保持平衡、被打了个措手不及、受到魔法虚弱效果影响，或是任何在当前场景中合情合理的情况。当一个生物处于脆弱状态时，玩家和游戏主持人应一同合作，叙述这一状态是如何发生的。当你处于脆弱状态时，所有以你为目标的掷骰都具有优势。'
+  };
+  const combatStates = {
+    昏迷:'昏迷期间无法移动或行动，也不会成为攻击目标。盟友为你恢复 1 点或更多生命，或队伍完成长休后，你才会恢复意识。',
+    死亡:'角色已经死亡，无法移动或行动。治疗和长休都不会使其苏醒。'
+  };
+  const restrained = person => !!person.conditions?.includes('束缚');
+  const movementBlock = person => person.combatState || (restrained(person) ? '束缚' : '');
+  const rangeBands = ['近战范围','邻近范围','近距离范围','远距离范围','极远范围'];
+  const rangeBetween = (from,to) => rangeBands[Math.min(Math.abs(to-from),rangeBands.length-1)];
+  const startCell = (enemy,index) => Math.min(index,fieldRadius) * (enemy ? 1 : -1) || 0;
   const classic = ['anchor','eye','temple','badge','crown','moon','skull','swords','flame','heart','shield'];
   const titles = ['码头','秘社','神殿','警局','王冠','新月','骷髅','武装','烈焰','爱心','盾徽'];
   const emblemGroups = [['纹章',classic.map((key,i) => [key,titles[i]])], ...window.__DESK_ART__.groups];
@@ -18,7 +34,7 @@ const Campaign = (() => {
       values[2][0] = [2,1,4,0][n];
       values[3][0] = [4,3,2,5][n];
     }
-    const person = {name, art:'', x:50, y:50, zoom:100, values};
+    const person = {name, art:'', x:50, y:50, zoom:100, values, battlePos:startCell(enemy,n)};
     if (enemy) person.adversary = HostCards.fromActor(person);
     return person;
   }
@@ -104,10 +120,11 @@ const Campaign = (() => {
         for (const h of player.hand) grant(data.hand,h.card,h.count);
       }
     }
-    for (const person of [...data.players,...data.enemies]) {
+    for (const [side,team] of [data.players,data.enemies].entries()) team.forEach((person,i) => {
+      if (person.battlePos === undefined) person.battlePos = startCell(side,i);
       delete person.preset;
       delete person.hand;
-    }
+    });
     // 旧的剧情钟存储剩余格数，实时钟仍存储剩余秒数。
     for (const c of data.clocks) {
       if (!c.timed && c.marks === undefined && Number.isInteger(c.left)) {
@@ -117,8 +134,13 @@ const Campaign = (() => {
     }
     data.squads ??= [];
     data.encounters ??= [];
+    for (const preset of data.encounters) preset.members.forEach((p,i)=>{
+      if (p.battlePos === undefined) p.battlePos = startCell(true,i);
+    });
     data.hostCards ??= [];
     data.environments ??= [];
+    data.diceEnabled ??= false;
+    data.fear ??= 0;
     return data;
   }
   function fresh(demo = false) {
@@ -128,6 +150,7 @@ const Campaign = (() => {
     })) : [];
     return {
       demo, hand, squads:[], encounters:[], hostCards:[], environments:[], heat:1, battle:false,
+      diceEnabled:false, fear:0,
       playerCount:demo ? 4 : 1, enemyCount:1, selected:0,
       players:Array.from({length:demo ? 4 : 1}, (_,i) => actor(false,i,demo)),
       enemies:[actor(true,0,demo)],
@@ -155,6 +178,8 @@ const Campaign = (() => {
     const num = (v,a,b) => check(Number.isInteger(v) && v >= a && v <= b);
     const title = obj => check(typeof obj.name === 'string' && obj.name.trim());
     num(value.heat,1,6);
+    num(value.fear,0,12);
+    check(typeof value.diceEnabled === 'boolean');
     check(typeof value.battle === 'boolean');
     check(Array.isArray(value.hostCards) && Array.isArray(value.environments));
     const ids = new Set();
@@ -188,6 +213,14 @@ const Campaign = (() => {
     }
     for (const [enemy,team] of [value.players,value.enemies,...value.encounters.map(s=>s.members)].entries()) for (const person of team) {
       title(person);
+      num(person.battlePos,-fieldRadius,fieldRadius);
+      if (person.combatState !== undefined)
+        check(typeof person.combatState === 'string' && Object.hasOwn(combatStates,person.combatState));
+      const marks = person.conditions;
+      if (marks !== undefined) {
+        check(Array.isArray(marks) && marks.length <= Object.keys(conditions).length);
+        check(marks.every(name=>typeof name === 'string' && Object.hasOwn(conditions,name)) && new Set(marks).size === marks.length);
+      }
       if (person.adversary) {
         check(!!enemy);
         HostCards.validate(person.adversary,'enemy');
@@ -303,5 +336,6 @@ const Campaign = (() => {
     } catch { /* 临时存储不可用时仍可从数据库恢复。 */ }
     return {initial, save};
   }
-  return {maxLimit, slotNames, heatNames, emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
+  return {maxLimit, slotNames, heatNames, fieldRadius, rangeBetween, conditions, combatStates, restrained, movementBlock,
+    emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
 })();

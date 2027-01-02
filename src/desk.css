@@ -201,12 +201,12 @@
 .crest{width:2.2em;display:grid;place-items:center;flex:none;filter:drop-shadow(1px 3px 2px #0008);color:#e7cfaa}
 .crest .glyph{height:1.86em;width:1.86em}
 .who{flex:1;min-width:0}
-.dots{display:flex;align-items:center;justify-content:space-between;position:relative;height:.82em;width:96%;margin-top:.42em;max-width:9em}
-.dots:before{content:'';width:100%;position:absolute;height:1px;background:#92806588}
-.dots i{width:.36em;height:.36em;background:#796d5a;transform:rotate(45deg)}
-.dots .origin{width:.46em;height:.46em;background:#f2e0bd;box-shadow:0 0 0 2px #342c20}
+.dots{display:flex;align-items:center;position:relative;height:.52em;gap:.2em;margin:.57em 0 .12em;width:100%;max-width:12em}
+.dots i{flex:1;height:.44em;transform:skew(-12deg);background:color-mix(in srgb,var(--tint) 29%,transparent)}
+.dots .origin{height:.68em;background:var(--patron-dim)}
 .dots .on:not(.origin){background:var(--tint)}
-.dots .now{outline:1px solid var(--tint);outline-offset:2px;width:.43em;height:.43em}
+.dots .now{height:.75em;background:var(--tint);filter:drop-shadow(0 0 .25em var(--tint))}
+.dots .now:before{content:'';position:absolute;left:50%;top:-.29em;translate:-50% 0;border:.13em solid transparent;border-top-color:var(--tint)}
 .relation strong{color:var(--tint);font-size:1.49em;min-width:1.8em;text-align:right}
 .relation.hostile .crest{opacity:1}
 .hostile strong,.hostile:is(:hover,:focus-within) strong{opacity:1;font:900 .94em SGH;min-width:3em}
@@ -228,6 +228,13 @@
 /* 恩惠手牌 */
 #hand{position:absolute;bottom:0;width:100%;z-index:6;height:18.5%;pointer-events:none;font-size:clamp(14px,1.23vw,2.25vh)}
 #hand.empty-hand{height:10.5%}
+@media(min-width:801px) and (aspect-ratio>1/1){
+  #desk:not([hidden]) ~ #toast{bottom:18.5%}
+  #desk:not([hidden]):has(.empty-hand) ~ #toast{bottom:12%}
+}
+@media(min-width:801px) and (max-height:730px) and (aspect-ratio>1/1){
+  #desk:not([hidden]) ~ #toast{bottom:calc(16vh - 22px)}
+}
 #boonStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #patron{position:absolute;top:0;left:50%;display:flex;gap:.9em;align-items:center;color:var(--ochre);white-space:nowrap}
 #patron .filigree{width:5em;flex:none}
@@ -328,7 +335,6 @@
 }
 .dlh .primary{background:#efbc70;color:#251b0f!important;clip-path:var(--cut);padding:.62em 1.3em;font-weight:700}
 .dlh .arrow{position:relative;z-index:4;font-size:2.2em;padding:0 .25em;color:var(--sand);pointer-events:auto;text-shadow:0 1px 5px #100e0b}
-#toast{z-index:30;bottom:11%;background:var(--patron-shade);color:var(--patron-light);border-color:var(--patron-trim);border-left-color:var(--patron-gold);font-size:15px;max-width:92vw;white-space:normal;width:max-content}
 /* 二级面板 */
 #sheet{max-width:94vw;width:440px;max-height:90dvh;overflow:auto;padding:0;background:#241f19;color:var(--ivory);
   border:2px solid #caac77;box-shadow:0 0 0 5px #100e0b,0 15px 100px #000b;outline:none;font-size:15px}
@@ -417,7 +423,6 @@
   .relation,.clock{min-height:58px;height:4.5em;padding:0 .15em}
   .relation .read-rel{gap:.45em}
   .relation strong{font-size:1.2em}
-  .dots{margin-top:.1em}
   .crest{width:1.65em}.crest .glyph{width:1.5em}
   .clock .dial{width:3.1em}
   .ledger{max-height:45dvh}
@@ -459,33 +464,20 @@
 #roster{gap:.58em;padding:.55em .6em}
 #roster .glyph,#roster strong{color:var(--ochre)}
 #roster strong{font-size:1.16em}
-.lineup{--band:46vw;--gutter:.65vw;--divide:0px;--tall:54vh;--narrow:0px}
-.lineup.combat{--divide:clamp(26px,3vw,5vh)}
+.lineup{--band:46vw;--gutter:.65vw;--tall:54vh;--narrow:0px}
 .lineup #scene{
   top:45%;width:var(--band);height:69vh;gap:var(--gutter);padding:0 2px;
   justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   overscroll-behavior:contain;scroll-snap-type:x proximity
 }
 .lineup .actor{
-  --w:clamp(var(--narrow),calc((100% + var(--gutter) - var(--divide))/var(--total) - var(--gutter)),28vh);
+  --w:clamp(var(--narrow),calc((100% + var(--gutter))/var(--total) - var(--gutter)),28vh);
   width:var(--w);height:calc(var(--tall) * (.95 + var(--distance) * .05));
   flex:none;transform:none;box-shadow:none;scroll-snap-align:center;
-  font-size:clamp(13px,1.25vw,2.22vh);container-type:inline-size;
+  font-size:clamp(13px,1.25vw,2.22vh);container-type:size;
   --flag:#8cddbf;--frame:#425e58
 }
 .lineup .out-right .paper>svg{transform:scaleX(-1)}
-.lineup .split{margin-left:var(--divide)}
-.versus{
-  position:absolute;inset-block:7%;right:100%;width:calc(var(--divide) + var(--gutter));pointer-events:none;scroll-snap-align:center;
-  display:grid;grid-template-rows:1fr auto 1fr;place-items:center;color:var(--ochre);filter:drop-shadow(0 2px 2px #0b0806)
-}
-.versus:before,.versus:after{
-  content:'';width:7px;height:100%;background:linear-gradient(#f5c37b99,currentColor);
-  clip-path:polygon(50% 0,100% 6px,58% 12px,58% 100%,42% 100%,42% 12px,0 6px)
-}
-.versus:after{transform:rotate(180deg)}
-.versus>svg{grid-area:2/1;width:100%}
-.versus .glyph{width:52%;height:auto;color:var(--ivory)}
 .lineup .enemy{--flag:#ff8668;--frame:#994d3d}
 .lineup .chosen{--frame:#ffe1ae;--flag:#fff1cd}
 .lineup .chosen .paper{filter:drop-shadow(0 0 .44em #fca64580)}
@@ -525,7 +517,6 @@
 .crowd .clock{gap:.8em}
 .crowd .relation .read-rel{gap:.7em}
 .full{--band:63.8vw;--tall:min(52vh,30vw);--gutter:.48vw}
-.full.combat{--divide:clamp(26px,2.5vw,5vh)}
 .full .wing{width:14.65vw;font-size:clamp(12px,1.06vw,2vh);top:24%}
 .full .wing-head{font-size:1.39em;gap:.38em}
 .full .actor .ribbon{font-size:.74em;padding:.5em .75em .48em .45em;top:5%}
@@ -574,7 +565,7 @@
   #desk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lineup{--band:100%;--gutter:6px;--narrow:clamp(96px,29vw,147px);--tall:min(36dvh,395px)}
   .lineup #scene{inset:auto;min-width:0;height:calc(var(--tall) + 51px);margin-top:-18px;align-items:center;padding-bottom:18px}
-  .lineup .actor{--w:clamp(var(--narrow),calc((100% + var(--gutter) - var(--divide))/var(--total) - var(--gutter)),20vh)}
+  .lineup .actor{--w:clamp(var(--narrow),calc((100% + var(--gutter))/var(--total) - var(--gutter)),20vh)}
   .lineup .actor .stats{font-size:clamp(10px,10.5cqw,15px)}
   .lineup .actor .amount{font-size:1.23em}
   .lineup .actor .actor-name{top:100%;bottom:auto}
@@ -594,6 +585,11 @@
   #patron{font-size:14px}
   .toolbar{right:2%}
   .toolbar #battle{padding:.68em .75em;gap:.42em}
+}
+@media(max-width:800px) and (max-height:480px) and (orientation:landscape){
+  #desk{padding-bottom:0}
+  #desk #hand{position:relative;grid-row:5;grid-column:1/-1;width:100vw;justify-self:center;margin-top:18px}
+  #desk #hand:not(:has(.up)),#desk #hand:has(.up) .hand-slot:not(.up){overflow:clip}
 }
 @media(min-width:801px) and (max-width:1180px){
   .toolbar{right:2%;gap:.45em}

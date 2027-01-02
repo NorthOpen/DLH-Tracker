@@ -28,6 +28,13 @@ async function verify(browser) {
 
   await p.goto(url);
   await p.waitForSelector('.actor');
+  assert.equal(await p.locator('.relation .steps').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await p.tap('[data-do=rel-up]');
+  assert.equal(await p.textContent('.read-rel strong'),'+1');
+  await p.tap('[data-do=rel-down]');
+  await p.tap('.relation .dots');
+  await p.waitForSelector('#sheet[data-kind=relation]');
+  await p.keyboard.press('Escape');
   assert.equal(await enabled(),'false');
   assert.equal(await turn(30),0);
   assert.equal(await p.evaluate(() => window.requests),0);

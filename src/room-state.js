@@ -2,7 +2,7 @@ const RoomState = (() => {
   const token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
   const valid = id => typeof id==='string' && /^[a-f0-9]{64}$/.test(id);
   const pick = (value,keys) => Object.fromEntries(keys.map(k=>[k,value[k]]));
-  const portrait = p => pick(p,['name','art','x','y','zoom','fit']);
+  const portrait = p => pick(p,['name','art','x','y','zoom','fit','battlePos','conditions','combatState']);
   const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
   const text = str => typeof str==='string' && !!str.trim() && str.length<=36;
   function checkBackup(t) {
@@ -16,7 +16,7 @@ const RoomState = (() => {
     }
     for (const m of r.members) {
       if (!text(m.name) || !seats.delete(m.seat) || !valid(m.token) || identities.has(m.token) ||
-          m.binding!==undefined && !valid(m.binding)) fail();
+          m.binding!==undefined && !valid(m.binding) || m.lastRoll!==undefined && !valid(m.lastRoll)) fail();
       identities.add(m.token);
     }
   }
@@ -31,10 +31,10 @@ const RoomState = (() => {
       throw Error('请检查车卡数值和立绘大小');
     return {name:p.name,art:p.art,values:p.values};
   }
-  // 敌人只公开出场立绘和生命，其他资源、特性与候补留在主持端。
+  // 敌人只公开出场立绘、站位、状态和生命，其他资源、特性与候补留在主持端。
   function project(t) {
     return {
-      heat:t.heat, battle:t.battle,
+      heat:t.heat, battle:t.battle, diceEnabled:t.diceEnabled, fear:t.fear,
       players:t.players.slice(0,t.playerCount).map(p=>({...portrait(p),values:p.values,seat:p.seat})),
       enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(p=>({...portrait(p),hp:[...p.values[0]]})):[],
       environments:t.environments.map(c=>pick(c,['name','description'])),
@@ -58,7 +58,7 @@ const RoomState = (() => {
       });
       t.enemyCount=t.enemies.length;
     }
-    Object.assign(t,pick(view,['heat','relations','clocks','hand']));
+    Object.assign(t,pick(view,['heat','relations','clocks','hand','diceEnabled','fear']));
     Campaign.validated(t);
     t.environments=view.environments.map(c=>({name:String(c.name),description:String(c.description || '')}));
     return t;

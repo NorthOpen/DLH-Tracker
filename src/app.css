@@ -125,13 +125,33 @@ input[type='range']::-moz-range-thumb {
 
 /* toast */
 #toast {
-  position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
-  background: #1b1f27ee; border: 1px solid #3a4152; border-left: 3px solid var(--gold);
-  color: var(--text); font-size: 12.5px; padding: 10px 16px; border-radius: 4px;
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
-  box-shadow: 0 12px 40px #00000088; max-width: 520px;
+  position:fixed;left:50%;bottom:11%;z-index:30;isolation:isolate;display:flex;align-items:center;
+  gap:12px;padding:8px 23px;width:max-content;max-width:min(92vw,650px);color:var(--patron-ink);
+  font:700 15px/1.4 Oracle,SGH,sans-serif;overflow-wrap:anywhere;
+  opacity:0;pointer-events:none;filter:drop-shadow(0 5px 10px #000a);transform:translate(-50%,12px) rotate(-1.5deg);
+  transition:opacity .17s,transform .25s cubic-bezier(.2,.8,.2,1)
 }
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast:before{
+  content:'';position:absolute;inset:0;z-index:-1;mask:url({{UI:workshop/strip.webp}}) center/100% 100% no-repeat;
+  background:linear-gradient(105deg,#ffebc64a,#fff7dd66),#f9e3bd var(--grain) center/106% 125%;background-blend-mode:normal,multiply
+}
+#toast:after{
+  content:'';order:-1;width:1.68em;aspect-ratio:1;flex:none;background:var(--patron-ink);
+  mask:url({{MARK}}) center/contain no-repeat
+}
+#toast.show{opacity:1;transform:translate(-50%,0) rotate(-.5deg)}
+.toast-roll{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 9px}
+.toast-roll strong{font:700 1.9em/1 Pulp,Oracle}
+.toast-roll b{font:900 1.12em SGH;letter-spacing:.04em;color:#874600;-webkit-text-stroke:.03em}
+.toast-roll b:empty{display:none}
+.toast-roll:is([data-kind=fear],[data-kind=critical]) b{color:#a02718}
+.toast-roll small{padding-left:12px;border-left:1px solid #5e34165e;font-size:.93em}
+@media(max-width:540px){
+  #toast{font-size:14px;padding:10px 18px;gap:10px}
+  .toast-roll{gap:1px 7px}
+  .toast-roll small{width:100%;padding:0;border:none;text-align:center;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
 /* 数字小工具条 */
 .tools-inline { display: flex; gap: 6px; flex-wrap: wrap; }

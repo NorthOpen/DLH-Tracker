@@ -85,6 +85,9 @@ async function verify(browser, mobile) {
       first.equipment.weaponSlots.primary = primary;
       localStorage.setItem('dh_character_' + a,JSON.stringify(first));
       Object.assign(other,{name:'黑桥',characterBackground:'保留原有背景',hpMax:7,armorMax:3,stressMax:6,hope:3});
+      other.experience=['旧港领航员','街头医生','未定经历'];
+      other.experienceValues=['+3','2',''];
+      for (const key of ['experienceValues.0','experienceValues.1']) other.modifierState.targetStates[key]={autoCalculation:false};
       for (const key of ['hpMax','armorMax','stressMax']) other.modifierState.targetStates[key] = {autoCalculation:false};
       other.hp[0] = true;
       other.equipment.weaponSlots.secondary.name = '旧副武器';
@@ -122,6 +125,28 @@ async function verify(browser, mobile) {
     const active = await disk(a);
     assert.deepEqual([active.hpMax,active.armorMax,active.hp.filter(Boolean).length,active.armorBoxes.filter(Boolean).length,
       active.stress.filter(Boolean).length,active.hope],[8,3,1,1,1,4]);
+
+    await press(page.locator('#gear'));
+    await press(page.locator('[data-do=toggle-dice]'));
+    await press(page.locator('#gear'));
+    await press(page.locator('#rollDice'));
+    await page.selectOption('[name=roller]','0');
+    await press(page.locator('.roll-exp label').first());
+    assert(await page.locator('[name=experience]').last().isDisabled());
+    assert.match(await page.innerText('.roll-submit'),/\+3/);
+    await press(page.locator('.roll-submit'));
+    await press(page.locator('[data-mode=low]'));
+    await press(page.locator('[data-force=fear]'));
+    assert.equal((await disk(b)).hope,3);
+    await press(page.locator('[data-do=confirm]'));
+    await synced(0);
+    assert.equal((await disk(b)).hope,2);
+    assert.equal((await disk(a)).hope,4);
+    assert.equal(await page.textContent('.fear-head strong'),'1');
+    await page.keyboard.press('Control+z');
+    await synced(0);
+    assert.equal((await disk(b)).hope,3);
+    assert.equal(await page.textContent('.fear-head strong'),'0');
 
     await adjust(0,0);
     await synced(0);

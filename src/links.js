@@ -33,7 +33,7 @@ function connectSheets({ frame, load, players, save, status, toast }) {
     return player;
   }
   function bind(player,sheet) {
-    Object.assign(player,sheet);
+    Object.assign(player,sheet,{battlePos:player.battlePos});
     // 主持人撤销时会重建人物行，同一次绑定沿用同一个 link。
     baseline.set(player.link,structuredClone(sheet));
   }

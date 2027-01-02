@@ -366,10 +366,11 @@
 #deleteList .delete-name{overflow-wrap:anywhere;font-weight:600}
 #deleteList small{margin-left:auto;flex:none;color:#ffb093}
 #toast button{
-  margin:-5px -6px -5px 14px;padding:7px 10px;border:0;background:var(--patron-gold);color:var(--patron-ink);
+  flex:none;margin:-4px -6px -4px 2px;padding:7px 15px;border:0;background:var(--patron-ink);color:var(--patron-light);
+  mask:var(--strip,url({{UI:workshop/strip.webp}})) center/100% 100%;
   font:inherit;font-weight:600;cursor:pointer;pointer-events:auto;
 }
-#toast button:hover{background:var(--patron-bright)}
+#toast button:hover{background:var(--patron-accent)}
 
 /* 空卡库 */
 #app.empty-library #workspace{

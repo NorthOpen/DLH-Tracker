@@ -28,6 +28,13 @@ afterEach(() => {
 })
 
 describe("DLHT 存档联动", () => {
+  it("按绑定 ID 只读取掷骰用的属性与经历", async () => {
+    useSheetStore.getState().setSheetData({ experience: ["追踪"], experienceValues: ["+3"] })
+    const result = await handleDeskRequest({ type: "dlht:modifiers", id: a })
+    expect(result).toEqual({ id: a, traits: Array(6).fill(""), experiences: [["追踪", "+3"]] })
+    expect(await handleDeskRequest({ type: "dlht:modifiers", id: b })).not.toEqual(result)
+  })
+
   it("读取本页正在编辑的角色并按存档 ID 区分同名角色", async () => {
     await expect(handleDeskRequest({ type: "dlht:list" })).resolves.toMatchObject({
       activeId: a, saves: [{ id: a, saveName: "一号", name: "同名角色" }, { id: b, saveName: "二号", name: "同名角色" }],

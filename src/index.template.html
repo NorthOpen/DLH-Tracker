@@ -34,12 +34,17 @@
     <nav id="options" hidden aria-label="桌面设置"></nav>
   </div>
   <section id="heat" aria-label="热度"></section>
+  <div id="diceDock" hidden>
+    <section id="fearTrack" aria-label="主持人恐惧"></section>
+    <button type="button" id="rollDice" data-do="roll" aria-haspopup="dialog" aria-controls="diceDialog" aria-label="掷骰"></button>
+  </div>
   <button type="button" id="environment" data-do="environment" hidden></button>
   <section class="wing left" aria-label="关系轴">
     <div class="wing-head" id="relHead"></div>
     <div class="ledger" id="relations"></div>
   </section>
   <section id="scene" aria-label="角色"></section>
+  <section id="rangeAxis" aria-label="战场距离标尺" hidden></section>
   <button id="back" data-do="back" aria-label="前面的角色" hidden>‹</button>
   <button id="forward" data-do="forward" aria-label="后面的角色" hidden>›</button>
   <section class="wing right" aria-label="倒计时">
@@ -54,6 +59,7 @@
   <div class="dust" aria-hidden="true"></div>
 </div>
 <dialog class="dlh" id="sheet" aria-labelledby="sheetTitle"></dialog>
+<dialog class="dlh" id="diceDialog" aria-labelledby="diceTitle"></dialog>
 <div id="app" hidden data-view="edit" aria-label="卡牌工坊">
   <div class="workshop-scenery" aria-hidden="true">
     <img class="stage-city" alt=""><div class="paper-storm"></div>

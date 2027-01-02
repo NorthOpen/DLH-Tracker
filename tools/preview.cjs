@@ -40,6 +40,34 @@ async function capture(browser) {
   };
   if (process.argv.includes('--host')) return hostShots();
   await page.waitForSelector('.card-top canvas[width="1500"]');
+  async function battleShots() {
+    await page.click('#heat [data-n="5"]');
+    await page.click('#roster');
+    await page.click('[data-host=lineup]:visible');
+    await page.fill('#sheet [name=size1]','4');
+    await page.click('#sheet [type=submit]');
+    for (const [actor,...names] of [['.player[data-pos="2"]','隐藏'],['.enemy[data-pos="2"]','死亡'],
+      ['.enemy[data-pos="0"]','束缚','脆弱'],['.player[data-pos="1"]','昏迷']]) {
+      await page.hover(actor);
+      await page.click(actor+' .condition-bar');
+      for (const name of names) await page.click('.condition-layout button[data-mark="'+name+'"]');
+      if (names.includes('脆弱')) {
+        await page.mouse.move(0,0);
+        await page.locator('#sheet').screenshot({path:path.join(root,'preview/screenshots/conditions.png')});
+      }
+      await page.click('#sheet [type=submit]');
+    }
+    await page.mouse.move(0,0);
+    await save('battle-eight');
+    await page.click('[data-pick-patron=archmother]');
+    await page.mouse.move(0,0);
+    await save('battle-archmother');
+    await page.click('[data-pick-patron=hiddenking]');
+    await page.click('#statsToggle');
+    await page.mouse.move(0,0);
+    await save('stats-off');
+  }
+  if (process.argv.includes('--battle')) return battleShots();
   await save('desktop');
   await page.locator('.hand-slot').nth(1).hover();
   await save('hand');
@@ -124,15 +152,7 @@ async function capture(browser) {
     await page.keyboard.press('Escape');
   }
   await hostShots();
-  await page.click('#heat [data-n="5"]');
-  await page.click('#roster');
-  await page.click('[data-host=lineup]:visible');
-  await page.fill('#sheet [name=size1]','4');
-  await page.click('#sheet [type=submit]');
-  await page.mouse.move(0,0);
-  await save('battle-eight');
-  await page.keyboard.press('h');
-  await save('stats-off');
+  await battleShots();
   if (await page.isVisible('#characters')) {
     await page.click('#characters');
     const sheet = page.frameLocator('#characterStudio iframe');

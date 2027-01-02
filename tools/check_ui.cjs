@@ -25,6 +25,26 @@ async function verify(browser) {
   assert.equal(await p.locator('.toolbar > #statsToggle + #workshop + #characters + #gear').count(),1);
   assert.equal(await p.locator('#options [data-do=editor]').count(),0);
   assert.equal(await p.getAttribute('[data-do=tilt]','aria-pressed'),'false');
+  const dots=p.locator('.relation .dots'), buttons=p.locator('.relation .steps');
+  const stepsVisible=async visible=>p.waitForFunction(expected=>
+    getComputedStyle(document.querySelector('.relation .steps')).opacity===String(Number(expected)),visible);
+  await stepsVisible(false);
+  const span=await dots.boundingBox();
+  await p.hover('.relation');
+  await stepsVisible(true);
+  await act('rel-up');
+  assert.equal(await p.textContent('.read-rel strong'),'+1');
+  assert.deepEqual(await dots.boundingBox(),span);
+  await p.mouse.move(2,2);
+  await stepsVisible(false);
+  await p.focus('.read-rel');
+  await p.keyboard.press('Tab');
+  await stepsVisible(true);
+  assert(await buttons.locator('[data-do=rel-down]').evaluate(b=>b===document.activeElement));
+  await p.keyboard.press('Enter');
+  assert.equal(await p.textContent('.read-rel strong'),'0');
+  await p.focus('#gear');
+  await stepsVisible(false);
   const pose = () => p.evaluate(() => {
     const style = s => getComputedStyle(document.querySelector(s));
     const angle = s => new DOMMatrix(style(s).transform).b;

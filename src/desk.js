@@ -15,6 +15,22 @@
   const pair = (before, after, dec, inc, limits = [false,false]) =>
     btn(before,dec,glyph('minus'),'step',limits[0] ? 'disabled' : '') + btn(after,inc,glyph('plus'),'step',limits[1] ? 'disabled' : '');
   const line = '<span class="filigree"></span>';
+  const conditions = actorConditions({sheet,modal,btn,esc,change});
+  const ruler = battleRuler({
+    desk, scene:$('#scene'), axis:$('#rangeAxis'), label,
+    select(i) {
+      if (room.guest || table.selected === i) return;
+      table.selected = i;
+      db?.save(table);
+    },
+    move(person,cell) {
+      if (room.guest) {
+        if (room.canPlay() && person.seat === room.mine) room.send({type:'move',cell});
+        return;
+      }
+      change(() => { person.battlePos = cell; },'','range');
+    }
+  });
   const menuItems = [
     ['room','link','联机房间'],
     ['undo','undo','撤销上一步'], ['backup','down','备份桌面与卡库'],
@@ -24,7 +40,7 @@
   let ready = false, openStudio, links, canReadPlayer = false;
   // 各个桌面窗口独立控制显示，主持人和投屏可以使用不同视图。
   const statsKey = 'dlh.hideStats.' + location.pathname;
-  let tilt, room, showRoom;
+  let tilt, room, showRoom, dice;
   // 沿用车卡器的偏好，桌面统一管理，独立于战役和卡库存档。
   const patronKey = 'dlht.sheet.patron';
   const patronPicker = $('.patron-picker');
@@ -87,6 +103,7 @@
     $('#gear').innerHTML = glyph('gear');
     $('#battle').innerHTML = glyph('swords') + '<b>敌人模式</b><i></i>';
     menu.innerHTML = btn('tilt','倾斜模式',glyph('compass-fill') + '倾斜模式<span></span>') +
+      btn('toggle-dice','掷骰',glyph('polyhedron') + '掷骰<i></i>','','role="switch" aria-checked="false"') +
       menuItems.map(([a,i,n]) => btn(a,n,glyph(i) + n)).join('') +
       '<a href="https://banque.ltd/projects/deadlockheart/#战役机制" rel="noopener noreferrer" target="_blank">异锁之心 · 战役规则 ↗</a>';
     bindPatrons();
@@ -113,7 +130,7 @@
     db?.save(table,links.commit,effect);
     if (scope === 'replace') scope = 'all';
     draw(scope);
-    if (message) toast(message);
+    if (message) toast(message,null,effect?.roll && effect);
   }
   function undo() {
     if (room.guest || !history.length) return;
@@ -134,10 +151,15 @@
     const all = scope === 'all';
     if (all || scope === 'clocks' || scope === 'heat') drawHeat();
     if (all || scope === 'scene') drawScene();
+    if (scope === 'range') {
+      ruler.draw(table,room);
+      focusPlayer();
+    }
     if (all || scope === 'relations') drawRelations();
     if (all || scope === 'clocks') drawClocks();
     if (all || scope === 'hand' || scope === 'cast') drawHand(scope === 'cast');
     showLinkStatus();
+    dice?.refresh();
     $('[data-do="undo"]').disabled = !history.length;
   }
   function drawHeat() {
@@ -153,20 +175,30 @@
   }
   function drawRelations() {
     $('#relHead .ledger-size').textContent = table.relations.length;
-    $('#relations').innerHTML = table.relations.map((r,i) => {
-      const dots = Array.from({length:r.limit * 2 + 1}, (_,j) => {
-        const n = j - r.limit;
-        const active = n >= Math.min(0,r.value) && n <= Math.max(r.value,0);
-        return `<i class="${active ? 'on ' : ''}${n === r.value ? 'now ' : ''}${!n ? 'origin' : ''}"></i>`;
-      }).join('');
-      const side = r.hostile || r.value < 0 ? 'bad' : r.value > 0 ? 'good' : '';
-      return `<div class="relation item ${side} ${r.hostile ? 'hostile' : ''}" data-index="${i}">
-        ${btn('rel-edit','编辑关系 · ' + r.name,`<span class="crest">${glyph(r.icon)}</span>
-        <span class="who"><b>${esc(r.name)}</b><span class="dots" aria-hidden="true">${dots}</span></span>
-        <strong>${r.hostile ? '敌对' : label(r.value)}</strong>`,'read-rel')}
-        ${r.hostile ? '' : `<div class="steps">${pair('rel-down','rel-up',r.value === -r.limit ? '转为敌对…' : '降低关系','提升关系',[false,r.value === r.limit])}</div>`}
-      </div>`;
-    }).join('') || btn('rel-add','新增关系轴','＋ 添加势力','empty');
+    $('#relations').innerHTML = table.relations.map((r,i) => `<div class="relation item ${r.hostile ? 'hostile' : ''}" data-index="${i}">
+      ${btn('rel-edit','编辑关系 · ' + r.name,`<span class="crest">${glyph(r.icon)}</span>
+      <span class="who"><b>${esc(r.name)}</b><span class="dots" aria-hidden="true"></span></span>
+      <strong></strong>`,'read-rel')}
+      ${r.hostile ? '' : `<div class="steps">${pair('rel-down','rel-up','降低关系','提升关系')}</div>`}
+    </div>`).join('') || btn('rel-add','新增关系轴','＋ 添加势力','empty');
+    for (const row of desk.querySelectorAll('#relations .relation')) updateRelation(row);
+  }
+  function updateRelation(row) {
+    const r=table.relations[row.dataset.index];
+    row.classList.toggle('bad',r.hostile || r.value<0);
+    row.classList.toggle('good',!r.hostile && r.value>0);
+    row.querySelector('strong').textContent=r.hostile?'敌对':label(r.value);
+    row.querySelector('.dots').innerHTML=Array.from({length:r.limit*2+1},(_,j)=>{
+      const n=j-r.limit;
+      const active=n>=Math.min(0,r.value) && n<=Math.max(r.value,0);
+      return `<i class="${active?'on ':''}${n===r.value?'now ':''}${!n?'origin':''}"></i>`;
+    }).join('');
+    if (r.hostile) return;
+    const [down,up]=row.querySelectorAll('.step');
+    down.title=r.value===-r.limit?'转为敌对…':'降低关系';
+    down.setAttribute('aria-label',down.title);
+    if (r.value===r.limit && up.matches(':focus-visible')) down.focus({preventScroll:true});
+    up.disabled=r.value===r.limit;
   }
   const ringMarks = (clock,amount) => clock.timed ? Math.ceil(amount / clock.total * 12) : amount;
   function ring(clock,amount) {
@@ -291,32 +323,37 @@
           <div class="adjust-tools">
             ${btn('less','减少'+name,glyph('minus'),'step',!current ? 'disabled' : '')}
             ${btn('actor','编辑'+name,`<span>${name}</span><strong>${current}/${max}</strong>`,'stat-title')}
-            ${btn('more','增加'+name,glyph('plus'),'step',current >= max ? 'disabled' : '')}
+            ${btn('more',i===0 && p.combatState==='昏迷' ? '盟友治疗，生命 +1 并苏醒' : '增加'+name,glyph('plus'),'step',current >= max ? 'disabled' : '')}
           </div>
         </div>`;
       }).join('');
       const offset = (2*j - count + 1) / Math.max(count-1,1);
       const angle = offset < 0 ? 'out-left' : 'out-right';
       const frame = art.frames[j % art.frames.length];
-      const split = battle && j === players.length;
       const switchPlayer = isPlayer && !selected;
       const mine=room.guest && room.mine && p.seat===room.mine;
-      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''} ${mine?'mine':''}" data-actor="${key}" data-pos="${n}"
-          style="--distance:${Math.abs(offset)}">
-        ${split ? battleSeal() : ''}
+      const portrait = battle ? '<button type="button" class="portrait-hit"></button>' :
+        btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
+          '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit');
+      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${mine?'mine':''}" data-actor="${key}" data-pos="${n}"
+          ${p.combatState ? 'data-combat="'+esc(p.combatState)+'"' : ''} style="--distance:${Math.abs(offset)}">
         <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div>${frame}</div>
-        ${btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
-          '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit')}
-        <span class="ribbon">${glyph(isPlayer ? 'star' : 'skull')}<span>${mine?'我':who}</span></span>
+        ${portrait}
+        ${conditions.badge(p,room.guest)}
+        ${battle ? '' : '<span class="ribbon">' + glyph('star') + '<span>' + (mine?'我':who) + '</span></span>'}
         ${btn('actor','编辑' + who + ' · ' + p.name,`<b>${esc(p.name)}</b>${glyph('edit')}`,'actor-name')}
         ${isPlayer && p.link ? btn('relink','车卡同步','', 'link-status') : ''}
-        <div class="stats">${stats}</div>
+        <div class="actor-base">
+          ${conditions.bar(p,room.guest)}
+          <div class="stats">${stats}</div>
+        </div>
       </article>`;
     }).join('');
     for (const [j,node] of [...scene.children].entries()) {
       photoStyle(node.querySelector('img'),shown[j]);
     }
     scene.scrollLeft = previousScroll;
+    ruler.draw(table,room);
     updateArrows();
   }
   function showLinkStatus() {
@@ -348,12 +385,6 @@
       sc.scrollLeft = x - (sc.clientWidth - actor.offsetWidth) / 2;
     }
   }
-  function focusBattle() {
-    const sc = $('#scene'), split = sc.querySelector('.split');
-    if (split && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = split.offsetLeft - sc.clientWidth / 2;
-    else focusPlayer();
-  }
-
   const handArt = new WeakMap();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const casts = new Set();
@@ -388,7 +419,7 @@
                 <div class="card-action" inert>
                   <img alt="" draggable="false">
                   <button type="button" data-do="view" class="turn-back" aria-label="翻回正面"></button>
-                  <button type="button" data-do="use"><img class="boon-icon" alt="" draggable="false" src="${library.themeSymbol(card.theme)}"><b>使用恩惠</b></button>
+                  <button type="button" data-do="use" ${room.guest && !room.canAct() ? 'disabled' : ''}><img class="boon-icon" alt="" draggable="false" src="${library.themeSymbol(card.theme)}"><b>使用恩惠</b></button>
                   ${btn('manage','调整次数或归还','×' + count + ' ' + glyph('edit'))}
                 </div>
               </div>
@@ -468,7 +499,7 @@
     library.poseCard(node,0,0);
     face.inert = back;
     action.inert = !back;
-    (back ? action.querySelector('[data-do="use"]') : face).focus({preventScroll:true});
+    (back ? action.querySelector('[data-do="use"]:enabled') || action.querySelector('.turn-back') : face).focus({preventScroll:true});
   }
   function useBoon(i, by, keyboard = false, confirmed, at) {
     const {card,count} = table.hand[i];
@@ -538,6 +569,7 @@
         ${btn('close','取消','取消','cancel')}
         <button type="submit" class="primary">${submit}</button>
       </div></form>`;
+    if (['room','relations','relation','clocks','clock'].includes(kind)) printSky(modal.querySelector('.dialog-top'));
     const form = modal.querySelector('form');
     updateSteppers(form);
     form.onsubmit = e => {
@@ -800,7 +832,7 @@
           if (v.hostile && v.plot) table.clocks.push({name:'幕后黑手 · ' + rec.name,total:6,marks:0,raise:true,timed:false,end:0});
         });
         if (!old) $('#relations').scrollTop = $('#relations').scrollHeight;
-      },old && ['移除',() => change(() => table.relations.splice(index,1),'关系轴已移除','relations')]);
+      },old && ['移除',() => change(() => table.relations.splice(index,1),'关系轴已移除','relations')],'relation');
     const fields = form.elements;
     function update() {
       const limit = +fields.limit.value;
@@ -909,7 +941,7 @@
 
   function roster(start) {
     openRoster({
-      table, modal, sheet, change, focusBattle, characterButton, openStudio, links,
+      table, modal, sheet, change, focusBattle:focusPlayer, characterButton, openStudio, links,
       canReadPlayer, readCurrentPlayer, resources, photoStyle, convert, btn, esc, numInput, check,
       start, saveCards(cards) {
         table.hostCards = cards;
@@ -1189,6 +1221,7 @@
   }
   function displayGuest(next,prev,effect) {
     const first=!prev || !prev.players.some(p=>p.seat);
+    conditions.refresh(next,prev);
     desk.classList.remove('no-view');
     const index=effect?.index;
     if (!first && Number.isInteger(index) && prev.hand[index]) useBoon(index,effect.by,false,next,effect.at);
@@ -1196,18 +1229,23 @@
       table=next;
       if (first || !RoomState.equal(prev.hand,next.hand)) drawHand();
     }
+    if (effect?.roll) toast(effect.roll,null,effect);
     if (first || !RoomState.equal(prev.relations,next.relations)) drawRelations();
-    if (first || !RoomState.equal(prev.players,next.players) || !RoomState.equal(prev.enemies,next.enemies) ||
-        !RoomState.equal(prev.environments,next.environments) || prev.battle!==next.battle) {
+    const sides = ['players','enemies'];
+    const moved = !first && next.battle && sides.some(key=>next[key].some((p,i)=>p.battlePos!==prev[key][i]?.battlePos));
+    const changed = key => !RoomState.equal(next[key],moved ?
+      prev[key].map((p,i)=>({...p,battlePos:next[key][i]?.battlePos})) : prev[key]);
+    if (first || prev.selected!==next.selected || prev.battle!==next.battle || sides.some(changed) ||
+        !RoomState.equal(prev.environments,next.environments)) {
       const selected=$('.mine .stat.adjusting')?.dataset.index;
       drawScene();
-      if (selected) {
+      if (selected && room.canAct()) {
         const stat=$('.mine .stat[data-index="'+selected+'"]');
         stat?.classList.add('adjusting');
         stat?.querySelector('.amount').setAttribute('aria-expanded','true');
       }
-      if (first || prev.battle!==next.battle) requestAnimationFrame(!first && next.battle?focusBattle:focusPlayer);
-    }
+    } else if (moved) ruler.draw(table,room);
+    if (first || prev.battle!==next.battle || moved) requestAnimationFrame(focusPlayer);
     drawHeat();
     drawClocks();
   }
@@ -1220,6 +1258,7 @@
     });
     showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,nameInput,characterButton,studio,openStudio,backup,
       canSave:()=>db && !storageError});
+    dice=deskDice({desk,room,links,change,table:()=>table,esc,btn,toast,tilt});
     if (room.guest) {
       table=Campaign.fresh();
       desk.classList.add('guest','no-view','spectator');
@@ -1235,6 +1274,7 @@
     $('#workshop').disabled = false;
     characterButton.disabled = false;
     draw();
+    if (table.battle) focusPlayer();
     if (room.guest) room.initGuest();
     else if (!table.room) room.update();
     if (location.hash === '#host' && !desk.hidden) roster();
@@ -1251,14 +1291,16 @@
     const actor = b.closest('[data-actor]');
     const key = actor?.dataset.actor, n = +actor?.dataset.pos;
     const rel = table.relations[i], clock = table.clocks[i], h = table.hand[i];
-    if (action !== 'menu' && action !== 'tilt') setMenu(false);
+    if (!['menu','tilt','toggle-dice'].includes(action)) setMenu(false);
+    if (action==='roll') return dice.open();
     if (room.guest) {
+      if (action==='conditions') return conditions.view(actorAt(key,n),key==='player'?'players':'enemies',n);
       if (action==='use') {
-        if (b.closest('.hand-slot.flipped')) room.send({type:'use',index:i});
+        if (room.canAct() && b.closest('.hand-slot.flipped')) room.send({type:'use',index:i});
         return;
       }
       if (['adjust','more','less'].includes(action)) {
-        if (!room.canPlay() || key!=='player' || room.own()!==table.players[n]) return;
+        if (!room.canAct() || key!=='player' || room.own()!==table.players[n]) return;
         if (action!=='adjust') return room.send({type:'stat',index:i,delta:action==='more'?1:-1});
       } else if (action==='environment') {
         const f=sheet('当前环境',table.environments.map(c=>'<b>'+esc(c.name)+'</b><p>'+esc(c.description)+'</p>').join(''),'完成',()=>{});
@@ -1267,6 +1309,19 @@
       } else if (!['room','menu','tilt','toggle-stats','characters','back','forward','prev','next','view'].includes(action)) return;
     }
     switch (action) {
+      case 'toggle-dice': change(()=>{ table.diceEnabled=!table.diceEnabled; },'','dice'); break;
+      case 'fear-set': {
+        const value=Number(b.dataset.value);
+        if (table.diceEnabled && Number.isInteger(value) && value>=1 && value<=12)
+          change(()=>{ table.fear=table.fear===value?value-1:value; },'','dice');
+        break;
+      }
+      case 'fear-up':
+      case 'fear-down': {
+        const next=clamp(table.fear+(action==='fear-up'?1:-1),0,12);
+        if (next!==table.fear) change(()=>{ table.fear=next; },'','dice');
+        break;
+      }
       case 'room': showRoom(); break;
       case 'menu':
         setMenu(menu.hidden);
@@ -1274,13 +1329,18 @@
         break;
       case 'battle':
         change(() => { table.battle = !table.battle; },'','scene');
-        focusBattle();
+        focusPlayer();
         break;
       case 'toggle-stats': toggleStats(); break;
       case 'tilt':
         tilt.toggle().then(enabled => { if (enabled) setMenu(false); });
         break;
       case 'actor': actorSheet(key,n); break;
+      case 'conditions': {
+        const team = key==='player' ? visiblePlayers() : table.enemies.slice(0,table.enemyCount);
+        conditions.edit(team[n],e.target.closest('[data-mark]')?.dataset.mark,actor,team);
+        break;
+      }
       case 'relink': links.retry(table.players[n]); break;
       case 'adjust': {
         const stat = b.closest('.stat');
@@ -1304,7 +1364,11 @@
         $('#scene').scrollBy({left:$('#scene').clientWidth * (action === 'back' ? -.7 : .7),behavior:'smooth'});
         break;
       case 'more': case 'less': {
-        const value = actorAt(key,n).values[i];
+        const person = actorAt(key,n), value = person.values[i];
+        if (i===0 && action==='more' && person.combatState==='昏迷' && value[0]<value[1]) {
+          change(()=>{ value[0]++; delete person.combatState; },person.name+' 已苏醒','scene');
+          break;
+        }
         change(() => { value[0] = clamp(value[0] + (action === 'more' ? 1 : -1),0,value[1]); },'','stat');
         const stat = b.closest('.stat');
         const [name] = resources(key)[i].slice(1);
@@ -1326,7 +1390,10 @@
       case 'rel-edit': editRel(i); break;
       case 'rel-down': case 'rel-up':
         if (rel.value === -rel.limit && action === 'rel-down') editRel(i,true);
-        else change(() => { rel.value += action === 'rel-up' ? 1 : -1; },'','relations');
+        else change(() => {
+          rel.value += action === 'rel-up' ? 1 : -1;
+          updateRelation(b.closest('.relation'));
+        },'','relation-step');
         break;
       case 'clock-add': editClock(); break;
       case 'clear-clock':
@@ -1371,7 +1438,7 @@
     if (!e.target.closest('.hand-slot.up')) lower($('.hand-slot.up'));
   });
   document.addEventListener('keydown',e => {
-    if (!ready || desk.hidden || modal.open) return;
+    if (!ready || desk.hidden || modal.open || $('#diceDialog').open) return;
     if (e.key.toLowerCase() === 'h' && !e.repeat && !e.isComposing &&
         !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey &&
         !e.target.closest('input,textarea,select,[contenteditable]')) {

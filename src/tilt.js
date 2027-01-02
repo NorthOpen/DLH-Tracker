@@ -4,7 +4,7 @@ function bindDeskTilt(desk, menu, modal, toast) {
     matchMedia('(pointer:coarse) and (hover:none)').matches;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const button = menu.querySelector('[data-do=tilt]');
-  const parts = desk.querySelectorAll('.logotype,.toolbar,#heat,.wing,#hand');
+  const parts = desk.querySelectorAll('.logotype,.toolbar,#heat,#fearTrack,.wing,#hand');
   const key = 'dlh.tilt.' + location.pathname;
   let enabled = false, active = false, frame = 0, timeout = 0;
   let position = 0, pointer = null;
@@ -51,7 +51,7 @@ function bindDeskTilt(desk, menu, modal, toast) {
     if (!frame) frame = requestAnimationFrame(paint);
   }
   function sync() {
-    const next = enabled && !reduced.matches && !document.hidden && !desk.hidden && menu.hidden && !modal.open;
+    const next = enabled && !reduced.matches && !document.hidden && !desk.hidden && menu.hidden && !modal.open && !document.querySelector('#diceDialog').open;
     if (next === active) return;
     active = next;
     if (!active) {

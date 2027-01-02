@@ -27,6 +27,9 @@ DeadLockHeart-CharacterSheet/
 | 工作内容 | 源文件 | 构建 |
 | --- | --- | --- |
 | 桌面、关系轴与倒计时 | [desk.js](../src/desk.js)、[desk.css](../src/desk.css)、[campaign.css](../src/campaign.css)、[symbols.js](../src/symbols.js) | 桌面 |
+| 敌人模式、格子拖放与相对距离 | [range.js](../src/range.js)、[range.css](../src/range.css)、[table.js](../src/table.js) | 桌面 |
+| 角色状态标记与规则 | [conditions.js](../src/conditions.js)、[conditions.css](../src/conditions.css)、[table.js](../src/table.js)、[app.js](../src/app.js) | 桌面 |
+| 二元骰、主持人掷骰、恐惧与结算 | [roll.js](../src/roll.js)、[dice3d.js](../src/dice3d.js)、[dice.js](../src/dice.js)、[dice.css](../src/dice.css)、[弹窗样式](../src/desk-print.css) | 桌面，改动 [车卡读取接口](../src/sheet/bridge.ts) 时同时构建车卡器 |
 | 主持人卡库、模板和出场阵容 | [host-cards.js](../src/host-cards.js)、[host-environment.js](../src/host-environment.js)、[host.js](../src/host.js)、[host.css](../src/host.css)、[roster.js](../src/roster.js)、[roster.css](../src/roster.css) | 桌面 |
 | 战役存储、车卡同步、手牌与倾斜 | [table.js](../src/table.js)、[links.js](../src/links.js)、[boon.js](../src/boon.js)、[tilt.js](../src/tilt.js) | 桌面 |
 | 联机同步、公开桌面、传输和房间面板 | [room.js](../src/room.js)、[room-state.js](../src/room-state.js)、[room-peer.js](../src/room-peer.js)、[room-panel.js](../src/room-panel.js)、[room.css](../src/room.css) | 桌面 |
@@ -97,7 +100,8 @@ npm --prefix tools run preview
 
 | 单独检查 | `tools/` 下的脚本 |
 | --- | --- |
-| 战役、恩惠、交互和手机 | `check_desk.cjs`、`check_boons.cjs`、`check_ui.cjs`、`check_mobile.cjs` |
+| 战役、站位、状态、恩惠、交互和手机 | `check_desk.cjs`、`check_range.cjs`、`check_conditions.cjs`、`check_boons.cjs`、`check_ui.cjs`、`check_mobile.cjs` |
+| 骰面、加值、改判、重掷、确认与刷新恢复 | `check_dice.cjs`，车卡消耗和联机结算另见 `check_links.cjs`、`check_room.cjs` |
 | 临时回环服务、WebRTC、角色归属、离线恢复、车卡同步和私密备份 | `check_room.cjs`，设置 `ROOM_FILE=1` 可验证文件入口，此时需本机 8787 空闲 |
 | 主持人双主题、JSON 往返、出场副本和阵容 | `check_host.cjs` |
 | 环境卡模板、照片取景、特性、旧版迁移和窄屏布局 | `check_environment.cjs` |

@@ -156,13 +156,33 @@ input[type='range']::-moz-range-thumb {
 
 /* toast */
 #toast {
-  position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
-  background: #1b1f27ee; border: 1px solid #3a4152; border-left: 3px solid var(--gold);
-  color: var(--text); font-size: 12.5px; padding: 10px 16px; border-radius: 4px;
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
-  box-shadow: 0 12px 40px #00000088; max-width: 520px;
+  position:fixed;left:50%;bottom:11%;z-index:30;isolation:isolate;display:flex;align-items:center;
+  gap:12px;padding:8px 23px;width:max-content;max-width:min(92vw,650px);color:var(--patron-ink);
+  font:700 15px/1.4 Oracle,SGH,sans-serif;overflow-wrap:anywhere;
+  opacity:0;pointer-events:none;filter:drop-shadow(0 5px 10px #000a);transform:translate(-50%,12px) rotate(-1.5deg);
+  transition:opacity .17s,transform .25s cubic-bezier(.2,.8,.2,1)
 }
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast:before{
+  content:'';position:absolute;inset:0;z-index:-1;mask:url(./art/workshop/strip.webp) center/100% 100% no-repeat;
+  background:linear-gradient(105deg,#ffebc64a,#fff7dd66),#f9e3bd var(--grain) center/106% 125%;background-blend-mode:normal,multiply
+}
+#toast:after{
+  content:'';order:-1;width:1.68em;aspect-ratio:1;flex:none;background:var(--patron-ink);
+  mask:url(./art/DLH-8.png) center/contain no-repeat
+}
+#toast.show{opacity:1;transform:translate(-50%,0) rotate(-.5deg)}
+.toast-roll{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 9px}
+.toast-roll strong{font:700 1.9em/1 Pulp,Oracle}
+.toast-roll b{font:900 1.12em SGH;letter-spacing:.04em;color:#874600;-webkit-text-stroke:.03em}
+.toast-roll b:empty{display:none}
+.toast-roll:is([data-kind=fear],[data-kind=critical]) b{color:#a02718}
+.toast-roll small{padding-left:12px;border-left:1px solid #5e34165e;font-size:.93em}
+@media(max-width:540px){
+  #toast{font-size:14px;padding:10px 18px;gap:10px}
+  .toast-roll{gap:1px 7px}
+  .toast-roll small{width:100%;padding:0;border:none;text-align:center;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
 /* 数字小工具条 */
 .tools-inline { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -569,10 +589,11 @@ input[type='range']::-moz-range-thumb {
 #deleteList .delete-name{overflow-wrap:anywhere;font-weight:600}
 #deleteList small{margin-left:auto;flex:none;color:#ffb093}
 #toast button{
-  margin:-5px -6px -5px 14px;padding:7px 10px;border:0;background:var(--patron-gold);color:var(--patron-ink);
+  flex:none;margin:-4px -6px -4px 2px;padding:7px 15px;border:0;background:var(--patron-ink);color:var(--patron-light);
+  mask:var(--strip,url(./art/workshop/strip.webp)) center/100% 100%;
   font:inherit;font-weight:600;cursor:pointer;pointer-events:auto;
 }
-#toast button:hover{background:var(--patron-bright)}
+#toast button:hover{background:var(--patron-accent)}
 
 /* 空卡库 */
 #app.empty-library #workspace{
@@ -1134,12 +1155,12 @@ input[type='range']::-moz-range-thumb {
 .crest{width:2.2em;display:grid;place-items:center;flex:none;filter:drop-shadow(1px 3px 2px #0008);color:#e7cfaa}
 .crest .glyph{height:1.86em;width:1.86em}
 .who{flex:1;min-width:0}
-.dots{display:flex;align-items:center;justify-content:space-between;position:relative;height:.82em;width:96%;margin-top:.42em;max-width:9em}
-.dots:before{content:'';width:100%;position:absolute;height:1px;background:#92806588}
-.dots i{width:.36em;height:.36em;background:#796d5a;transform:rotate(45deg)}
-.dots .origin{width:.46em;height:.46em;background:#f2e0bd;box-shadow:0 0 0 2px #342c20}
+.dots{display:flex;align-items:center;position:relative;height:.52em;gap:.2em;margin:.57em 0 .12em;width:100%;max-width:12em}
+.dots i{flex:1;height:.44em;transform:skew(-12deg);background:color-mix(in srgb,var(--tint) 29%,transparent)}
+.dots .origin{height:.68em;background:var(--patron-dim)}
 .dots .on:not(.origin){background:var(--tint)}
-.dots .now{outline:1px solid var(--tint);outline-offset:2px;width:.43em;height:.43em}
+.dots .now{height:.75em;background:var(--tint);filter:drop-shadow(0 0 .25em var(--tint))}
+.dots .now:before{content:'';position:absolute;left:50%;top:-.29em;translate:-50% 0;border:.13em solid transparent;border-top-color:var(--tint)}
 .relation strong{color:var(--tint);font-size:1.49em;min-width:1.8em;text-align:right}
 .relation.hostile .crest{opacity:1}
 .hostile strong,.hostile:is(:hover,:focus-within) strong{opacity:1;font:900 .94em SGH;min-width:3em}
@@ -1161,6 +1182,13 @@ input[type='range']::-moz-range-thumb {
 /* 恩惠手牌 */
 #hand{position:absolute;bottom:0;width:100%;z-index:6;height:18.5%;pointer-events:none;font-size:clamp(14px,1.23vw,2.25vh)}
 #hand.empty-hand{height:10.5%}
+@media(min-width:801px) and (aspect-ratio>1/1){
+  #desk:not([hidden]) ~ #toast{bottom:18.5%}
+  #desk:not([hidden]):has(.empty-hand) ~ #toast{bottom:12%}
+}
+@media(min-width:801px) and (max-height:730px) and (aspect-ratio>1/1){
+  #desk:not([hidden]) ~ #toast{bottom:calc(16vh - 22px)}
+}
 #boonStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #patron{position:absolute;top:0;left:50%;display:flex;gap:.9em;align-items:center;color:var(--ochre);white-space:nowrap}
 #patron .filigree{width:5em;flex:none}
@@ -1261,7 +1289,6 @@ input[type='range']::-moz-range-thumb {
 }
 .dlh .primary{background:#efbc70;color:#251b0f!important;clip-path:var(--cut);padding:.62em 1.3em;font-weight:700}
 .dlh .arrow{position:relative;z-index:4;font-size:2.2em;padding:0 .25em;color:var(--sand);pointer-events:auto;text-shadow:0 1px 5px #100e0b}
-#toast{z-index:30;bottom:11%;background:var(--patron-shade);color:var(--patron-light);border-color:var(--patron-trim);border-left-color:var(--patron-gold);font-size:15px;max-width:92vw;white-space:normal;width:max-content}
 /* 二级面板 */
 #sheet{max-width:94vw;width:440px;max-height:90dvh;overflow:auto;padding:0;background:#241f19;color:var(--ivory);
   border:2px solid #caac77;box-shadow:0 0 0 5px #100e0b,0 15px 100px #000b;outline:none;font-size:15px}
@@ -1350,7 +1377,6 @@ input[type='range']::-moz-range-thumb {
   .relation,.clock{min-height:58px;height:4.5em;padding:0 .15em}
   .relation .read-rel{gap:.45em}
   .relation strong{font-size:1.2em}
-  .dots{margin-top:.1em}
   .crest{width:1.65em}.crest .glyph{width:1.5em}
   .clock .dial{width:3.1em}
   .ledger{max-height:45dvh}
@@ -1392,33 +1418,20 @@ input[type='range']::-moz-range-thumb {
 #roster{gap:.58em;padding:.55em .6em}
 #roster .glyph,#roster strong{color:var(--ochre)}
 #roster strong{font-size:1.16em}
-.lineup{--band:46vw;--gutter:.65vw;--divide:0px;--tall:54vh;--narrow:0px}
-.lineup.combat{--divide:clamp(26px,3vw,5vh)}
+.lineup{--band:46vw;--gutter:.65vw;--tall:54vh;--narrow:0px}
 .lineup #scene{
   top:45%;width:var(--band);height:69vh;gap:var(--gutter);padding:0 2px;
   justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   overscroll-behavior:contain;scroll-snap-type:x proximity
 }
 .lineup .actor{
-  --w:clamp(var(--narrow),calc((100% + var(--gutter) - var(--divide))/var(--total) - var(--gutter)),28vh);
+  --w:clamp(var(--narrow),calc((100% + var(--gutter))/var(--total) - var(--gutter)),28vh);
   width:var(--w);height:calc(var(--tall) * (.95 + var(--distance) * .05));
   flex:none;transform:none;box-shadow:none;scroll-snap-align:center;
-  font-size:clamp(13px,1.25vw,2.22vh);container-type:inline-size;
+  font-size:clamp(13px,1.25vw,2.22vh);container-type:size;
   --flag:#8cddbf;--frame:#425e58
 }
 .lineup .out-right .paper>svg{transform:scaleX(-1)}
-.lineup .split{margin-left:var(--divide)}
-.versus{
-  position:absolute;inset-block:7%;right:100%;width:calc(var(--divide) + var(--gutter));pointer-events:none;scroll-snap-align:center;
-  display:grid;grid-template-rows:1fr auto 1fr;place-items:center;color:var(--ochre);filter:drop-shadow(0 2px 2px #0b0806)
-}
-.versus:before,.versus:after{
-  content:'';width:7px;height:100%;background:linear-gradient(#f5c37b99,currentColor);
-  clip-path:polygon(50% 0,100% 6px,58% 12px,58% 100%,42% 100%,42% 12px,0 6px)
-}
-.versus:after{transform:rotate(180deg)}
-.versus>svg{grid-area:2/1;width:100%}
-.versus .glyph{width:52%;height:auto;color:var(--ivory)}
 .lineup .enemy{--flag:#ff8668;--frame:#994d3d}
 .lineup .chosen{--frame:#ffe1ae;--flag:#fff1cd}
 .lineup .chosen .paper{filter:drop-shadow(0 0 .44em #fca64580)}
@@ -1458,7 +1471,6 @@ input[type='range']::-moz-range-thumb {
 .crowd .clock{gap:.8em}
 .crowd .relation .read-rel{gap:.7em}
 .full{--band:63.8vw;--tall:min(52vh,30vw);--gutter:.48vw}
-.full.combat{--divide:clamp(26px,2.5vw,5vh)}
 .full .wing{width:14.65vw;font-size:clamp(12px,1.06vw,2vh);top:24%}
 .full .wing-head{font-size:1.39em;gap:.38em}
 .full .actor .ribbon{font-size:.74em;padding:.5em .75em .48em .45em;top:5%}
@@ -1507,7 +1519,7 @@ input[type='range']::-moz-range-thumb {
   #desk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lineup{--band:100%;--gutter:6px;--narrow:clamp(96px,29vw,147px);--tall:min(36dvh,395px)}
   .lineup #scene{inset:auto;min-width:0;height:calc(var(--tall) + 51px);margin-top:-18px;align-items:center;padding-bottom:18px}
-  .lineup .actor{--w:clamp(var(--narrow),calc((100% + var(--gutter) - var(--divide))/var(--total) - var(--gutter)),20vh)}
+  .lineup .actor{--w:clamp(var(--narrow),calc((100% + var(--gutter))/var(--total) - var(--gutter)),20vh)}
   .lineup .actor .stats{font-size:clamp(10px,10.5cqw,15px)}
   .lineup .actor .amount{font-size:1.23em}
   .lineup .actor .actor-name{top:100%;bottom:auto}
@@ -1527,6 +1539,11 @@ input[type='range']::-moz-range-thumb {
   #patron{font-size:14px}
   .toolbar{right:2%}
   .toolbar #battle{padding:.68em .75em;gap:.42em}
+}
+@media(max-width:800px) and (max-height:480px) and (orientation:landscape){
+  #desk{padding-bottom:0}
+  #desk #hand{position:relative;grid-row:5;grid-column:1/-1;width:100vw;justify-self:center;margin-top:18px}
+  #desk #hand:not(:has(.up)),#desk #hand:has(.up) .hand-slot:not(.up){overflow:clip}
 }
 @media(min-width:801px) and (max-width:1180px){
   .toolbar{right:2%;gap:.45em}
@@ -1782,15 +1799,30 @@ input[type='range']::-moz-range-thumb {
 #desk .step,.dlh .clear-clock,.dlh .time-switch{min-height:30px;min-width:27px;color:#f1d3a2;background:none}
 #desk .step:hover:not(:disabled),#desk .time-switch:hover,#desk .clear-clock:hover{background:#765330;color:white}
 #desk .read-rel{flex:1;min-width:0;gap:.48em}
+#desk .relation.item{display:flex;padding-inline:.45em;--step-width:clamp(25px,11.8cqw,36px)}
+#desk .relation.item:before{content:none}
 #desk .relation:not(.bad,.good){--tint:#dbbf92}
-#desk .relation .crest{width:1.7em;color:var(--tint);opacity:1}
+#desk .relation .crest{width:var(--step-width);color:var(--tint);opacity:1}
 #desk .relation .crest .glyph{width:1.45em;height:1.45em}
-#desk .relation strong{min-width:1.15em;font-size:1.3em}
+#desk .relation strong{min-width:var(--step-width);font-size:1.3em;text-align:center;translate:0 calc(var(--lift,0px) / 1.3)}
 #desk .hostile strong{min-width:2.2em;font-size:.9em}
-#desk .dots{margin:.55em .25em 0;width:calc(100% - .5em)}
-#desk .dots i{width:.28em;height:.28em}
-#desk .dots .origin{width:.37em;height:.37em}
-#desk .dots .now{width:.41em;height:.41em;outline-offset:2px}
+#desk .relation .dots{max-width:none}
+#desk .relation .steps{
+  position:absolute;inset-inline:.45em;top:calc(50% + .91em);translate:0 -50%;justify-content:space-between;
+  pointer-events:none;opacity:var(--show-steps,0);transform:translateY(var(--slide,-.4em));
+  transition:opacity .14s,transform .2s ease-out
+}
+#desk .relation .step{min-width:0;width:var(--step-width);min-height:26px;height:1.62em;color:var(--tint);pointer-events:var(--hit,none)}
+#desk .relation .step:hover:enabled{color:var(--ivory);background:none;transform:scale(1.18)}
+#desk .relation :is(.crest,strong){transition:translate .22s cubic-bezier(.22,.74,.24,1),color .18s}
+#desk .relation .crest{translate:0 var(--lift,0)}
+#desk:not(.guest) .relation:has(.steps):is(:hover,:has(:focus-visible)){--show-steps:1;--lift:-.78em;--slide:0px;--hit:auto}
+@media(hover:none),(pointer:coarse){
+  #desk:not(.guest) .relation:has(.steps){--show-steps:1;--lift:-.78em;--slide:0px;--hit:auto}
+}
+@container(max-width:185px){
+  #desk .dots{gap:1.5px}
+}
 #desk .clock{--tone:#e9b467}
 #desk .clock.realtime{--tone:#91c5da}
 #desk .clock .dial{width:2.73em}
@@ -1804,10 +1836,9 @@ input[type='range']::-moz-range-thumb {
 #desk .empty{padding:1.4em .4em;font-size:max(.86em,13px)}
 @container(max-width:246px){
   #desk .item{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:.35em;padding:.52em .55em}
-  #desk .relation .read-rel{width:100%;grid-column:1/-1}
-  #desk .item :is(.steps,.time-switch,.clear-clock){grid-column:1/-1}
+  #desk .clock :is(.steps,.time-switch,.clear-clock){grid-column:1/-1}
   #desk .clock{grid-template-columns:2.85em minmax(0,1fr)}
-  #desk .item .step{flex:1}
+  #desk .clock .step{flex:1}
 }
 @container(max-width:155px){
   #desk .ledger-size{display:none}
@@ -1923,6 +1954,426 @@ input[type='range']::-moz-range-thumb {
   #sheet .actions{font-size:14px;gap:13px}
   #sheet .relation-preview{gap:2px}
   .relation-preview button{font-size:13px}
+}
+
+.lineup.combat{--ally:#97dbc4;--foe:#ff9074}
+@media(min-width:801px) and (aspect-ratio > 1/1){
+  .lineup.combat{--tall:min(48vh,38vw);--mid:42vh}
+  .lineup.combat #scene{top:var(--mid);height:calc(var(--tall) + 12vh)}
+  .combat #heat{z-index:2}
+  .combat .actor .actor-name{padding:.44em 0 .3em}
+}
+#desk.combat .actor .range-flag{
+  display:flex;gap:.36em;align-items:center;justify-content:center;pointer-events:auto;
+  background:var(--flag);color:#131410;padding:.42em 1em .42em .55em;top:5%;left:0;
+  font-size:clamp(12px,12cqw,.88em);letter-spacing:0;-webkit-text-stroke:0;
+  transition:transform .16s,background .16s,filter .16s
+}
+.combat .range-flag .glyph{width:1.06em;height:1.06em;margin:0}
+.combat .range-flag b{font-size:.98em}
+.combat .actor :is(button.range-flag,.portrait-hit){cursor:grab;touch-action:none}
+.combat .actor:is(.restrained,[data-combat]) .portrait-hit{cursor:pointer;touch-action:auto}
+.combat .actor:is(.restrained,[data-combat]) button.range-flag,.guest.combat .actor:is(.restrained,[data-combat]) .portrait-hit{cursor:not-allowed;touch-action:auto}
+.combat .actor .portrait-hit{bottom:0}
+.combat .actor .actor-name{z-index:2}
+#desk.combat .actor:not(.restrained,[data-combat]) button.range-flag:is(:hover,:focus-visible){
+  transform:rotate(-1deg) translateX(3px);filter:none;background:#ffebba
+}
+.combat .actor:is(.drop-here,.moving) .paper{
+  color:var(--flag);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--flag) 55%,transparent))
+}
+.combat .actor:is(.drop-here,.moving) .actor-name{color:var(--flag)}
+.combat .actor.moving .photo{opacity:.55}
+#desk.spectator .mine .range-flag{pointer-events:none}
+@container(max-width:82px){
+  #desk.combat .actor .range-flag{font-size:11px;padding-inline:.36em .84em;gap:.2em}
+}
+@container(max-width:64px){
+  #desk.combat .actor .range-flag{font-size:10px;padding-inline:.2em .65em}
+}
+@container(max-width:108px){
+  .combat .actor:has(.link-status) .link-status{top:calc(5% + 26px)}
+}
+
+#rangeAxis{
+  --gold:#ffcf84;--unit:clamp(14px,min(1.22vw,2.16vh),23px);
+  position:absolute;top:calc(var(--mid) + var(--tall) / 2 + 5.1vh);inset-inline:0;margin:auto;
+  width:var(--band);height:clamp(36px,6.5vh,76px);z-index:3;
+  color:#dcc299;font-size:var(--unit);isolation:isolate;text-shadow:0 2px 3px #030303
+}
+.brackets,.cell-strip{position:absolute;inset:0}
+#rangeAxis .range-bracket{
+  --edge:#c6a36f;position:absolute;top:0;height:100%;gap:.48em;opacity:1;color:#e9d6b5;
+  padding:0 .25em;filter:drop-shadow(0 2px 2px #080605)
+}
+.range-bracket i{flex:1;position:relative;color:var(--edge);height:.78em;transform:translateY(-50%)}
+.range-bracket i:last-child{transform:translateY(-50%) scaleX(-1)}
+.range-bracket i:before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,currentColor,currentColor 50%,color-mix(in srgb,currentColor 58%,transparent));
+  clip-path:polygon(0 0,2px 25%,2px 62%,min(.34em,30%) calc(100% - 2px),100% calc(100% - 1px),100% 100%,min(.25em,25%) 100%,0 72%)
+}
+.range-bracket i:after{content:'';position:absolute;right:0;bottom:0;width:.32em;height:.32em;transform:translate(35%,35%) rotate(45deg);background:currentColor}
+.range-bracket strong{font-size:1.12em;min-width:1.1em;letter-spacing:.03em}
+#rangeAxis .range-bracket.current-cell,#rangeAxis .range-bracket:hover:not(:disabled){
+  --edge:var(--gold);color:var(--gold)
+}
+.range-bracket.current-cell strong{position:relative;text-shadow:0 0 .75em #f5aa4799}
+.range-bracket.current-cell strong:after{
+  content:'';width:.44em;height:.44em;position:absolute;left:50%;top:calc(100% + .3em);
+  background:currentColor;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 2px #110d0a
+}
+.cell-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.22em}
+#rangeAxis .cell-target{
+  position:relative;display:flex;flex-direction:column;gap:.32em;min-width:0;color:#e7d3af;
+  background:linear-gradient(150deg,#2e2922,#100e0c);border:1px solid #b69c6eaa;
+  box-shadow:inset 0 0 0 2px #0e0c0b,0 2px 6px #0009;cursor:crosshair
+}
+.cell-target>i{height:.29em;display:flex;gap:.2em}
+.cell-target>i>i{background:var(--ally);width:.29em;height:.29em;transform:rotate(45deg)}
+.cell-target>i>.foe{background:var(--foe)}
+#rangeAxis .cell-target:is(.current-cell,[data-cell="0"]){border-color:var(--gold);color:var(--gold)}
+#rangeAxis .cell-target:is(.drop-here,:hover,:focus-visible){
+  color:var(--gold);border-color:var(--gold);background:#573b1e;box-shadow:inset 0 0 0 2px #120d09,0 0 14px #fcb05066
+}
+.drag-card{
+  position:fixed;top:-34px;left:0;pointer-events:none;z-index:12;transform:translate(-50%,-100%) rotate(-4deg);
+  width:clamp(66px,8vw,118px);aspect-ratio:.67;filter:drop-shadow(0 9px 10px #000b)
+}
+.drag-card .paper{color:inherit}
+.drag-card b{position:absolute;inset:auto 6% 9%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+@media(min-width:801px) and (aspect-ratio > 1/1) and (max-height:640px){
+  .lineup.combat{--tall:45vh;--mid:41vh}
+  #rangeAxis{top:calc(var(--mid) + var(--tall) / 2 + 30px)}
+  .combat .actor .actor-name{padding:.32em 0}
+}
+@media(min-width:801px) and (aspect-ratio > 1/1) and (max-height:480px){
+  .lineup.combat{--tall:39vh}
+  #rangeAxis{--unit:12px;top:calc(var(--mid) + var(--tall) / 2 + 23px);height:32px}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+  #rangeAxis{
+    position:relative;inset:auto;grid-row:3;grid-column:1/-1;margin:0;--unit:clamp(14px,3.4vw,18px);height:46px
+  }
+  .combat .wing{grid-row:4}
+  .cell-strip{gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .combat #rangeAxis,.cell-strip{animation:reveal-field .22s ease-out}
+  @keyframes reveal-field{from{opacity:0;translate:0 5px}}
+}
+
+.dlh [data-mark="震慑"]{--mark:#ffca62}
+.dlh [data-mark="沉默"]{--mark:#d4afff}
+.dlh [data-mark="迟缓"]{--mark:#8bc9ff}
+.dlh [data-mark="隐形"]{--mark:#8cf1e3}
+.dlh [data-mark="隐藏"]{--mark:#bee79e}
+.dlh [data-mark="束缚"]{--mark:#ffa272}
+.dlh [data-mark="脆弱"]{--mark:#ff8289}
+.dlh [data-mark] :is(.glyph,.stamp){color:var(--mark);width:1.34em;height:1.34em}
+
+.dlh [data-mark="正常"]{--mark:#91e5bb}
+.dlh [data-mark="昏迷"]{--mark:var(--patron-gold)}
+.dlh [data-mark="死亡"]{--mark:#ff826c}
+
+/* 战斗状态占用立绘和框，底部只排持续效应。 */
+.dlh [data-combat="昏迷"]{
+  --rim-color:color-mix(in srgb,var(--patron-gold) 75%,var(--patron-trim));
+  --seal-color:var(--patron-bright);--seal-glow:var(--patron-gold);--shade:var(--patron-plate)
+}
+.dlh [data-combat="死亡"]{--rim-color:#a9a198;--seal-color:#ff9981;--seal-glow:#ac3021;--shade:#300e0b}
+.dlh :is(.actor,.state-preview)[data-combat] .paper{color:var(--rim-color)}
+.dlh [data-combat].chosen .paper{filter:drop-shadow(0 0 .34em var(--seal-glow))}
+.dlh [data-combat] .photo{background:radial-gradient(ellipse at 50% 38%,var(--shade),#07090b 92%)}
+.dlh [data-combat] .silhouette{display:none}
+.dlh :is(.actor,.state-preview)[data-combat] .photo img{filter:grayscale(1) contrast(1.06)}
+.dlh [data-combat] .photo:after{
+  background:linear-gradient(transparent 52%,#060509f2 94%),
+    radial-gradient(ellipse at 50% 38%,rgb(0 0 0/.6),#08080c28 44%,#08080d8f),
+    radial-gradient(#05050740 .8px,transparent 1px) 0 0/4px 4px;
+}
+.dlh [data-combat="昏迷"] .photo img{opacity:.86;mix-blend-mode:luminosity}
+.dlh [data-combat="昏迷"] .photo:after{
+  background:linear-gradient(transparent 54%,#060607ed 92%),
+    radial-gradient(ellipse at 50% 38%,rgb(var(--patron-night-rgb)/.68),transparent 42%,rgb(var(--patron-night-rgb)/.6) 88%),
+    repeating-linear-gradient(-32deg,var(--patron-dust) 0 1px,transparent 1px 6px);
+  box-shadow:inset 0 0 1.8em color-mix(in srgb,var(--patron-gold) 28%,transparent)
+}
+.dlh :is(.actor,.state-preview)[data-combat="死亡"] .photo img{filter:grayscale(1) contrast(1.32) brightness(.72)}
+.dlh [data-combat="死亡"] .paper:after{
+  content:'';position:absolute;inset:0;background:linear-gradient(151deg,#c43e28,#69201c 52%,#dd5134);
+  clip-path:polygon(100% 14%,89% 22%,94% 21%,55% 42%,61% 41%,0 68%,0 62%,23% 53%,15% 55%,53% 37%,47% 38%,92% 17%,99% 11%);opacity:.88
+}
+.dlh [data-combat="死亡"] .paper>svg{
+  mask:linear-gradient(139deg,black 18%,transparent 18.2% 19.1%,black 19.3% 38%,transparent 38.2% 39.2%,black 39.4% 76%,transparent 76.4% 77%,black 77.2%)
+}
+.dlh .combat-seal,.dlh .preview-seal{
+  position:absolute;left:50%;translate:-50% 0;bottom:52%;z-index:2;flex-direction:column;
+  color:var(--seal-color);text-shadow:0 2px 5px #020307;gap:.4em;display:flex;align-items:center;
+  font-size:clamp(14px,1.45vw,24px);white-space:nowrap;line-height:1
+}
+#desk.lineup .combat-seal,.dlh .preview-seal{
+  font-size:clamp(12px,min(15cqw,5.75cqh),24px)
+}
+.dlh .combat-symbol{display:grid;place-items:center;position:relative;width:3.4em;height:3.4em}
+.dlh .combat-symbol:before,.dlh .combat-symbol:after{
+  content:'';position:absolute;inset:-3%;border:1px solid currentColor;border-radius:50%;opacity:.52
+}
+.dlh .combat-symbol:after{inset:-15%;border-style:dashed;opacity:.27}
+.dlh .combat-symbol .glyph{
+  width:2.45em;height:2.45em;color:var(--seal-color);z-index:1;
+  filter:drop-shadow(0 2px 1px var(--shade)) drop-shadow(0 0 .42em var(--seal-glow))
+}
+.dlh :is(.combat-seal,.preview-seal) b{
+  display:flex;align-items:center;gap:.28em;color:var(--seal-color);font-size:1.04em;letter-spacing:.09em;
+  text-shadow:0 1px 4px #000,0 0 8px var(--shade)
+}
+.dlh :is(.combat-seal,.preview-seal) b:before,.dlh :is(.combat-seal,.preview-seal) b:after{
+  content:'';width:.8em;height:.34em;background:currentColor;clip-path:polygon(0 50%,75% 31%,81% 0,100% 50%,81% 100%,75% 69%)
+}
+.dlh :is(.combat-seal,.preview-seal) b:after{scale:-1 1}
+.dlh [data-combat="死亡"] .combat-symbol{rotate:-8deg}
+.dlh [data-combat="死亡"] .combat-symbol:before{border-radius:0;rotate:45deg;inset:9%;background:#230e0dbd;opacity:1}
+.dlh [data-combat="死亡"] .combat-symbol:after{border-radius:0;rotate:45deg;inset:1%;border-style:solid;opacity:.48}
+.dlh [data-combat="死亡"] .combat-symbol .glyph{color:#ffe5cb;rotate:8deg}
+.dlh [data-combat="死亡"] :is(.combat-seal,.preview-seal) b{background:#8b3024;clip-path:var(--cut);color:#fff0d7;padding:.18em .42em;rotate:-3deg}
+.dlh [data-combat="死亡"] :is(.combat-seal,.preview-seal) b:before,
+.dlh [data-combat="死亡"] :is(.combat-seal,.preview-seal) b:after{display:none}
+@container(max-height:280px){
+  #desk.lineup .combat-seal{bottom:51%;font-size:clamp(11px,min(14cqw,5.6cqh),15px)}
+  #desk .combat-symbol{width:2.65em;height:2.65em}
+  #desk .combat-symbol .glyph{width:2em;height:2em}
+}
+@container(max-height:223px){
+  #desk.lineup .combat-seal{bottom:52%;gap:.24em}
+  #desk .combat-symbol{width:2.1em;height:2.1em}
+  #desk .combat-symbol .glyph{width:1.6em;height:1.6em}
+}
+@container(max-height:190px){
+  #desk.lineup .combat-seal{bottom:41%;flex-direction:row;gap:.32em;font-size:clamp(9px,15cqw,12px)}
+  #desk .combat-symbol{width:1.7em;height:1.7em}
+  #desk .combat-symbol .glyph{width:1.4em;height:1.4em}
+  #desk.lineup .combat-seal b:before,#desk.lineup .combat-seal b:after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-combat="昏迷"] .combat-symbol:after{animation:breath 4.2s ease-in-out infinite}
+  [data-combat="昏迷"] .paper>svg{animation:breath-rim 4.2s ease-in-out infinite}
+  @keyframes breath{50%{scale:1.12;opacity:.54;rotate:7deg}}
+  @keyframes breath-rim{50%{color:var(--patron-bright)}}
+}
+
+.dlh .condition-bar{
+  position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(6% + clamp(94px,9.8vw,118px));
+  display:flex;align-items:center;justify-content:center;gap:.26em;white-space:nowrap;line-height:1;
+  width:max-content;max-width:96%;font-size:clamp(12px,1.04vw,16px)
+}
+.dlh .effect-shield{
+  --edge:polygon(1% 3%,41% 4%,44% 1%,99% 0,98% 41%,95% 45%,98% 44%,96% 86%,52% 100%,4% 88%,2% 48%,5% 52%);
+  --dye:var(--mark);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:var(--shield-w,2.68em);height:var(--shield-h,4.02em);min-width:0;padding:0 0 .34em;gap:.15em;color:#170e0a
+}
+.dlh .effect-shield:before,.dlh .effect-shield:after{
+  content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--edge);background:var(--dye)
+}
+.dlh .effect-shield:after{
+  background:linear-gradient(111deg,#fff5c422,transparent 50.8%,#60200829 51%,#4d170938)
+}
+.dlh .effect-shield>.glyph,.dlh .effect-shield>.stamp{
+  color:inherit;width:1.62em;height:1.62em;max-width:82%;max-height:80%
+}
+.dlh .effect-shield b{display:var(--shield-label,block);font-size:max(11px,.82em);letter-spacing:0}
+.dlh .condition-bar .effect-shield:nth-child(odd){rotate:-3deg}
+.dlh .condition-bar .effect-shield:nth-child(even){rotate:3deg}
+.dlh .condition-bar .effect-shield:only-child{rotate:-2deg}
+.dlh .condition-bar strong.effect-shield{display:none;--dye:#dfc79e}
+.dlh .condition-bar:not([data-count="0"]){padding:0 0 .34em;filter:drop-shadow(0 2px 2px #030100)}
+.dlh .condition-bar:is([data-count="5"],[data-count="6"],[data-count="7"]){
+  --shield-label:none;--shield-w:2.12em;--shield-h:2.68em;gap:.14em
+}
+@media(hover:hover) and (pointer:fine){
+  #desk .condition-bar span:hover{translate:0 -3px;rotate:0deg;filter:brightness(1.1) drop-shadow(0 4px 2px #000a)}
+}
+#desk .condition-bar[data-count="0"]{
+  min-height:2.2em;padding:.28em .7em;background:linear-gradient(90deg,transparent,#100e0cc9 22% 78%,transparent);
+  color:var(--sand);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#cdb07d88,transparent) 1;
+  gap:.28em;transition:color .15s,opacity .15s
+}
+#desk .condition-bar[data-count="0"] .glyph{width:.86em;height:.86em}
+#desk .condition-bar:is(:hover,:focus-visible){color:var(--ochre)}
+#desk .actor:has(.adjusting) .condition-bar{visibility:hidden}
+#desk.lineup .condition-bar{font-size:clamp(12px,min(9cqw,4.2cqh),15px)}
+#desk.hide-stats .condition-bar{bottom:16%}
+#desk.lineup.hide-stats .condition-bar{bottom:9%}
+.actor-base{display:contents}
+@container(height > 190px){
+  #desk.lineup:not(.hide-stats) .actor-base{display:block;position:absolute;inset:auto 0 6%}
+  #desk.lineup .actor-base .stats{position:relative;inset:auto;margin-inline:5%}
+  #desk.lineup:not(.hide-stats) .condition-bar{bottom:calc(100% + min(1.6cqh,8px))}
+}
+@container(height > 190px) and (width <= 90px){
+  #desk.lineup .actor-base .stats{margin-inline:1%}
+}
+@media(hover:hover) and (pointer:fine){
+  #desk .actor:not(.chosen,:hover,:focus-within) .condition-bar[data-count="0"]{opacity:0;pointer-events:none}
+}
+@media(min-width:601px) and (max-width:800px) and (max-height:560px){
+  #desk.lineup{--tall:202px}
+}
+#desk:not(.lineup) .actor{container-type:size}
+#desk:not(.lineup):not(.hide-stats) :is(.condition-bar,.actor-name){font-size:clamp(12px,min(1.35vw,4.5cqh),16px)}
+#desk:not(.lineup):not(.hide-stats) .condition-bar{bottom:calc(6% + 6.96em)}
+#desk:not(.lineup) .stats{font-size:clamp(12px,min(1.3vw,4.5cqh),17px)}
+@container(max-height:420px){
+  #desk:not(.lineup) .actor[data-combat] .combat-seal{font-size:clamp(11px,4.7cqh,16px);bottom:58%}
+}
+@container(max-height:270px){
+  #desk:not(.lineup) .actor[data-combat] .combat-seal{bottom:62%}
+}
+@container(max-height:223px){
+  #desk.lineup:not(.hide-stats) .condition-bar{bottom:100%;font-size:11px;min-height:24px;padding-block:2px}
+}
+@container(max-height:190px){
+  #desk.lineup:not(.hide-stats) .condition-bar{bottom:auto;top:calc(5% + 28px);min-height:21px}
+  #desk.lineup:not(.hide-stats) .actor:has(.link-status) .link-status{top:calc(5% + 52px)}
+}
+@container(width < 178px){
+  .dlh .condition-bar[data-count="4"]{--shield-label:none;--shield-w:2.12em;--shield-h:2.68em}
+}
+@container(width < 112px){
+  .dlh .condition-bar[data-count="3"]{--shield-label:none;--shield-w:2.12em;--shield-h:2.68em}
+}
+@container(width < 78px) or (height <= 305px){
+  #desk.lineup .condition-bar{--shield-label:none;--shield-w:2.12em;--shield-h:2.56em;gap:.14em}
+}
+@container(height <= 355px){
+  #desk:not(.lineup) .condition-bar{--shield-label:none;--shield-w:2.12em;--shield-h:2.56em;gap:.14em}
+}
+@container(height <= 238px){
+  #desk.lineup .condition-bar{--shield-w:1.88em;--shield-h:2em}
+  #desk.lineup .condition-bar .effect-shield{padding-bottom:.18em}
+}
+@container(178px <= width < 218px){
+  .dlh .condition-bar:has([data-limit="5"]) span:nth-child(n+6){display:none}
+  .dlh .condition-bar strong[data-limit="5"]{display:flex}
+}
+@container(144px <= width < 178px){
+  .dlh .condition-bar:has([data-limit="4"]) span:nth-child(n+5){display:none}
+  .dlh .condition-bar strong[data-limit="4"]{display:flex}
+}
+@container(112px <= width < 144px){
+  .dlh .condition-bar:has([data-limit="3"]) span:nth-child(n+4){display:none}
+  .dlh .condition-bar strong[data-limit="3"]{display:flex}
+}
+@container(84px <= width < 112px){
+  .dlh .condition-bar:has([data-limit="2"]) span:nth-child(n+3){display:none}
+  .dlh .condition-bar strong[data-limit="2"]{display:flex}
+}
+@container(width < 84px){
+  .dlh .condition-bar:has([data-limit="1"]) span:nth-child(n+2){display:none}
+  .dlh .condition-bar strong[data-limit="1"]{display:flex}
+}
+#sheet[data-kind=conditions]{width:586px}
+#sheet[data-kind=conditions] .dialog-top h2{display:flex;gap:.8em;align-items:center;white-space:nowrap;min-width:0}
+#sheet[data-kind=conditions] .dialog-top h2 span{
+  overflow:hidden;text-overflow:ellipsis;color:var(--sand);letter-spacing:.03em;font:600 15px Oracle,SGH;-webkit-text-stroke:0
+}
+#sheet[data-kind=conditions] .dialog-top button{flex:none}
+#sheet[data-kind=conditions] .dialog-body{padding-block:21px}
+.condition-layout{
+  display:grid;grid-template-columns:27% 1fr;grid-template-rows:auto auto;
+  grid-template-areas:"art state" "art marks";gap:18px 21px
+}
+.state-preview{
+  grid-area:art;position:relative;container-type:size;isolation:isolate;--frame:#648e81;--portrait-center:42%;
+  filter:drop-shadow(0 6px 6px #0007)
+}
+.state-preview[data-side="1"]{--frame:#b46250}
+.state-preview .paper{color:var(--frame)}
+.state-preview .condition-bar{bottom:9%;font-size:12px}
+.state-preview .condition-bar:empty,.preview-seal:empty{display:none}
+.dlh .state-preview .preview-seal{bottom:44%;font-size:clamp(12px,min(14cqw,6.6cqh),20px)}
+.state-control{grid-area:state}
+.mark-control{grid-area:marks}
+.condition-layout h3,.condition-rule h3{
+  display:flex;gap:.7em;align-items:center;font-size:14px;letter-spacing:.09em;color:var(--sand);
+  margin:0 0 10px;line-height:1.3
+}
+.condition-layout h3:after,.condition-rule h3:after{
+  content:'';height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.45
+}
+#sheet :is(.combat-options,.condition-options,.recovery){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#sheet .condition-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+#sheet :is(.combat-options,.recovery) button{
+  position:relative;padding:.68em 0;gap:.46em;min-width:0;border:1px solid var(--rule);
+  background:rgb(var(--patron-night-rgb)/.52);font-size:15px;--edge:8px;
+  clip-path:polygon(0 0,calc(100% - var(--edge)) 0,100% var(--edge),100% 100%,0 100%)
+}
+#sheet :is(.combat-options,.recovery) button:before{
+  content:'';position:absolute;right:-3px;top:2px;width:13px;height:1px;background:var(--rule);rotate:45deg
+}
+#sheet :is(.combat-options,.recovery) button:hover:enabled{border-color:var(--mark,var(--sand))}
+#sheet :is(.combat-options,.recovery) button[aria-pressed=true]{
+  color:var(--ink);background:var(--mark);border-color:var(--mark);filter:none;
+  box-shadow:inset 0 0 0 2px var(--well)
+}
+#sheet :is(.combat-options,.recovery) button[aria-pressed=true]>.glyph{color:var(--ink)}
+#sheet .condition-options button{min-width:0;font-size:14px;line-height:1}
+#sheet .condition-options .effect-shield{
+  width:min(100%,4.16em);height:4.94em;gap:.3em;padding-bottom:.53em;filter:drop-shadow(0 2px 1px #050302db)
+}
+#sheet .condition-options .effect-shield>:first-child{width:1.92em;height:1.92em}
+#sheet .condition-options .effect-shield b{font-size:1em;letter-spacing:.04em}
+#sheet .condition-options .effect-shield b+.glyph{
+  position:absolute;right:6%;top:6%;width:.8em;height:.8em
+}
+#sheet .condition-options [aria-pressed=false] .effect-shield{
+  --dye:color-mix(in srgb,var(--mark) 55%,var(--well));color:var(--mark)
+}
+#sheet .condition-options [aria-pressed=false] .effect-shield:after{
+  inset:3% 3% 4%;background:linear-gradient(111deg,#fff5d409 51%,#0001 51%),color-mix(in srgb,var(--mark) 9%,var(--well))
+}
+#sheet .condition-options [aria-pressed=false] b{color:var(--ivory);font-weight:700}
+#sheet .condition-options [aria-pressed=false] b+.glyph{display:none}
+#sheet .condition-options button:is(:hover,:focus-visible) .effect-shield{translate:0 -2px;--dye:var(--mark)}
+#sheet .condition-options .clear-marks{
+  flex-direction:column;color:var(--sand);font-size:12px;gap:.6em;border:1px dashed var(--rule);margin:3px
+}
+#sheet .condition-options .clear-marks:hover:enabled{border-color:var(--sand)}
+#sheet .condition-options .clear-marks .glyph{width:1.5em;height:1.5em}
+#sheet .recovery{grid-template-columns:1fr 1fr;margin-top:7px}
+#sheet .recovery button{--mark:var(--patron-bright);padding-block:.48em;color:var(--mark);font-size:13px}
+#sheet[data-kind=conditions]:has(.condition-layout){margin-block:clamp(4dvh,50dvh - 278px,28dvh) auto}
+#sheet .condition-preview{margin-top:20px}
+#sheet .condition-preview:not(:has(.reading)),#sheet .condition-preview .condition-rule:not(.reading){display:none}
+#sheet .condition-rule h3{font-size:16px;gap:.48em;color:var(--mark)}
+#sheet .condition-rule p{margin:0;font-size:14px;line-height:1.78;text-align:justify;font-weight:500}
+#sheet .condition-rule em{font-style:normal;color:var(--mark);font-weight:700}
+#sheet .dialog-body>.condition-rule+.condition-rule{margin-top:18px}
+@media(max-width:560px){
+  #sheet[data-kind=conditions] .dialog-body{padding:15px}
+  .condition-layout{grid-template-columns:22% 1fr;grid-template-areas:"art state" "marks marks";gap:14px 12px}
+  .state-preview{min-height:90px}
+  .state-preview .condition-bar{display:none}
+  #sheet .state-preview .preview-seal{bottom:18%;font-size:12px;gap:5px}
+  #sheet .state-preview .combat-symbol{width:2.2em;height:2.2em}
+  #sheet .state-preview .combat-symbol .glyph{width:1.68em;height:1.68em}
+  .state-control{align-self:center}
+  #sheet :is(.condition-options,.combat-options,.recovery){gap:5px}
+  #sheet .condition-layout .combat-options button{flex-direction:column;gap:.3em;font-size:14px}
+  #sheet .condition-options button{font-size:13px}
+  #sheet .condition-options .clear-marks{font-size:11px}
+  #sheet .recovery button{font-size:12px;gap:.26em}
+  #sheet .condition-preview{margin-top:15px}
+}
+@media(max-width:410px){
+  #sheet .recovery .glyph{display:none}
+  #sheet .state-preview b:before,#sheet .state-preview b:after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dlh .effect-shield{transition:translate .15s,rotate .15s,filter .15s}
+  #sheet .condition-layout button[aria-pressed=true]>:is(.effect-shield,.glyph){animation:seal-mark .21s ease-out}
+  @keyframes seal-mark{from{scale:1.24;rotate:-7deg;opacity:.62}}
 }
 
 #sheet[data-kind=roster]{
@@ -2760,8 +3211,6 @@ input[type='range']::-moz-range-thumb {
 .room-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 2px 5px var(--well)}
 .room-kicker{display:flex;gap:8px;align-items:center;color:var(--ochre);font-size:13px;letter-spacing:.12em;margin-bottom:8px}
 .room-kicker i{width:4px;height:4px;transform:rotate(45deg);background:var(--brass);margin-inline:2px}
-.room-sky{position:absolute;right:0;bottom:-1px;width:302px;z-index:-1;color:var(--ochre);pointer-events:none;
-  mask-image:linear-gradient(90deg,transparent,#000 47%);opacity:.85}
 #sheet[data-kind=room] .dialog-body{padding:22px var(--gutter);display:flex;flex-direction:column;gap:20px}
 #sheet[data-kind=room] .dialog-body>*{flex:none;margin:0;min-width:0}
 #sheet[data-kind=room] .actions{padding-inline:var(--gutter);gap:1.2em}
@@ -2848,7 +3297,6 @@ input[type='range']::-moz-range-thumb {
   #sheet[data-kind=room]{--gutter:18px}
   #sheet[data-kind=room] .dialog-top{min-height:86px;padding-block:13px}
   #sheet[data-kind=room] .dialog-top h2{font-size:22px}
-  .room-sky{width:228px;right:-8px}
   .room-kicker{font-size:12px}
   #sheet[data-kind=room] .dialog-body{padding-block:18px;gap:16px}
   #sheet[data-kind=room] .actions{gap:12px}
@@ -2876,14 +3324,16 @@ input[type='range']::-moz-range-thumb {
   #sheet[data-kind=room] .dialog-top h2{font-size:18px}
   #sheet[data-kind=room] .actions{padding-block:6px}
   #sheet[data-kind=room] .dialog-body{padding-block:12px;gap:12px}
-  .room-sky{width:186px;right:8px}
 }
-#desk.guest :is(#roster,#battle,#workshop,.add,.item .steps,.time-switch,.clear-clock,.portrait-hit,.actor-name .glyph,[data-do=manage],#patron button .glyph:last-child),
-#desk.guest.no-view>:is(.wing,#hand,#heat,#scene,#back,#forward,#environment){display:none}
+#desk.guest .portrait-hit,
+#desk.guest :is(#roster,#battle,#workshop,.add,.item .steps,.time-switch,.clear-clock,.actor-name .glyph,[data-do=manage],#patron button .glyph:last-child),
+#desk.guest.no-view>:is(.wing,#hand,#heat,#scene,#rangeAxis,#back,#forward,#environment){display:none}
 #desk.guest :is(.actor-name,.stat-title,.wing button,#heat button,#patron button),
 #desk.guest .actor:not(.mine) .stats,#desk.spectator .mine .stats{pointer-events:none;cursor:default}
 #desk.guest .actor:not(.mine) .adjust-tools,#desk.spectator .mine .adjust-tools{display:none}
-#desk.spectator [data-do=use]{pointer-events:none;opacity:.32}
+#desk.guest .mine[data-combat] .stats,#desk.guest [data-do=use]:disabled{pointer-events:none}
+#desk.guest [data-do=use]:disabled{opacity:.32}
+#desk.guest.combat:not(.spectator) .mine .portrait-hit{display:flex}
 #desk.guest .enemy .stats{grid-template-columns:minmax(0,1fr);padding:0 7%;bottom:8%}
 .enemy-health{color:#ff7869;font-size:clamp(14px,14cqw,27px);text-shadow:0 2px 3px #080506}
 .enemy-health span{display:flex;justify-content:center;align-items:center;gap:.18em}
@@ -2891,7 +3341,483 @@ input[type='range']::-moz-range-thumb {
 .enemy-health small{color:#f7dfc5;font:600 .68em Oracle;align-self:end}
 .enemy-health i{display:block;height:clamp(4px,3.5cqw,7px);margin:.3em auto 0;background:linear-gradient(90deg,currentColor var(--hp),#51302d var(--hp));transform:skew(-18deg)}
 .enemy-health[aria-valuenow="0"]{color:#bd998b}
-#desk.guest .mine .ribbon{color:var(--ivory)}
+#desk.guest .mine .ribbon:not(.range-flag){color:var(--ivory)}
+
+/* 工坊的纸边与印刷色。 */
+:is(#sheet,#diceDialog){--strip:url(./art/workshop/strip.webp);--sky-ink:#884418}
+:root[data-patron=archmother] :is(#sheet,#diceDialog){--sky-ink:#145373}
+.print-sky{
+  position:absolute;inset:0;z-index:-1;display:block;overflow:hidden;pointer-events:none;
+  background:var(--sky-ink);color:var(--patron-gold)
+}
+.print-sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:41% 40%;mix-blend-mode:luminosity;opacity:.86}
+.print-sky:after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(118deg,transparent 26%,#fff0d10d 26% 43%,transparent 43% 67%,#fff0d112 67% 74%,transparent 74%),
+    radial-gradient(ellipse at 63% 36%,transparent,rgb(var(--patron-night-rgb)/.72) 81%,var(--patron-night))
+}
+.print-sky svg{position:absolute;width:132%;left:53%;top:46%;translate:-50% -50%;rotate:-15deg;opacity:.46}
+
+#sheet:is([data-kind=room],[data-kind=relation],[data-kind=relations],[data-kind=clock],[data-kind=clocks]){
+  background:linear-gradient(158deg,var(--patron-surface),var(--sheet) 50%,var(--ink));
+  border:0;box-shadow:0 17px 70px #000b,0 0 0 1px var(--rule);
+  .dialog-top{isolation:isolate;position:relative;overflow:hidden;padding:18px 24px;min-height:88px;border:0}
+  .dialog-top:after{display:none}
+  .dialog-top h2{color:var(--ivory);font-size:26px;rotate:-2deg;text-shadow:1px 3px var(--patron-ink)}
+  .dialog-top button{background:rgb(var(--patron-night-rgb)/.62);color:var(--patron-light);width:32px;height:32px;mask:var(--strip) center/100% 100%}
+  .print-sky img{width:81%;left:auto;object-position:40% 19%}
+  .print-sky svg{width:62%;top:63%;left:71%}
+  .print-sky:after{background:linear-gradient(103deg,var(--patron-night) 15%,rgb(var(--patron-night-rgb)/.66) 44%,transparent 82%),linear-gradient(transparent 62%,rgb(var(--patron-night-rgb)/.61))}
+  .dialog-body{padding-block:20px}
+  .dialog-body :is(input[type=text],input[type=url],select,input[type=number]){border-radius:0}
+  .actions{background:none;border-color:var(--rule);padding-block:15px}
+  .actions .primary,.seat-row [data-approve]{
+    mask:var(--strip) center/100% 100% no-repeat;clip-path:none;
+    background:var(--patron-gold) var(--grain) center/110% 120%;background-blend-mode:multiply
+  }
+  .record{border:0;border-left:3px solid var(--patron-gold);background:var(--patron-dust)}
+  .rec-badge,.record-tools button:not(.discard),.record-head>[data-do=badge]{background:var(--patron-tint);border:none;color:var(--patron-gold)}
+  .relation-preview button{mask:var(--strip) center/100% 100%;min-height:39px}
+  .relation-preview button[aria-pressed=true]{background:var(--tint,var(--ochre)) var(--grain) center/120% 120%;background-blend-mode:multiply}
+}
+#sheet[data-kind=room]{
+  width:494px;
+  .dialog-top{min-height:117px;padding-inline:var(--gutter)}
+  .dialog-top h2{rotate:0;max-width:83%}
+  .room-title{font-size:32px;rotate:-2deg;transform-origin:left center;text-shadow:1px 3px var(--patron-ink);padding:0 0 .1em}
+  .room-kicker{margin:0 0 8px;letter-spacing:.08em}
+  .room-modes{border:0;gap:5px}
+  .room-modes button{border:0;background:var(--patron-dust);mask:var(--strip) center/100% 100% no-repeat;color:var(--sand);font-size:16px}
+  .room-modes button[aria-pressed=true]{
+    background:var(--ochre) var(--grain) center/106% 118%;background-blend-mode:multiply;color:var(--ink)
+  }
+  .room-modes button:hover{filter:brightness(1.14)}
+  .room-card-preview:not(:empty),.seat-row{background:var(--patron-dust);padding:9px 11px;border:0}
+  .seat-row .seat-dot{margin-right:7px}
+  .room-code{box-shadow:0 5px 14px #0007;rotate:1.2deg}
+  .room-code[aria-expanded=true]{rotate:0deg}
+  .room-invite [data-do=copy-room]{mask:var(--strip) center/100% 100%;background:var(--patron-tint);color:var(--ochre);border:0}
+}
+@media(max-width:520px),(max-height:580px){
+  #sheet:is([data-kind=room],[data-kind=relation],[data-kind=relations],[data-kind=clock],[data-kind=clocks]){
+    .dialog-top{min-height:72px;padding:12px 16px}
+    .dialog-top h2{font-size:22px}
+    .room-title{font-size:24px}
+    .room-kicker{margin-bottom:4px}
+    .dialog-body{padding-block:14px}
+    .actions{padding-block:10px}
+    .seat-row{padding:6px}
+  }
+}
+
+#options [data-do=toggle-dice]{color:var(--ochre)}
+#options [data-do=toggle-dice] i{
+  width:2.1em;height:1.1em;margin-left:auto;position:relative;border:1px solid var(--rule);border-radius:1em;background:var(--ink)
+}
+#options [data-do=toggle-dice] i:after{
+  content:'';position:absolute;inset:2px auto 2px 2px;aspect-ratio:1;border-radius:50%;background:var(--sand);transition:translate .18s
+}
+#options [data-do=toggle-dice][aria-checked=true] i{background:var(--ochre)}
+#options [data-do=toggle-dice][aria-checked=true] i:after{translate:1em 0;background:var(--ink)}
+#desk:has(#diceDock:not([hidden])){--heat-size:clamp(13px,min(1.27vw,2.1vh),24px)}
+#desk:has(#diceDock:not([hidden])) #heat{font-size:var(--heat-size)}
+#diceDock{display:contents}
+#fearTrack{
+  color:#ff9180;position:absolute;left:50%;translate:-50% 0;z-index:3;display:grid;align-items:center;
+  grid-template-columns:1.65em auto 1.65em;justify-items:center;
+  font-size:var(--heat-size);filter:drop-shadow(0 2px 3px #080105)
+}
+.fear-head,.fear-gems{display:flex;align-items:center}
+.fear-head{grid-column:1/-1;width:98%;gap:.46em;white-space:nowrap;color:#ffb29c}
+.fear-head .filigree{color:#ff8066}
+.fear-head .filigree:last-child{transform:scaleX(-1)}
+.fear-head>.glyph{font-size:1.13em;color:#ff735b}
+.fear-head b{font-size:1.03em;letter-spacing:.08em;color:var(--ivory)}
+.fear-head strong{font-size:1.45em;color:#ff9983;text-align:center}
+#fearTrack button{height:1.76em;width:1.7em;min-width:23px}
+#fearTrack button .glyph{width:.94em}
+.fear-gems{grid-column:2}
+#fearTrack .fear-gems>*{width:.84em;min-width:0;position:relative;display:block;height:1.76em}
+.fear-gems>*:before{
+  content:'';position:absolute;inset:0;margin:auto;width:74%;height:1em;background:#875852;
+  clip-path:polygon(28% 8%,100% 0,76% 97%,0 100%);transition:background-color .18s,scale .2s
+}
+.fear-gems>.lit:before{background:linear-gradient(163deg,#ff9276,#f34538 60%,#c62828)}
+.fear-gems>.lit{filter:drop-shadow(0 0 .28em #fb371a72)}
+.fear-gems>button:hover:before{scale:1 1.3;background:#ffdbc3}
+.fear-gems>:nth-child(7){margin-left:.25em}
+#rollDice{
+  color:var(--patron-gold);isolation:isolate;position:absolute;z-index:5;right:3.1%;bottom:13.4%;
+  font-size:clamp(14px,min(1.2vw,2vh),21px);min-height:2.94em;padding:0 1.15em;gap:.65em;letter-spacing:.1em
+}
+#rollDice:before,#rollDice:after{
+  content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(.65em 0,100% 0,100% calc(100% - .65em),calc(100% - .65em) 100%,0 100%,0 .65em);
+  background:currentColor
+}
+#rollDice:after{inset:1px;background:linear-gradient(135deg,var(--patron-surface),var(--patron-night))}
+#rollDice .glyph{font-size:1.42em;transition:rotate .3s}
+#rollDice:hover .glyph{rotate:30deg}
+#rollDice:hover{color:var(--patron-bright)}
+#desk.no-view #diceDock{display:none}
+@media(min-width:801px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) #heat{top:2.2%}
+  #fearTrack{
+    top:calc(2.2% + 3.47 * var(--heat-size));font-size:max(13px,calc(.88 * var(--heat-size)));
+    transform:translateY(var(--sink,0px)) rotate(var(--roll,0deg));transition:transform .27s cubic-bezier(.22,.76,.33,1)
+  }
+}
+@media(min-width:801px) and (max-width:980px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) #battle b,
+  #desk:has(#diceDock:not([hidden])) .logotype img+img{display:none}
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.08em}
+  #desk:has(#diceDock:not([hidden])) #battle{padding-inline:.55em}
+  #fearTrack .fear-gems>*{width:.72em}
+}
+@media(min-width:1121px) and (max-width:1230px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.55em}
+}
+@media(min-width:1231px) and (aspect-ratio>1/1){
+  #desk:has(#diceDock:not([hidden])) .toolbar{gap:.84em}
+  #desk:has(#diceDock:not([hidden])) #roomBadge{margin-left:.45em;padding-inline:.75em}
+}
+@media(min-width:801px) and (max-height:570px) and (aspect-ratio>1/1){
+  #rollDice{bottom:11.6%;font-size:12px}
+  #desk:has(#diceDock:not([hidden])) .ledger{max-height:48vh}
+  #desk:has(#diceDock:not([hidden])) #heat{top:1%;display:flex;align-items:center;gap:.6em}
+  #desk:has(#diceDock:not([hidden])) .heat-caption .filigree{display:none}
+  #fearTrack{top:calc(1% + 1.83em)}
+  #fearTrack button,#fearTrack .fear-gems>*{height:1.54em}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+  #desk:has(#diceDock:not([hidden])){--heat-size:14px}
+  #rollDice{position:absolute;right:4vw;top:75px;width:52px;height:47px;font-size:14px;z-index:3;padding:0}
+  #rollDice .glyph{font-size:1.66em}
+  #rollDice b{display:none}
+  #fearTrack{top:130px;grid-template-columns:32px auto 32px}
+  .fear-head{gap:.38em;width:calc(100% - 22px)}
+  #fearTrack button{width:32px;height:32px}
+  #fearTrack .fear-gems>*{width:min(4vw,17px);height:32px}
+  .fear-gems>*:before{height:1.14em}
+  #desk:has(#diceDock:not([hidden])) #heat{margin-bottom:68px}
+  #desk:has(#diceDock:not([hidden])) :is(#back,#forward){margin-top:48px}
+}
+
+#diceDialog {
+  --ivory:var(--patron-light);--sand:var(--patron-paper);--ochre:var(--patron-gold);--rule:var(--patron-rule);
+  --accent:var(--ochre);--hope:#ffd174;--fear:#ff9386;--pad:28px;
+  inset:0;background:none;border:0;padding:0;margin:auto;max-width:none;max-height:none;
+  font-size:16px;color:var(--ivory);outline:0;overflow:visible;scrollbar-color:var(--patron-trim) transparent
+}
+#diceDialog::backdrop{background:rgb(5 5 9/.72);backdrop-filter:blur(5px) saturate(.68)}
+#diceDialog[data-phase=rolling]{width:100%;height:100%}
+#diceDialog[data-phase=rolling]::backdrop{background:rgb(5 5 8/.57);backdrop-filter:blur(2px)}
+.dice-table{width:100%;height:100%;display:block}
+.dice-panel{
+  display:grid;grid-template-columns:46% 54%;grid-template-rows:minmax(0,1fr);width:min(832px,94vw);max-height:94dvh;overflow:auto;
+  overscroll-behavior:contain;background:linear-gradient(150deg,var(--patron-plate),var(--patron-shade) 70%,var(--patron-night));
+  box-shadow:0 0 0 1px var(--rule),0 18px 72px #000c
+}
+.dice-heading{
+  position:relative;isolation:isolate;min-width:0;overflow:hidden;text-align:center;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;min-height:min(465px,90dvh);padding:32px 20px
+}
+.dice-heading .print-sky:before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(transparent 38%,rgb(var(--patron-night-rgb)/.9)),radial-gradient(ellipse at 50% 4%,#140f0991,transparent 61%)
+}
+.dice-heading .print-sky svg{width:155%;top:42%;left:50%}
+.dice-heading canvas{display:block;width:100%;height:clamp(105px,21vh,204px);position:relative}
+.setup-heading h2,.result-who{
+  margin:0;rotate:-3deg;text-shadow:1px 3px var(--patron-ink),0 3px 18px #000b;font-size:41px;letter-spacing:.04em
+}
+.setup-heading h2{margin-bottom:15px}
+.dice-identity{
+  width:max-content;max-width:84%;margin-top:28px;color:var(--patron-ink);
+  background:var(--ochre) var(--grain) center/114% 132%;background-blend-mode:multiply;mask:var(--strip) center/100% 100%
+}
+.dice-identity b,.result-who b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dice-identity b{padding:10px 32px}
+#diceDialog select{
+  max-width:100%;min-width:0;font:inherit;padding:8px 34px 8px 14px;border:0;appearance:none;
+  border-radius:0;color:inherit;text-overflow:ellipsis;background-color:transparent;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 17px center,right 12px center;background-size:5px 5px;background-repeat:no-repeat
+}
+#diceDialog .dice-identity select{field-sizing:content;min-width:min(158px,100%);padding:11px 40px 11px 28px}
+#diceDialog option{background:var(--patron-night);color:var(--ivory)}
+.pool-key,.pool-key span,.exp-title,.exp-title .hope,.roll-top,.roll-subhead,.result-who{display:flex;align-items:center}
+.pool-key{justify-content:center;gap:1.25em;font-size:15px;margin-top:10px;color:var(--sand)}
+.pool-key span,.exp-title .hope{gap:.36em}
+#diceDialog .hope,.dice-choice:has([value=hope]),#diceDialog [data-force=hope]{--accent:var(--hope)}
+#diceDialog .fear,.dice-choice:has([value=fear]),#diceDialog [data-force=fear]{--accent:var(--fear)}
+#diceDialog :is(.hope,.fear){color:var(--accent)}
+.dice-controls{
+  display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding-bottom:var(--pad);
+  isolation:isolate;position:relative;background:linear-gradient(117deg,var(--patron-dust),transparent 45%),
+    radial-gradient(ellipse at 75% -70%,var(--patron-lit),transparent 63%),var(--patron-shade)
+}
+.dice-controls:before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.26;mix-blend-mode:soft-light;
+  background:var(--grain) center/120% 110%
+}
+.dice-body{padding:var(--pad) var(--pad) 9px;margin-bottom:9px;overflow:auto;scrollbar-width:thin}
+.roll-top{justify-content:space-between;gap:12px;margin-bottom:21px}
+.roll-top>b,.roll-subhead b{rotate:-2deg;letter-spacing:.045em;color:var(--ivory);text-shadow:1px 2px var(--patron-night)}
+.roll-top>b{font-size:26px}
+.roll-top:after,.roll-subhead .filigree,.exp-title .filigree{
+  content:'';height:7px;flex:1;color:var(--ochre);opacity:.69;
+  background:linear-gradient(90deg,transparent,currentColor 90%);
+  clip-path:polygon(0 3px,calc(100% - 7px) 3px,calc(100% - 3.5px) 0,100% 50%,calc(100% - 3.5px) 100%,calc(100% - 7px) 4px,0 4px)
+}
+#diceDialog .filigree:before,#diceDialog .filigree:after{content:none}
+#diceDialog .roll-top button{order:1;color:var(--ochre);height:34px;min-width:34px;font-size:14px}
+#diceDialog .roll-top button:hover{color:var(--ivory)}
+#diceDialog [data-do=swap] .glyph{transition:rotate .3s}
+#diceDialog [data-do=swap]:hover .glyph{rotate:180deg}
+#diceDialog .dice-close{color:var(--sand);font-size:17px}
+.roll-counter,.roll-counter>div{display:flex;justify-content:space-between;align-items:center}
+.roll-counter label{font:900 17px SGH,Oracle;color:var(--sand);letter-spacing:.045em}
+.roll-counter>div{background:var(--patron-night);gap:3px;clip-path:var(--cut)}
+#diceDialog input[type=number]{
+  width:65px;text-align:center;appearance:textfield;background:none;color:var(--ivory);border:0;font:700 22px Pulp,Oracle;
+  padding:2px;height:36px
+}
+#diceDialog input::-webkit-inner-spin-button,#diceDialog input::-webkit-outer-spin-button{appearance:none}
+#diceDialog input:focus-visible,#diceDialog select:focus-visible{outline:1px solid var(--ochre)}
+#diceDialog .roll-counter button{
+  width:41px;height:41px;color:var(--ochre);font-size:15px;background:var(--patron-tint);
+  mask:var(--strip) center/100% 100%
+}
+#diceDialog .roll-counter button:hover:enabled{background:var(--ochre);color:var(--patron-ink)}
+.roll-edges,.roll-exp,.roll-traits,.roll-buttons{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dice-choice{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:.54em;cursor:pointer;min-height:44px;padding:7px 11px;
+  color:var(--sand);font-size:15px;transition:color .15s
+}
+.dice-choice:before{
+  content:'';position:absolute;inset:0;z-index:-1;background:var(--patron-dust);mask:var(--strip) center/100% 100%;
+  transition:background-color .18s,filter .16s
+}
+.dice-choice input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:inherit;z-index:1}
+.dice-choice span{overflow-wrap:anywhere}
+.dice-choice i{
+  width:13px;height:13px;rotate:45deg;border:1px solid currentColor;display:grid;place-items:center;flex:none;
+  color:var(--patron-dim);margin-inline:2px 3px
+}
+.dice-choice i .glyph{width:12px;height:12px;visibility:hidden;rotate:-45deg}
+.dice-choice strong{margin-left:auto;font-size:1.08em}
+.dice-choice:has(:checked){color:var(--accent)}
+.dice-choice:has(:checked):before{background-color:color-mix(in srgb,var(--accent) 16%,transparent)}
+.dice-choice:has(:checked) i{background:var(--accent);border-color:var(--accent)}
+.dice-choice:has(:checked) i .glyph{visibility:visible;color:var(--patron-night)}
+.dice-choice:has(:focus-visible){outline:1px dashed var(--ochre);outline-offset:2px}
+.dice-choice:has(:disabled){opacity:.47;cursor:default}
+.dice-choice:has([name=advantage]){--accent:#95e5c7}
+.dice-choice:has([name=disadvantage]){--accent:#ff997f}
+.dice-choice:hover:has(:enabled):before{filter:brightness(1.2);background-color:color-mix(in srgb,var(--accent) 23%,transparent)}
+.roll-edges{margin:20px 0 7px;gap:12px}
+.roll-edges .dice-choice{
+  display:grid;grid-template-columns:1.65em 1fr auto;gap:3px 12px;min-height:81px;padding:11px 17px;
+  color:var(--accent);transition:translate .18s
+}
+.roll-edges .dice-choice:before{
+  background:linear-gradient(108deg,color-mix(in srgb,var(--accent) 22%,var(--patron-night)),var(--patron-surface)),
+    var(--grain) center/110% 150%;background-blend-mode:multiply
+}
+.roll-edges .dice-choice:has(:checked){color:#231910}
+.roll-edges .dice-choice:has(:checked):before{background:var(--accent) var(--grain) center/105% 130%}
+.roll-edges .dice-choice:hover{translate:0 -2px}
+.roll-edges .dice-choice>.glyph{grid-row:1/3;width:100%;height:auto;filter:drop-shadow(0 .45em currentColor);margin-top:-.45em}
+.roll-edges .dice-choice span{grid-column:2;font:900 19px SGH;letter-spacing:.11em;-webkit-text-stroke:.03em}
+.roll-edges .dice-choice strong{grid-area:2/2;margin:0;font-size:15px}
+.roll-edges .dice-choice i{grid-area:1/3/3/4;color:currentColor}
+.roll-edges .dice-choice:has(:checked) i{background:var(--patron-night);border-color:var(--patron-night)}
+.roll-edges .dice-choice:has(:checked) i .glyph{color:var(--accent)}
+.roll-modifiers:not(:empty){font-size:14px;color:var(--sand);margin-bottom:17px}
+.roll-traits,.roll-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.roll-traits .dice-choice{min-height:37px;justify-content:center;padding-inline:4px}
+.roll-traits i{display:none}
+.roll-traits strong{margin:0}
+.exp-title{gap:10px;margin:16px 0 9px;font-size:13px}
+.exp-title b{font-size:16px;color:var(--ivory)}
+.exp-title .filigree{opacity:.4}
+.roll-exp .dice-choice{min-height:39px;font-size:14px}
+.roll-effect{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;margin-top:9px}
+.roll-effect input[type=checkbox]{accent-color:var(--ochre);width:16px;height:16px;cursor:pointer}
+#diceDialog .roll-effect input:not([type=checkbox]){border:1px solid var(--rule);background:var(--patron-night);border-radius:0;font-size:16px}
+#diceDialog .roll-effect button{width:30px;height:36px;color:var(--sand)}
+#diceDialog [data-do=effect]{min-height:40px;color:var(--ochre);font-size:15px;gap:.6em}
+#diceDialog [data-do=effect]:hover{color:var(--ivory)}
+#diceDialog [data-do=effect] .glyph{width:1em}
+#diceDialog .roll-submit{
+  margin-inline:var(--pad);gap:1.1em;min-height:52px;color:var(--patron-ink);font-size:19px;letter-spacing:.09em;
+  mask:var(--strip) center/100% 100%;background:var(--ochre) var(--grain) center/107% 120%;background-blend-mode:multiply
+}
+#diceDialog .roll-submit:hover:enabled{color:var(--patron-ink);background-color:var(--patron-bright)}
+.roll-submit span{font-size:15px;letter-spacing:.025em;padding-left:1em;border-left:1px solid #0005}
+#diceDialog .dice-error:not(:empty){margin-top:14px;color:#ffac91;font-size:14px}
+#diceDialog[data-outcome=fear]{--stamp:#9c2722}
+#diceDialog[data-outcome=hope]{--stamp:#8c5005}
+#diceDialog[data-outcome=critical]{--stamp:#a23015}
+.result-who{gap:.5em;max-width:100%;font-size:21px;margin-bottom:10px}
+.result-who>.glyph{color:var(--ochre)}
+.roll-ticket{
+  width:100%;padding:17px 14px 20px;rotate:-1.7deg;margin:15px 0 0;clip-path:var(--cut);color:#361e13;
+  background:linear-gradient(#ffe6c257,#f6e6c759),#fae3bd var(--grain) center/104% 111%;background-blend-mode:normal,multiply
+}
+.roll-ticket h2{display:flex;align-items:center;justify-content:center;font-size:26px;letter-spacing:.02em;gap:.56em;margin:0}
+.roll-ticket h2 strong{font-size:3em;letter-spacing:-.04em;-webkit-text-stroke:0}
+.roll-ticket h2 span{color:var(--stamp,var(--patron-ink));white-space:nowrap}
+#diceDialog.long-total h2 strong{font-size:1.79em}
+.crit-note{display:none;color:#873618;font-size:13px;letter-spacing:.07em}
+#diceDialog[data-outcome=critical] .crit-note{display:block}
+.roll-math{
+  display:flex;justify-content:space-evenly;font-size:13px;line-height:1.2;
+  margin-top:12px;padding-top:11px;border-top:1px solid #5c2e1e61;--hope:#804707;--fear:#a22d24
+}
+.roll-math span{flex:1;min-width:max-content}
+.roll-math span+span{border-left:1px solid #5c2e1e44}
+.roll-math strong{display:block;font-size:1.73em;margin-top:4px}
+.roll-buttons{gap:7px}
+#diceDialog .roll-buttons button{min-height:42px;font-size:15px;font-weight:700}
+#diceDialog .roll-buttons .glyph{width:1.04em;height:1.04em}
+.overrides{margin-bottom:17px;border-bottom:1px solid var(--rule)}
+#diceDialog .overrides button{position:relative;color:var(--sand);padding-bottom:7px;transition:color .18s}
+#diceDialog .overrides button:after{
+  content:'';position:absolute;inset:auto 0 -2px;height:4px;scale:0 1;transition:scale .21s ease-out;
+  background:var(--accent);clip-path:polygon(1% 10%,100% 20%,97% 93%,0 78%)
+}
+#diceDialog .overrides button .glyph{color:var(--accent)}
+#diceDialog .overrides button[aria-pressed=true],#diceDialog .overrides button:hover{color:var(--accent)}
+#diceDialog .overrides button[aria-pressed=true]:after{scale:1}
+.roll-subhead{margin:23px 0 14px;gap:14px;color:var(--ivory);font-size:21px}
+.roll-targets{display:flex;gap:7px}
+.roll-targets label{flex:1;min-height:45px;padding-inline:12px;gap:6px;font-size:15px}
+.roll-targets label strong{font-size:.94em;opacity:.85}
+.roll-targets label:has(:checked):before{background:linear-gradient(99deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent) 9%,transparent))}
+.roll-config,.roll-config .roll-counter{display:flex;flex:1;gap:.8em;align-items:center}
+.roll-config{margin:13px 0;gap:14px}
+#diceDialog .roll-config select{
+  height:41px;width:35%;font-size:15px;color:var(--sand);border-bottom:1px solid var(--rule);background-color:var(--patron-dust)
+}
+#diceDialog .roll-config select:disabled{opacity:.53;cursor:default}
+#diceDialog .rerolls button{
+  color:var(--ochre);background:color-mix(in srgb,var(--ochre) 18%,var(--patron-shade)) var(--grain) center/110% 120%;
+  background-blend-mode:multiply;mask:var(--strip) center/100% 100%;min-height:45px
+}
+#diceDialog .rerolls button:hover:enabled{background-color:var(--ochre);color:var(--patron-ink)}
+.roll-comparison:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px;margin-top:13px}
+#diceDialog .roll-comparison button{display:grid;gap:4px;color:var(--sand);background:var(--patron-dust);padding:6px 2px;border-bottom:2px solid transparent}
+#diceDialog .roll-comparison button[aria-pressed=true]{background:var(--patron-tint);border-bottom-color:var(--ochre)}
+.roll-comparison small{display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px}
+.roll-comparison strong{font-size:16px;color:var(--ivory)}
+.roll-comparison b{display:flex;gap:7px;justify-content:center;font:700 17px Pulp,Oracle;-webkit-text-stroke:0}
+.roll-impact:has(.roll-changes:not(:empty)){
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 18px;
+  margin-top:17px;padding-top:16px;border-top:1px solid var(--rule);font-size:15px
+}
+.roll-changes,.clear-stress{display:flex;align-items:center;gap:.43em}
+.roll-changes{color:var(--hope)}
+#diceDialog[data-outcome=fear] .roll-changes{color:var(--fear)}
+.clear-stress{cursor:pointer;font-size:14px;color:var(--sand)}
+.clear-stress input,.roll-effect input[type=checkbox]{
+  appearance:none;display:grid;place-items:center;margin:0;width:15px;height:15px;border:1px solid var(--ochre);cursor:pointer
+}
+.clear-stress input:checked,.roll-effect input[type=checkbox]:checked{background:var(--ochre)}
+.clear-stress input:checked:before,.roll-effect input[type=checkbox]:checked:before{
+  content:'';width:11px;height:9px;clip-path:polygon(0 46%,17% 30%,40% 57%,82% 0,100% 19%,40% 100%);background:var(--patron-ink)
+}
+@media(max-width:850px),(max-height:550px){
+  #diceDialog{--pad:18px;font-size:15px}
+  .dice-heading{padding:18px 15px}
+  .roll-top{margin-bottom:10px}
+  .roll-edges{gap:8px;margin-top:13px}
+  .roll-edges .dice-choice{min-height:66px;padding:9px 13px;column-gap:9px}
+  .roll-edges .dice-choice span{font-size:16px}
+  .roll-counter label{font-size:15px}
+  .roll-subhead{margin:12px 0 9px}
+  .roll-ticket h2{font-size:23px}
+  .roll-config{gap:7px}
+  #diceDialog .roll-submit{min-height:46px}
+}
+@media(max-width:735px) and (min-height:460px),(max-width:538px){
+  .dice-panel{width:min(454px,95vw);grid-template-columns:100%;grid-template-rows:max-content minmax(145px,1fr)}
+  .dice-heading{min-height:0;display:grid;grid-template-columns:42% minmax(0,1fr);gap:3px 10px;padding:16px}
+  .dice-heading .print-sky svg{width:77%;left:27%}
+  .dice-heading .print-sky:before{background:linear-gradient(100deg,transparent,rgb(var(--patron-night-rgb)/.86))}
+  .dice-heading canvas{height:105px}
+  .setup-heading canvas{grid-area:1/1/4/2}
+  .setup-heading h2{margin:0;font-size:27px}
+  .dice-identity{margin:5px auto 0;font-size:14px;max-width:100%}
+  #diceDialog .dice-identity select{padding-block:8px}
+  .pool-key{font-size:12px;gap:7px;margin:4px 0}
+  .pool-key .glyph{display:none}
+  .result-heading{grid-template-columns:33% minmax(0,1fr);grid-template-rows:auto auto;align-content:center}
+  .result-heading canvas{height:76px;grid-row:2}
+  .result-who{font-size:15px;min-width:0;margin:0;justify-content:center;align-self:end}
+  .roll-ticket{grid-area:1/2/3/3;padding:11px 7px 13px;margin:0}
+  .roll-ticket h2{font-size:20px}
+  .roll-ticket h2 strong{font-size:2.48em}
+  .crit-note{font-size:11px}
+  .roll-math{margin-top:7px;padding-top:8px;font-size:11px}
+  .roll-math strong{font-size:1.48em}
+  .roll-top>b{font-size:21px}
+  .dice-body{padding-block:13px 5px;margin-bottom:8px}
+  .roll-impact:has(.roll-changes:not(:empty)){margin-top:13px;padding-top:10px;font-size:14px}
+}
+@media(min-width:539px) and (max-height:459px){
+  #diceDialog{--pad:12px;font-size:14px}
+  .dice-panel{width:min(795px,97vw);grid-template-columns:42% 58%;max-height:96dvh}
+  .dice-heading{padding:10px;min-height:0}
+  .dice-heading canvas{height:clamp(72px,26vh,125px)}
+  .setup-heading h2{font-size:26px;margin-bottom:6px}
+  .dice-identity{margin-top:12px}
+  .pool-key{font-size:12px;gap:9px}
+  .pool-key .glyph{display:none}
+  .result-who{font-size:16px;margin-bottom:6px}
+  .roll-ticket{padding:10px 7px 13px;margin-top:7px}
+  .roll-ticket h2{font-size:19px}
+  .roll-ticket h2 strong{font-size:2.36em}
+  .crit-note{font-size:11px}
+  .roll-math{font-size:11px;margin-top:6px;padding-top:6px}
+  .roll-math strong{font-size:1.42em}
+  .roll-top>b{font-size:19px}
+  .dice-body{padding-block:9px 4px;margin-bottom:6px}
+  #diceDialog .roll-submit{min-height:40px;font-size:17px}
+}
+@media(max-width:420px),(min-width:539px) and (max-width:735px) and (max-height:459px){
+  #diceDialog{--pad:14px}
+  .dice-choice{font-size:14px;padding-inline:8px}
+  .roll-exp .dice-choice{font-size:13px}
+  .roll-targets label{padding-inline:6px;gap:4px;font-size:14px}
+  .roll-buttons,.roll-targets{gap:4px}
+  #diceDialog .roll-buttons button{font-size:14px;gap:.3em}
+  #diceDialog .roll-counter button{width:35px}
+  #diceDialog .roll-config select{padding-left:8px;font-size:14px}
+  .roll-comparison:not(:empty){grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
+}
+@media(max-width:360px),(min-width:539px) and (max-width:590px) and (max-height:459px){
+  #diceDialog{--pad:12px;font-size:14px}
+  .dice-heading{padding:10px 9px;gap:4px}
+  .result-who .glyph{display:none}
+  .roll-ticket h2{font-size:17px}
+  #diceDialog.long-total h2 strong{font-size:1.45em}
+  .roll-math{font-size:10px}
+  .roll-math strong{font-size:1.33em}
+  .roll-edges .dice-choice,.roll-traits .dice-choice{font-size:13px;padding-inline:8px}
+  .roll-targets label{font-size:13px;padding-inline:5px;gap:3px}
+  #diceDialog .roll-buttons button{font-size:13px}
+  .roll-counter label{font-size:14px}
+  .roll-traits .dice-choice{padding-inline:4px}
+  .roll-exp{grid-template-columns:1fr}
+  #diceDialog .roll-config input{width:45px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dice-panel{animation:dice-reveal .28s cubic-bezier(.2,.7,.16,1)}
+  .roll-ticket{animation:ticket-in .42s cubic-bezier(.19,.87,.16,1.1)}
+  @keyframes dice-reveal{from{opacity:0;translate:0 15px;scale:.965}}
+  @keyframes ticket-in{from{opacity:0;translate:-10px 22px;rotate:-7deg}}
+}
 
 </style>
 </head>
@@ -2919,12 +3845,17 @@ input[type='range']::-moz-range-thumb {
     <nav id="options" hidden aria-label="桌面设置"></nav>
   </div>
   <section id="heat" aria-label="热度"></section>
+  <div id="diceDock" hidden>
+    <section id="fearTrack" aria-label="主持人恐惧"></section>
+    <button type="button" id="rollDice" data-do="roll" aria-haspopup="dialog" aria-controls="diceDialog" aria-label="掷骰"></button>
+  </div>
   <button type="button" id="environment" data-do="environment" hidden></button>
   <section class="wing left" aria-label="关系轴">
     <div class="wing-head" id="relHead"></div>
     <div class="ledger" id="relations"></div>
   </section>
   <section id="scene" aria-label="角色"></section>
+  <section id="rangeAxis" aria-label="战场距离标尺" hidden></section>
   <button id="back" data-do="back" aria-label="前面的角色" hidden>‹</button>
   <button id="forward" data-do="forward" aria-label="后面的角色" hidden>›</button>
   <section class="wing right" aria-label="倒计时">
@@ -2939,6 +3870,7 @@ input[type='range']::-moz-range-thumb {
   <div class="dust" aria-hidden="true"></div>
 </div>
 <dialog class="dlh" id="sheet" aria-labelledby="sheetTitle"></dialog>
+<dialog class="dlh" id="diceDialog" aria-labelledby="diceTitle"></dialog>
 <div id="app" hidden data-view="edit" aria-label="卡牌工坊">
   <div class="workshop-scenery" aria-hidden="true">
     <img class="stage-city" alt=""><div class="paper-storm"></div>
@@ -3165,6 +4097,7 @@ window.__DL_ICON_LIST__ = [{"k":"p_weapon_active_reload","n":"Active Reload","t"
   ];
   /* DLH 标签：固定 “异锁” + 三选一后缀 */
   const DLH_KINDS = ['法术', '能力', '瞬间'];
+  const effectIcons = {震慑:'stun',沉默:'silence',迟缓:'slow',隐形:'invisible'};
   const DLH_EFFECTS = {
     震慑: '陷入震慑的敌人被视为短暂的击晕或被压制。若正在执行动作或维持某项特性，该行动将会中断。当主持人下一次聚焦该敌人时，如果不额外消耗1点恐惧，只能消耗这次聚焦来解除震慑状态。',
     沉默: '陷入沉默的敌人体内的元灵回路被截断。若其正在施法或触发法术特性，该行动立即中断。在状态持续期间，该敌人无法使用任何法术、秘术、特殊能力或需要游戏主持人花费恐惧点触发的特性，仅能进行常规移动与物理攻击。',
@@ -4902,9 +5835,19 @@ window.__DL_ICON_LIST__ = [{"k":"p_weapon_active_reload","n":"Active Reload","t"
       : cardSize(state).join(' × ');
   }
 
-  function toast(msg, undo) {
+  function toast(msg, undo, roll) {
     const t = $('#toast');
-    t.textContent = msg;
+    const text=document.createElement('span');
+    t.replaceChildren(text);
+    if (roll && Number.isInteger(roll.total)) {
+      text.className='toast-roll';
+      text.dataset.kind=roll.kind;
+      const points=document.createElement('strong'), title=document.createElement('b'), formula=document.createElement('small');
+      points.textContent=roll.total;
+      title.textContent=roll.title;
+      formula.textContent=roll.formula;
+      text.append(roll.name+' · ',points,title,formula);
+    } else text.textContent=msg;
     if (undo) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -4992,7 +5935,6 @@ window.__DL_ICON_LIST__ = [{"k":"p_weapon_active_reload","n":"Active Reload","t"
   function dlhPanelHTML(st) {
     const autoEn = isPreset(st.iconSrc) ? PRESET_BY_KEY[st.iconSrc].n : '';
     const selected = dlhEffects(st);
-    const icons = {'震慑':'stun','沉默':'silence','迟缓':'slow','隐形':'invisible'};
     return `<section class="sec domain-face">
       <div class="card-identity">
         <div class="field"><label>卡名</label><input type="text" data-bind="title" value="${esc(st.title)}" placeholder="未命名"></div>
@@ -5008,7 +5950,7 @@ window.__DL_ICON_LIST__ = [{"k":"p_weapon_active_reload","n":"Active Reload","t"
       </div></div>
       <div class="field"><label>页脚效应</label><div class="effect-tags" role="group" aria-label="效应标签">
         ${Object.entries(DLH_EFFECTS).map(([name, rule]) =>
-          `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}"><i class="stamp ${icons[name]}"></i>${name}</button>`
+          `<button type="button" class="mode-btn" data-act="dlh-effect" data-tag="${name}" title="${esc(rule)}" aria-pressed="${selected.includes(name)}"><i class="stamp ${effectIcons[name]}"></i>${name}</button>`
         ).join('')}
       </div></div>
       <div class="field manuscript"><label>正文 <span class="sub">空行分段，**加粗**</span></label>
@@ -6436,6 +7378,7 @@ function flipDirection(dx, dy, width) {
 
   /* 供自动化/调试使用 */
   window.__DL__ = {
+    effects:DLH_EFFECTS, effectIcons,
     guns: officialPacks[1].cards,
     tierLabel, visibleCard, cardBack, poseCard, themeSymbol,
     getState: () => state,
@@ -6457,6 +7400,17 @@ function flipDirection(dx, dy, width) {
 /* 异锁之心 · 桌面铅印图案 */
 const glyph = (() => {
   const plates = {
+    exchange:'M2 6h13V2l7 6-7 6v-4H2zM22 18H9v4l-7-6 7-6v4h13z',
+    reroll:'M20.5 7 24 4v10H14l3.9-3.9A6.4 6.4 0 1 0 17.5 16H22A10.6 10.6 0 1 1 20.5 7z',
+    polyhedron:'M12 .5 22.5 6v12L12 23.5 1.5 18V6zM11 3 4.7 6.3 9 7.9zm2 0 2 4.9 4.3-1.6zM12 5 5.7 15.6h12.6zM3.3 7.8 4 15l4-5.5zm17.4 0L16 9.5l4 5.5zM5.8 17.4l5.4 3.5v-3.5zm7 0v3.5l5.4-3.5z',
+    dread:'M12 0l3.2 6.7L22 3l-3 8 5-1-12 14L0 10l5 1-3-8 6.8 3.7zM6 12l6 7 6-7-6-4zm6-2 2.2 2.6L12 16l-2.2-3.4z',
+    pulse:'M12 22C9 19 1 14 1 8 1 1 9 0 12 6 15 0 23 1 23 8q0 1-.6 2.5H17l-3 4-3.7-9L7.7 11H2l1.5 2h5.6l1-2.3 3.3 8L18 13h3.2Q18 18 12 22z',
+    slumber:'M12 0l1.3 4.4L17 6l-3.7 1.5L12 11l-1.3-3.5L7 6l3.7-1.6zM4 4l.8 2.7L7 8l-2.2 1L4 11.5 3.2 9 1 8l2.2-1.3zm16 0 .8 2.7L23 8l-2.2 1-.8 2.5-.8-2.5L17 8l2.2-1.3zM0 11q12 9 24 0l-3 4 2 4-4.4-2.3-2.2.8.8 4.8-3.6-4.2H13L12 24l-1-5.9h-.7l-3.5 4.2.8-4.8-2.2-.8L1 19l2-4z',
+    mortality:'M12.8 1C6 0 2 4 2 10l.9 2.3-.3 3.4L7 17.5 8 22l1.9.6.2-3.7 1 .1.3 4h1.5l.3-4 1-.1.1 3.7 1.9-.6 1-4.5 4.3-1.8-.3-3.4L22 10q0-7.3-7.3-8.8l-2 3.8 2 .3L11 10l.8-3.6-2-.4zM4.6 9l5.7 2.2Q10.3 15 7 14T4.6 9zm14.8 0q.9 4-2.4 5t-3.3-2.8zM12 13.4l-1.9 3.5 1.9-.6 1.9.6z',
+    concealed:'M12 1C4 3 4 10 2 15l5 2-6 3 8 1 3 2 3-2 8-1-6-3 5-2C20 10 20 3 12 1zM5.5 13Q7 8 12 6q5 2 6.5 7L12 20zM7.5 11l4 1.5-.5 1.6q-2.8-.3-3.5-3.1zm9 0-4 1.5.5 1.6q2.8-.3 3.5-3.1z',
+    chains:'M8.5 6 12 2.5a6.7 6.7 0 0 1 9.5 9.5L18 15.5a6.7 6.7 0 0 1-9.5 0l2.4-2.4a3.3 3.3 0 0 0 4.7 0l3.5-3.5a3.3 3.3 0 0 0-4.7-4.7l-2 2Q10.5 6 8.5 6zM15.5 18 12 21.5A6.7 6.7 0 0 1 2.5 12L6 8.5a6.7 6.7 0 0 1 9.5 0l-2.4 2.4a3.3 3.3 0 0 0-4.7 0l-3.5 3.5a3.3 3.3 0 0 0 4.7 4.7l2-2q1.9.9 3.9.9z',
+    fragile:'M12 1 2 5l1 9q1 5 8 9l1-9-5 1zM14 2l8 3-1 9q-1 5-8.5 9l4-13-5 1z',
+    erase:'M1 14 14 1l9 9-9.5 9.5H23V22H8zM5 14l5 5 4-4-5-5z',
     broadcast:'M12 7.4 16 12 12 16.6 8 12zM6.4 5.7 8 7.5a6 6 0 0 0 0 9l-1.6 1.8a8.4 8.4 0 0 1 0-12.6zm11.2 0a8.4 8.4 0 0 1 0 12.6L16 16.5a6 6 0 0 0 0-9zM3.9 2.8l1.5 1.7a10 10 0 0 0 0 15l-1.5 1.7a12.25 12.25 0 0 1 0-18.4zm16.2 0a12.25 12.25 0 0 1 0 18.4l-1.5-1.7a10 10 0 0 0 0-15z',
     search:'M10 1a9 9 0 1 0 5.2 16.35l5.6 5.6 2.2-2.2-5.6-5.6A9 9 0 0 0 10 1zm0 3a6 6 0 1 1 0 12 6 6 0 1 1 0-12z',
     earlier:'M1.5 15 12 5l10.5 10-2.8 2.8L12 10.5l-7.7 7.3z',
@@ -6507,18 +7461,13 @@ const glyph = (() => {
   };
 })();
 
-function battleSeal() {
-  return `<div class="versus" aria-hidden="true">
-    <svg viewBox="-32 -54 64 108" fill="currentColor">
-      <circle r="27" fill="var(--ink)"/>
-      <circle r="25" fill="none" stroke="currentColor" stroke-width="2" pathLength="40"
-        stroke-dasharray="6 4" stroke-dashoffset="-2"/>
-      <path d="M0-54 4-29 11-25 3-22 0-15-3-22-11-25-4-29Z
-               M0 54 4 29 11 25 3 22 0 15-3 22-11 25-4 29Z
-               M-32 0-23-3-15 0-23 3ZM32 0 23-3 15 0 23 3Z"/>
-    </svg>
-    ${glyph('swords')}
-  </div>`;
+function printSky(parent) {
+  const sky=document.createElement('span');
+  sky.className='print-sky';
+  sky.setAttribute('aria-hidden','true');
+  sky.innerHTML='<img alt="">'+occultSeal();
+  sky.firstElementChild.src=window.__DESK_ART__.background;
+  parent.prepend(sky);
 }
 
 function occultSeal() {
@@ -6615,6 +7564,22 @@ window.DeskCards = (() => {
 /* 战役状态与持久化。立绘、桌面与原卡库分开，避免挤占 localStorage。 */
 const Campaign = (() => {
   const heatNames = ['', '隐匿', '瞩目', '盘查', '侦办', '拘捕', '肃清'];
+  const fieldRadius = 4;
+  const conditions = {
+    ...window.__DL__.effects,
+    隐藏:'当你处于所有敌人视线之外，且敌人不知道你的位置时，你获得隐藏状态。处于隐藏状态时，所有以你为目标的掷骰都具有劣势。一旦敌人移动到可以看到你的位置、你主动进入他们视线或者你进行攻击，你都将脱离隐藏状态。',
+    束缚:'当你处于束缚状态时，你无法移动，直到该状态被解除为止。但你仍然可以在当前位置执行动作。',
+    脆弱:'当你处于脆弱状态时，你在叙事中处于一个不利的位置。这可能意味着你被击倒、挣扎着保持平衡、被打了个措手不及、受到魔法虚弱效果影响，或是任何在当前场景中合情合理的情况。当一个生物处于脆弱状态时，玩家和游戏主持人应一同合作，叙述这一状态是如何发生的。当你处于脆弱状态时，所有以你为目标的掷骰都具有优势。'
+  };
+  const combatStates = {
+    昏迷:'昏迷期间无法移动或行动，也不会成为攻击目标。盟友为你恢复 1 点或更多生命，或队伍完成长休后，你才会恢复意识。',
+    死亡:'角色已经死亡，无法移动或行动。治疗和长休都不会使其苏醒。'
+  };
+  const restrained = person => !!person.conditions?.includes('束缚');
+  const movementBlock = person => person.combatState || (restrained(person) ? '束缚' : '');
+  const rangeBands = ['近战范围','邻近范围','近距离范围','远距离范围','极远范围'];
+  const rangeBetween = (from,to) => rangeBands[Math.min(Math.abs(to-from),rangeBands.length-1)];
+  const startCell = (enemy,index) => Math.min(index,fieldRadius) * (enemy ? 1 : -1) || 0;
   const classic = ['anchor','eye','temple','badge','crown','moon','skull','swords','flame','heart','shield'];
   const titles = ['码头','秘社','神殿','警局','王冠','新月','骷髅','武装','烈焰','爱心','盾徽'];
   const emblemGroups = [['纹章',classic.map((key,i) => [key,titles[i]])], ...window.__DESK_ART__.groups];
@@ -6632,7 +7597,7 @@ const Campaign = (() => {
       values[2][0] = [2,1,4,0][n];
       values[3][0] = [4,3,2,5][n];
     }
-    const person = {name, art:'', x:50, y:50, zoom:100, values};
+    const person = {name, art:'', x:50, y:50, zoom:100, values, battlePos:startCell(enemy,n)};
     if (enemy) person.adversary = HostCards.fromActor(person);
     return person;
   }
@@ -6718,10 +7683,11 @@ const Campaign = (() => {
         for (const h of player.hand) grant(data.hand,h.card,h.count);
       }
     }
-    for (const person of [...data.players,...data.enemies]) {
+    for (const [side,team] of [data.players,data.enemies].entries()) team.forEach((person,i) => {
+      if (person.battlePos === undefined) person.battlePos = startCell(side,i);
       delete person.preset;
       delete person.hand;
-    }
+    });
     // 旧的剧情钟存储剩余格数，实时钟仍存储剩余秒数。
     for (const c of data.clocks) {
       if (!c.timed && c.marks === undefined && Number.isInteger(c.left)) {
@@ -6731,8 +7697,13 @@ const Campaign = (() => {
     }
     data.squads ??= [];
     data.encounters ??= [];
+    for (const preset of data.encounters) preset.members.forEach((p,i)=>{
+      if (p.battlePos === undefined) p.battlePos = startCell(true,i);
+    });
     data.hostCards ??= [];
     data.environments ??= [];
+    data.diceEnabled ??= false;
+    data.fear ??= 0;
     return data;
   }
   function fresh(demo = false) {
@@ -6742,6 +7713,7 @@ const Campaign = (() => {
     })) : [];
     return {
       demo, hand, squads:[], encounters:[], hostCards:[], environments:[], heat:1, battle:false,
+      diceEnabled:false, fear:0,
       playerCount:demo ? 4 : 1, enemyCount:1, selected:0,
       players:Array.from({length:demo ? 4 : 1}, (_,i) => actor(false,i,demo)),
       enemies:[actor(true,0,demo)],
@@ -6769,6 +7741,8 @@ const Campaign = (() => {
     const num = (v,a,b) => check(Number.isInteger(v) && v >= a && v <= b);
     const title = obj => check(typeof obj.name === 'string' && obj.name.trim());
     num(value.heat,1,6);
+    num(value.fear,0,12);
+    check(typeof value.diceEnabled === 'boolean');
     check(typeof value.battle === 'boolean');
     check(Array.isArray(value.hostCards) && Array.isArray(value.environments));
     const ids = new Set();
@@ -6802,6 +7776,14 @@ const Campaign = (() => {
     }
     for (const [enemy,team] of [value.players,value.enemies,...value.encounters.map(s=>s.members)].entries()) for (const person of team) {
       title(person);
+      num(person.battlePos,-fieldRadius,fieldRadius);
+      if (person.combatState !== undefined)
+        check(typeof person.combatState === 'string' && Object.hasOwn(combatStates,person.combatState));
+      const marks = person.conditions;
+      if (marks !== undefined) {
+        check(Array.isArray(marks) && marks.length <= Object.keys(conditions).length);
+        check(marks.every(name=>typeof name === 'string' && Object.hasOwn(conditions,name)) && new Set(marks).size === marks.length);
+      }
       if (person.adversary) {
         check(!!enemy);
         HostCards.validate(person.adversary,'enemy');
@@ -6917,7 +7899,8 @@ const Campaign = (() => {
     } catch { /* 临时存储不可用时仍可从数据库恢复。 */ }
     return {initial, save};
   }
-  return {maxLimit, slotNames, heatNames, emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
+  return {maxLimit, slotNames, heatNames, fieldRadius, rangeBetween, conditions, combatStates, restrained, movementBlock,
+    emblemGroups, ratings, actor, sheetPlayer, minLimit, grant, fresh, clamp, remaining, finish, validated, connect};
 })();
 
 function bindDeskTilt(desk, menu, modal, toast) {
@@ -6926,7 +7909,7 @@ function bindDeskTilt(desk, menu, modal, toast) {
     matchMedia('(pointer:coarse) and (hover:none)').matches;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const button = menu.querySelector('[data-do=tilt]');
-  const parts = desk.querySelectorAll('.logotype,.toolbar,#heat,.wing,#hand');
+  const parts = desk.querySelectorAll('.logotype,.toolbar,#heat,#fearTrack,.wing,#hand');
   const key = 'dlh.tilt.' + location.pathname;
   let enabled = false, active = false, frame = 0, timeout = 0;
   let position = 0, pointer = null;
@@ -6973,7 +7956,7 @@ function bindDeskTilt(desk, menu, modal, toast) {
     if (!frame) frame = requestAnimationFrame(paint);
   }
   function sync() {
-    const next = enabled && !reduced.matches && !document.hidden && !desk.hidden && menu.hidden && !modal.open;
+    const next = enabled && !reduced.matches && !document.hidden && !desk.hidden && menu.hidden && !modal.open && !document.querySelector('#diceDialog').open;
     if (next === active) return;
     active = next;
     if (!active) {
@@ -7287,7 +8270,7 @@ function connectSheets({ frame, load, players, save, status, toast }) {
     return player;
   }
   function bind(player,sheet) {
-    Object.assign(player,sheet);
+    Object.assign(player,sheet,{battlePos:player.battlePos});
     // 主持人撤销时会重建人物行，同一次绑定沿用同一个 link。
     baseline.set(player.link,structuredClone(sheet));
   }
@@ -9065,7 +10048,7 @@ const RoomState = (() => {
   const token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
   const valid = id => typeof id==='string' && /^[a-f0-9]{64}$/.test(id);
   const pick = (value,keys) => Object.fromEntries(keys.map(k=>[k,value[k]]));
-  const portrait = p => pick(p,['name','art','x','y','zoom','fit']);
+  const portrait = p => pick(p,['name','art','x','y','zoom','fit','battlePos','conditions','combatState']);
   const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
   const text = str => typeof str==='string' && !!str.trim() && str.length<=36;
   function checkBackup(t) {
@@ -9079,7 +10062,7 @@ const RoomState = (() => {
     }
     for (const m of r.members) {
       if (!text(m.name) || !seats.delete(m.seat) || !valid(m.token) || identities.has(m.token) ||
-          m.binding!==undefined && !valid(m.binding)) fail();
+          m.binding!==undefined && !valid(m.binding) || m.lastRoll!==undefined && !valid(m.lastRoll)) fail();
       identities.add(m.token);
     }
   }
@@ -9094,10 +10077,10 @@ const RoomState = (() => {
       throw Error('请检查车卡数值和立绘大小');
     return {name:p.name,art:p.art,values:p.values};
   }
-  // 敌人只公开出场立绘和生命，其他资源、特性与候补留在主持端。
+  // 敌人只公开出场立绘、站位、状态和生命，其他资源、特性与候补留在主持端。
   function project(t) {
     return {
-      heat:t.heat, battle:t.battle,
+      heat:t.heat, battle:t.battle, diceEnabled:t.diceEnabled, fear:t.fear,
       players:t.players.slice(0,t.playerCount).map(p=>({...portrait(p),values:p.values,seat:p.seat})),
       enemies:t.battle?t.enemies.slice(0,t.enemyCount).map(p=>({...portrait(p),hp:[...p.values[0]]})):[],
       environments:t.environments.map(c=>pick(c,['name','description'])),
@@ -9121,7 +10104,7 @@ const RoomState = (() => {
       });
       t.enemyCount=t.enemies.length;
     }
-    Object.assign(t,pick(view,['heat','relations','clocks','hand']));
+    Object.assign(t,pick(view,['heat','relations','clocks','hand','diceEnabled','fear']));
     Campaign.validated(t);
     t.environments=view.environments.map(c=>({name:String(c.name),description:String(c.description || '')}));
     return t;
@@ -9266,11 +10249,11 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     if (!peer.sent) effect=undefined;
     const used=peer.castSync ? effect?.index : undefined;
     peer.send({type:'table',name:latest.room.name,view:RoomState.pack(view,peer.sent,used),
-      mine:member.seat, binding:member.binding,handKey,now:Date.now(),effect});
+      mine:member.seat, binding:member.binding,lastRoll:member.lastRoll,handKey,now:Date.now(),effect});
     peer.sent=view;
   }
   function hostReceive(peer,msg) {
-    const deny=message=>peer.send({type:'error',message});
+    const deny=message=>peer.send({type:'error',message,rollId:msg.type==='roll' && valid(msg.id)?msg.id:undefined});
     if (!msg || !owner || table().room?.key!==owner) return;
     if (!peer.token) {
       if (msg.type!=='hello' || !valid(msg.token)) return peer.pc.close();
@@ -9301,6 +10284,8 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     }
     const actor=t.players.slice(0,t.playerCount).find(p=>p.seat===member.seat);
     if (!actor || msg.seat!==member.seat || !peer.sent || actor.link) return deny('角色暂不可操作');
+    if (actor.combatState && ['move','use','stat','roll'].includes(msg.type))
+      return deny(actor.combatState+'，无法移动或行动');
     if (msg.type==='use') {
       const item=t.hand[msg.index];
       if (!Number.isInteger(msg.index) || !item || msg.handKey!==handKey || !equal(t.hand,latest.hand))
@@ -9309,7 +10294,26 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
       return;
     }
     if (busy()) return deny('主持人正在编辑角色，请稍后再试');
-    if (msg.type==='stat') {
+    if (msg.type==='roll') {
+      if (!valid(msg.id) || !RollRules.valid(msg.roll,false)) return deny('掷骰数据无效');
+      if (msg.id===member.lastRoll) {
+        if (latest.room.members.some(m=>m.token===peer.token && m.lastRoll===msg.id)) publish(peer);
+        return;
+      }
+      if (!t.diceEnabled || msg.previous!==member.lastRoll) return deny('掷骰设置或座位已变化');
+      if (msg.roll.cost && (!member.binding || msg.binding!==member.binding || actor.values[3][0]<msg.roll.cost))
+        return deny('请核对车卡关联与剩余希望');
+      const outcome=RollRules.settlement(t,actor,msg.roll);
+      change(()=>{
+        member.lastRoll=msg.id;
+        outcome.apply();
+      },outcome.message,'scene',outcome.notice);
+    } else if (msg.type==='move') {
+      if (Campaign.restrained(actor)) return deny('束缚中，无法移动');
+      if (!t.battle || !Number.isInteger(msg.cell) || Math.abs(msg.cell)>Campaign.fieldRadius)
+        return deny('战场位置无效');
+      if (actor.battlePos !== msg.cell) change(()=>{ actor.battlePos=msg.cell; },'','range');
+    } else if (msg.type==='stat') {
       if (!Number.isInteger(msg.index) || ![-1,1].includes(msg.delta)) return;
       const pair=actor.values[msg.index];
       if (!pair || pair[0]+msg.delta<0 || pair[0]+msg.delta>pair[1]) return deny('资源已达边界');
@@ -9398,6 +10402,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
     state.name=msg.name;
     state.mine=msg.mine;
     state.binding=msg.binding;
+    state.lastRoll=msg.lastRoll;
     state.timeOffset=channel?.offset ?? msg.now-Date.now();
     const play=live && channel.last && (!effect?.from || effect.from===handKey);
     handKey=msg.handKey;
@@ -9444,7 +10449,8 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
         status('removed');
         break;
       case 'error':
-        toast(msg.message);
+        if (msg.rollId) state.rollError?.(msg.rollId,msg.message);
+        else toast(msg.message);
         break;
       case 'table': {
         if (peer.last && Number.isInteger(msg.effect?.index) && msg.handKey===handKey) return;
@@ -9503,6 +10509,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
   state.apply=apply;
   state.own=()=>state.mine && table()?.players.find(p=>p.seat===state.mine);
   state.canPlay=()=>state.status==='online' && !!state.own();
+  state.canAct=()=>state.canPlay() && !state.own().combatState;
   state.send=msg=>{
     if (!state.canPlay()) return toast('当前桌面只读');
     channel.send({...msg,seat:state.mine,handKey});
@@ -9526,6 +10533,7 @@ function campaignRoom({table,save,change,useBoon,display,links,toast,busy,editin
   // 只向本机明确选择的车卡写回资源，凭据、笔记和车卡存档 ID 都不发送给主持人。
   const bound=()=>state.canPlay() && user.link && user.link.seat===state.mine &&
     user.link.binding===state.binding && user.link;
+  state.bound=bound;
   async function syncLocal() {
     const link=bound();
     if (!link || writing || syncing || editingSheet()) return;
@@ -9579,19 +10587,6 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   const button=desk.querySelector('#roomBadge');
   const menu=desk.querySelector('#options [data-do=room]');
   const mark=glyph('broadcast');
-  const skyline=`<svg class="room-sky" aria-hidden="true" viewBox="0 0 300 100" fill="currentColor">
-    <g fill="none" stroke="currentColor" stroke-width=".7" opacity=".3">
-      <circle cx="190" cy="29" r="14"/><circle cx="190" cy="29" r="21"/><circle cx="190" cy="29" r="23"/>
-      <circle cx="190" cy="29" r="39"/><circle cx="190" cy="29" r="61"/><circle cx="190" cy="29" r="65"/>
-      <path d="M30 84 190 29 90 100M140 100 190 29 165 100M209 100 190 29 263 100M290 83 190 29 300 58M88 0 190 29 286 0M24 29H300"/>
-    </g>
-    <path opacity=".15" d="M0 100v-9h35V80h20v9h12V68h4v-7h11v7h4v13h8V52h8v-5h5v5h8v25h25V52h5V41h3v-9h1v9h4v11h4v10h14v14h34V57h12V42h14v14h13V34h6v-9h3v9h6v43h10V62h13v18h18v20Z"/>
-    <path opacity=".45" d="M58 100v-9h33V78h19V64h7V51h2v13h6v16h7v-8h10v16h12V68h17v12h42V69h20v-8h4V46h4v15h6v23h18V72h11v17h24v11Z"/>
-    <path d="m190 17 2 10 9 2-9 2-2 10-2-10-9-2 9-2zM190 38l3 21h3v10h4v13h5v18h-30V82h5V69h4V59h3zM126 21l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM232 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
-    <path fill="var(--sheet)" d="M0 100v-2h53v-4h27v-6h16V74h8v12h17v6h14V80h9v-6h6v6h10V63h3V51h2v12h4v19h4v8h21v-7h4v11h14V75h8V55h3V42h2v13h4v20h2v17h12V72h9v12h10V63h5V49h2v14h7v25h24v12Z"/>
-    <path fill="none" stroke="var(--sheet)" stroke-width="2" d="M190 72v28m-5-28v28m10-28v21"/>
-    <path opacity=".75" d="M149 84h2v10h-2zm14-17h2v11h-2zm58-7h1v14h-1zm4 0h1v14h-1zm22 17h2v10h-2z"/>
-  </svg>`;
   const labels={starting:'正在连接',waiting:'等待主持人',offline:'服务未连接',identify:'申请加入',
     pending:'等待入座',removed:'已离席',storage:'本机存储不可用',busy:'另一窗口正在主持',invalid:'邀请链接无效',full:'房间已满'};
   const active=()=>modal.open && modal.dataset.kind==='room';
@@ -9601,7 +10596,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   const service=()=>location.protocol==='file:'?'请双击项目目录的「联机服务.cmd」，启动后自动连接。':
     '请检查联机服务与网络，恢复后将自动重连。';
   function heading(role,title,detail='') {
-    return skyline+`<span class="room-kicker">${mark}${role}${detail?`<i></i>${esc(detail)}`:''}</span><span class="room-title">${esc(title)}</span>`;
+    return `<span class="room-kicker">${mark}${role}${detail?`<i></i>${esc(detail)}`:''}</span><span class="room-title">${esc(title)}</span>`;
   }
   function lobby() {
     const form=sheet(heading('异锁之心','联机房间'),
@@ -9902,11 +10897,11 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         b.setAttribute('aria-disabled','true');
       }
       for (const b of desk.querySelectorAll('.stat .amount')) {
-        const enabled=room.canPlay() && !!b.closest('.mine');
+        const enabled=room.canAct() && !!b.closest('.mine');
         b.tabIndex=enabled?0:-1;
         b.setAttribute('aria-disabled',String(!enabled));
       }
-      for (const b of desk.querySelectorAll('[data-do=use]')) b.disabled=!room.canPlay();
+      for (const b of desk.querySelectorAll('[data-do=use]')) b.disabled=!room.canAct();
     }
     const visible=room.status==='busy'?'接管主持':waiting?waiting+' 待入座':label.length>5?short:label;
     button.hidden=false;
@@ -9922,10 +10917,1218 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     }
     const was=last;
     last=room.status;
+    room.refreshDice?.();
+    if (document.querySelector('#diceDialog').open) return;
     if (guest && live && was!=='online' && active()) modal.close();
     else if (active() && (!guest || guestView!==guestViewKey()) || guest && !room.mine && room.status!==was && !modal.open) show();
   };
   return show;
+}
+
+function battleRuler({desk,scene,axis,label,select,move}) {
+  const {fieldRadius,rangeBetween} = Campaign;
+  const scale = document.createElement('div');
+  scale.className = 'cell-strip';
+  scale.hidden = true;
+  const brackets = document.createElement('div');
+  brackets.className = 'brackets';
+  axis.append(brackets,scale);
+  let actors = [], groups = [], enemyFocus, origin, room, picked, drag, dropped;
+  const allowed = a => !room.guest || (a.player && room.canPlay() && a.person.seat === room.mine);
+  const movable = a => allowed(a) && !Campaign.movementBlock(a.person);
+  for (let x = -fieldRadius; x <= fieldRadius; x++) {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cell-target';
+    cell.dataset.cell = x;
+    cell.innerHTML = '<strong>' + label(x) + '</strong><i></i>';
+    cell.onclick = () => place(x);
+    cell.onkeydown = e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      (e.key === 'ArrowLeft' ? cell.previousElementSibling : cell.nextElementSibling)?.focus();
+    };
+    scale.append(cell);
+  }
+
+  function align() {
+    if (axis.hidden) return;
+    const scroll = scene.scrollLeft;
+    for (const {members,bracket} of groups) {
+      const first = members[0].node, last = members.at(-1).node;
+      const left = Math.max(0,first.offsetLeft - scroll);
+      const right = Math.min(scene.clientWidth,last.offsetLeft + last.offsetWidth - scroll);
+      bracket.hidden = right-left < 26;
+      bracket.style.left = left + 'px';
+      bracket.style.width = Math.max(0,right-left) + 'px';
+    }
+  }
+  scene.addEventListener('scroll',align,{passive:true});
+  new ResizeObserver(align).observe(scene);
+
+  function measure(actor) {
+    origin = actor;
+    for (const a of actors) {
+      const chosen = a === origin;
+      const distance = !origin || chosen ? '' : rangeBetween(origin.x,a.x);
+      a.node.classList.toggle('chosen',chosen);
+      a.node.dataset.distance = distance;
+      a.hit.setAttribute('aria-pressed',String(chosen));
+      a.flag.innerHTML = glyph(a.player ? 'star' : 'skull') +
+        (distance ? '<b>' + distance.replace('范围','') + '</b>' : chosen && room.guest ? '<b>我</b>' : '');
+      const blocked = Campaign.movementBlock(a.person);
+      const title = [a.person.name,label(a.x),distance,blocked].filter(Boolean).join(' · ');
+      a.hit.setAttribute('aria-label','选中' + title);
+      a.flag.title = title + (a.mine ? (blocked ? '，无法移动' : ' · 点击移动') : '');
+      a.flag.setAttribute('aria-label',a.flag.title);
+    }
+    for (const g of groups) {
+      const active = g.x === origin?.x;
+      g.bracket.classList.toggle('current-cell',active);
+      g.bracket.title = label(g.x) + ' · ' + g.members.map(a=>a.person.name).join('、');
+      g.bracket.setAttribute('aria-label',g.bracket.title);
+    }
+  }
+  function clear() {
+    drag?.ghost?.remove();
+    drag = null;
+    if (!picked) return;
+    picked.node.classList.remove('moving');
+    picked = null;
+    scale.hidden = true;
+    brackets.hidden = false;
+    for (const a of actors) a.node.classList.remove('drop-here');
+  }
+  function choose(a,keyboard=false) {
+    if (!movable(a)) return;
+    picked = a;
+    a.node.classList.add('moving');
+    for (const cell of scale.children) {
+      const x = +cell.dataset.cell;
+      cell.classList.remove('drop-here');
+      cell.classList.toggle('current-cell',a.x===x);
+      const distance = rangeBetween(origin.x,x);
+      cell.title = '移至 ' + label(x) + ' · ' + distance;
+      cell.setAttribute('aria-label',cell.title);
+      const others = actors.filter(b=>b!==a && b.x===x);
+      cell.lastElementChild.innerHTML = others.slice(0,5).map(b=>b.player ? '<i></i>' : '<i class="foe"></i>').join('');
+    }
+    brackets.hidden = true;
+    scale.hidden = false;
+    if (keyboard) scale.children[a.x+fieldRadius].focus({preventScroll:true});
+  }
+  function place(x) {
+    const a = picked;
+    const keyboard = scale.querySelector(':focus-visible');
+    clear();
+    if (!a || !movable(a)) return;
+    if (a.x !== x) move(a.person,x);
+    if (keyboard) a.hit.focus({preventScroll:true});
+  }
+
+  function destination(e) {
+    const el = document.elementFromPoint(e.clientX,e.clientY);
+    const target = el?.closest('.cell-target,.actor');
+    return target ? +target.dataset.cell : null;
+  }
+  function startDrag(e,a) {
+    if (!e.isPrimary || e.button !== 0 || !movable(a)) return;
+    clear();
+    dropped = null;
+    drag = {id:e.pointerId,a,x:e.clientX,y:e.clientY,handle:e.currentTarget};
+    drag.handle.setPointerCapture(e.pointerId);
+  }
+  function dragMove(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const {a,x,y} = drag;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX-x,e.clientY-y)<6) return;
+      choose(a);
+      const ghost = drag.ghost = document.createElement('div');
+      ghost.className = 'drag-card';
+      ghost.dataset.side = a.player ? 0 : 1;
+      ghost.style.color = getComputedStyle(a.node).getPropertyValue('--flag');
+      ghost.append(a.node.querySelector('.paper').cloneNode(true),document.createElement('b'));
+      ghost.lastChild.textContent = a.person.name;
+      desk.append(ghost);
+    }
+    drag.ghost.style.translate = e.clientX + 'px ' + e.clientY + 'px';
+    const cell = destination(e);
+    if (cell === drag.over) return;
+    drag.over = cell;
+    for (const b of actors) b.node.classList.toggle('drop-here',b.x === cell && b !== a);
+    for (const button of scale.children) button.classList.toggle('drop-here',+button.dataset.cell===cell);
+  }
+  function bind(handle,a,flag) {
+    handle.onpointerdown = e => startDrag(e,a);
+    handle.onpointermove = dragMove;
+    handle.onpointercancel = clear;
+    handle.onlostpointercapture = () => { if (drag?.handle === handle) clear(); };
+    handle.onpointerup = e => {
+      if (drag?.id !== e.pointerId) return;
+      if (drag.ghost) dropped = handle;
+      const x = dropped ? destination(e) : null;
+      if (x !== null) place(x);
+      else clear();
+    };
+    handle.onclick = e => {
+      if (dropped === handle && e.detail) { dropped=null; return; }
+      if (!allowed(a)) return;
+      if (flag || room.guest) {
+        const blocked = Campaign.movementBlock(a.person);
+        if (blocked) return window.__DL__.toast(blocked+'，无法移动');
+        choose(a,!e.detail);
+      }
+      else {
+        clear();
+        enemyFocus = a.player ? null : a.person;
+        if (a.player) select(a.index);
+        measure(a);
+      }
+    };
+  }
+  document.addEventListener('pointerdown',e => {
+    if (picked && !scale.contains(e.target)) clear();
+  },true);
+  document.addEventListener('keydown',e => {
+    if (picked && e.key === 'Escape') {
+      const hit = picked.hit;
+      clear();
+      hit.focus({preventScroll:true});
+    }
+  });
+  window.addEventListener('blur',clear);
+
+  function draw(table,connection) {
+    // 另一位玩家在拖动途中落子时，保留本地指针捕获和落点选择。
+    const moving = picked?.node.isConnected && picked.node;
+    const gesture = drag?.handle.isConnected && drag;
+    if (gesture) drag = null;
+    clear();
+    room = connection;
+    brackets.replaceChildren();
+    groups = [];
+    actors = [];
+    axis.hidden = !table.battle;
+    if (axis.hidden) { enemyFocus=origin=dropped=null; return; }
+    for (const node of scene.children) {
+      const player = node.dataset.actor === 'player', index = +node.dataset.pos;
+      const person = player ? table.players[index] : table.enemies[index];
+      const mine = !room.guest || (player && !!room.mine && person.seat === room.mine);
+      const hit = node.querySelector('.portrait-hit');
+      const flag = node.querySelector('.range-flag') || document.createElement(mine ? 'button' : 'span');
+      flag.className = 'ribbon range-flag';
+      if (!flag.parentNode) node.querySelector('.actor-name').before(flag);
+      const a = {node,player,index,person,mine,hit,flag,x:person.battlePos,
+        previous:node.dataset.cell === undefined ? null : node.offsetLeft};
+      node.classList.toggle('restrained',Campaign.restrained(person));
+      actors.push(a);
+      if (mine) {
+        flag.type = 'button';
+        bind(hit,a,false);
+        bind(flag,a,true);
+      }
+    }
+    // 只重排画面。存档中的阵容顺序、编队下标和房间席位保持不变。
+    actors.sort((a,b)=>a.x-b.x);
+    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const [j,a] of actors.entries()) {
+      const {node,x} = a;
+      node.dataset.cell = x;
+      node.style.order = x;
+      const offset = (2*j - actors.length + 1)/(actors.length-1);
+      node.style.setProperty('--distance',Math.abs(offset));
+      node.classList.toggle('out-left',offset < 0);
+      node.classList.toggle('out-right',offset >= 0);
+      let group = groups.at(-1);
+      if (!group || group.x !== x) {
+        group = {x,members:[],bracket:document.createElement('button')};
+        groups.push(group);
+      }
+      group.members.push(a);
+    }
+    for (const {x,members,bracket} of groups) {
+      bracket.type = 'button';
+      bracket.className = 'range-bracket';
+      bracket.dataset.cell = x;
+      bracket.innerHTML = '<i></i><strong>' + label(x) + '</strong><i></i>';
+      bracket.disabled = !members.some(a=>a.mine && !Campaign.movementBlock(a.person));
+      bracket.onclick = e => {
+        const a = members.find(a=>a === origin && movable(a)) || members.find(movable);
+        if (a) choose(a,!e.detail);
+      };
+      brackets.append(bracket);
+    }
+    const focus = actors.find(a=>!room.guest && a.person === enemyFocus);
+    if (!focus) enemyFocus = null;
+    measure(room.guest ? actors.find(a=>a.mine) : focus || actors.find(a=>a.player && a.index === table.selected));
+    align();
+    if (moving) choose(actors.find(a=>a.node===moving));
+    if (gesture) {
+      gesture.a = actors.find(a=>a.node===gesture.a.node);
+      gesture.over = null;
+      drag = gesture;
+    }
+    if (animate) for (const a of actors) {
+      if (a.previous === null) continue;
+      const dx = a.previous - a.node.offsetLeft;
+      if (dx) a.node.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.2,.75,.25,1)'});
+    }
+  }
+  return {draw};
+}
+
+function actorConditions({sheet,modal,btn,esc,change}) {
+  const rules = {...Campaign.combatStates,...Campaign.conditions};
+  const names = Object.keys(Campaign.conditions);
+  const states = ['正常',...Object.keys(Campaign.combatStates)];
+  const symbols = {隐藏:'concealed',束缚:'chains',脆弱:'fragile',正常:'pulse',昏迷:'slumber',死亡:'mortality'};
+  function icon(name) {
+    const stamp = window.__DL__.effectIcons[name];
+    return stamp ? `<i class="stamp ${stamp}" aria-hidden="true"></i>` : glyph(symbols[name]);
+  }
+  function seal(state) {
+    return `<span class="combat-symbol">${icon(state)}</span><b>${state}</b>`;
+  }
+  function badge(person,guest) {
+    const state = person.combatState;
+    if (!state) return '';
+    const label = [guest ? '查看状态' : '标记状态',person.name,state].join(' · ');
+    return btn('conditions',label,seal(state),'combat-seal',`aria-haspopup="dialog" data-mark="${state}"`);
+  }
+  function shield(name,option=false) {
+    const attr = option ? '' : ` data-mark="${name}" title="${name}"`;
+    return `<span class="effect-shield"${attr}>${icon(name)}<b>${name}</b>${option ? glyph('checkmark') : ''}</span>`;
+  }
+  function marksHTML(person) {
+    const marks = person.conditions;
+    const ordered = Campaign.restrained(person) ? ['束缚',...marks.filter(name=>name!=='束缚')] : marks;
+    const more = [1,2,3,4,5].filter(n=>marks.length>n+1).map(n=>
+      `<strong class="effect-shield" data-limit="${n}" title="${ordered.slice(n).join('、')}">+${marks.length-n}</strong>`).join('');
+    return ordered.map(name=>shield(name)).join('')+more;
+  }
+  function bar(person,guest) {
+    const marks = person.conditions || [];
+    if (!marks.length && (guest || person.combatState)) return '';
+    const label = [guest ? '查看状态' : '标记状态',person.name,marks.join('、')].filter(Boolean).join(' · ');
+    return btn('conditions',label,marks.length ? marksHTML(person) : glyph('plus')+'状态','condition-bar',
+      `aria-haspopup="dialog" data-count="${marks.length}"`);
+  }
+  function rule(name) {
+    const text = esc(rules[name]).replace(/优势|劣势|无法移动或行动|无法移动|不会成为攻击目标|1 点或更多生命|长休/g,'<em>$&</em>');
+    return `<section class="condition-rule" data-mark="${name}">
+      <h3>${icon(name)}${name}</h3><p id="rule-${name}">${text}</p></section>`;
+  }
+  const title = person => '角色状态<span>' + esc(person.name) + '</span>';
+  function view(person,key,index) {
+    const entries = [person.combatState,...(person.conditions || [])].filter(Boolean);
+    if (!entries.length) return;
+    const form = sheet(title(person),entries.map(rule).join(''),'完成',()=>{},null,'conditions');
+    form.querySelector('.cancel').hidden = true;
+    form.dataset.team = key;
+    form.dataset.index = index;
+  }
+  function refresh(next,prev) {
+    if (!modal.open || modal.dataset.kind!=='conditions') return;
+    const {team,index} = modal.querySelector('form').dataset;
+    const old = prev[team][index], person = next[team][index];
+    if (!person || (!person.conditions?.length && !person.combatState) || person.name!==old.name || person.seat!==old.seat) modal.close();
+    else if (old.combatState!==person.combatState || !RoomState.equal(old.conditions,person.conditions)) view(person,team,index);
+  }
+  function edit(person,focus,actor,team) {
+    const current = person.conditions || [];
+    let state = person.combatState, recovery;
+    const sleeping = team.filter(p=>p.combatState==='昏迷');
+    const status = states.map(name=>`<button type="button" data-state="${name}" data-mark="${name}" ${name==='正常'?'':'aria-describedby="rule-'+name+'"'}>
+      ${icon(name)}<b>${name}</b></button>`).join('');
+    const options = names.map(name=>`<button type="button" data-mark="${name}" aria-pressed="${current.includes(name)}" aria-describedby="rule-${name}">
+      ${shield(name,true)}</button>`).join('');
+    const wake = state==='昏迷' ? `<div class="recovery">
+      <button type="button" data-wake="heal">${glyph('heart')}盟友治疗 +1</button>
+      <button type="button" data-wake="rest" title="${esc(sleeping.map(p=>p.name).join('、'))}">${glyph('moon')}长休唤醒 ${sleeping.length} 人</button>
+      </div>` : '';
+    const form = sheet(title(person),`<div class="condition-layout">
+      <div class="state-preview" data-side="${actor.dataset.actor==='enemy'?1:0}" aria-hidden="true"><div class="preview-seal"></div><div class="condition-bar"></div></div>
+      <div class="state-control"><h3>战斗状态</h3>
+        <div class="combat-options" role="group" aria-label="战斗状态">${status}</div>${wake}</div>
+      <div class="mark-control"><h3>持续效应</h3>
+        <div class="condition-options" role="group" aria-label="持续效应">${options}
+          <button type="button" class="clear-marks">${glyph('erase')}清除效应</button>
+        </div></div></div>
+      <div class="condition-preview">${Object.keys(rules).map(rule).join('')}</div>`,'应用',()=>{
+        const next = selected();
+        if (!recovery && state===person.combatState && next.length===current.length && next.every(name=>current.includes(name))) return;
+        if (recovery==='heal' && full()) throw Error('生命已满，请确认恢复方式');
+        change(()=>{
+          person.conditions = next;
+          if (state) person.combatState = state;
+          else delete person.combatState;
+          if (recovery==='heal') person.values[0][0]++;
+          if (recovery==='rest') for (const ally of sleeping) delete ally.combatState;
+        },'','scene');
+      },null,'conditions');
+    const portrait = form.querySelector('.state-preview');
+    portrait.prepend(actor.querySelector('.paper').cloneNode(true));
+    const stamps = portrait.querySelector('.condition-bar');
+    const modes = [...form.querySelectorAll('[data-state]')];
+    const choices = [...form.querySelectorAll('.condition-options [data-mark]')];
+    const heal = form.querySelector('[data-wake=heal]');
+    const full = ()=>person.values[0][0]>=person.values[0][1];
+    const selected = ()=>choices.filter(b=>b.ariaPressed==='true').map(b=>b.dataset.mark);
+    const clear = form.querySelector('.clear-marks');
+    function preview(name) {
+      for (const el of form.querySelectorAll('.condition-rule')) el.classList.toggle('reading',name===el.dataset.mark);
+    }
+    function update() {
+      const marks = selected();
+      clear.disabled = stamps.hidden = !marks.length;
+      stamps.dataset.count = marks.length;
+      stamps.innerHTML = marksHTML({conditions:marks});
+      if (state) portrait.dataset.combat = state;
+      else delete portrait.dataset.combat;
+      portrait.querySelector('.preview-seal').innerHTML = state ? seal(state) : '';
+      for (const b of modes) b.ariaPressed = String(b.dataset.state===(state || '正常'));
+      for (const b of form.querySelectorAll('[data-wake]')) b.ariaPressed = String(b.dataset.wake===recovery);
+      if (heal) heal.disabled = full();
+      form.querySelector('.primary').textContent = recovery==='rest' ? '确认长休' : recovery==='heal' ? '确认治疗' : '应用';
+    }
+    for (const button of modes) {
+      const name = button.dataset.state;
+      if (name!=='正常') button.onpointerenter = button.onfocus = ()=>preview(name);
+      button.onclick = ()=>{
+        recovery = null;
+        state = name==='正常' ? undefined : name;
+        preview(state || selected()[0]);
+        update();
+      };
+    }
+    for (const button of form.querySelectorAll('[data-wake]')) {
+      button.onclick = ()=>{
+        recovery = recovery===button.dataset.wake ? null : button.dataset.wake;
+        state = recovery ? undefined : '昏迷';
+        preview('昏迷');
+        update();
+      };
+    }
+    for (const button of choices) {
+      const read = () => preview(button.dataset.mark);
+      button.onpointerenter = button.onfocus = read;
+      button.onclick = ()=>{
+        button.ariaPressed = String(button.ariaPressed!=='true');
+        read();
+        update();
+      };
+    }
+    clear.onclick = ()=>{
+      for (const button of choices) button.ariaPressed = 'false';
+      preview(state);
+      update();
+    };
+    preview(focus || state || current[0]);
+    update();
+  }
+  return {bar,badge,view,edit,refresh};
+}
+
+const RollRules = (() => {
+  const titles = {hope:'希望', fear:'恐惧', critical:'关键成功', gm:'主持人'};
+  const inRange = (x,min,max) => Number.isInteger(x) && x >= min && x <= max;
+  function die(sides) {
+    const sample = new Uint8Array(1);
+    do crypto.getRandomValues(sample); while (sample[0] >= 256 - 256 % sides);
+    return sample[0] % sides + 1;
+  }
+  const mainDice = gm => gm ? [die(20)] : [die(12),die(12)];
+  const sum = faces => faces.reduce((a,b)=>a+b,0);
+  function pool(r) {
+    const dice=r.faces.length===1 ? [['gm','主持人',20]] : [['hope','希望',12],['fear','恐惧',12]];
+    if (r.edge) dice.push(['edge',r.edge>0?'优势':'劣势',6]);
+    return dice.map(([key,name,sides],i)=>({key,name,sides,value:r.faces[i]??Math.abs(r.edge),sign:key==='edge'?Math.sign(r.edge):1}));
+  }
+  function setDice(r,values) {
+    r.faces=values.slice(0,r.faces.length);
+    if (r.edge) r.edge=Math.sign(r.edge)*values.at(-1);
+  }
+  const diceTotal=(dice,values)=>sum(values.map((n,i)=>n*dice[i].sign));
+  // 同组比较结算点数，逐骰比较骰面。取高或取低时保留原骰参与比较。
+  function reroll(r,targets,count,mode,each) {
+    const dice=pool(r);
+    const selected=dice.filter(d=>targets.includes(d.key));
+    if (!selected.length || !inRange(count,1,6) || !['replace','high','low'].includes(mode)) throw Error('请选择要重掷的骰子和次数');
+    const rolls=[dice.map(d=>d.value)];
+    const batches=[];
+    for (let i=0;i<count;i++) {
+      const batch=selected.map(d=>({key:d.key,value:die(d.sides)}));
+      batches.push(batch);
+      rolls.push(dice.map(d=>batch.find(f=>f.key===d.key)?.value??d.value));
+    }
+    const better=(a,b)=>mode==='high'?a>b:a<b;
+    const score=values=>diceTotal(dice,values);
+    let kept=rolls.at(-1);
+    if (mode!=='replace') kept=rolls.reduce((best,row)=>each?
+      row.map((n,i)=>better(n,best[i])?n:best[i]):better(score(row),score(best))?row:best);
+    setDice(r,kept);
+    const combined=rolls.every(row=>row.some((v,i)=>v!==kept[i]));
+    if (combined) rolls.push(kept);
+    return {rolls,batches,combined};
+  }
+  function valid(r,gm) {
+    return r && Array.isArray(r.faces) && r.faces.length===(gm?1:2) &&
+      r.faces.every(n=>inRange(n,1,gm?20:12)) && inRange(r.edge,-6,6) &&
+      inRange(r.bonus,-9999,9999) && inRange(r.delta,-999,999) && inRange(r.cost,0,gm?0:5) &&
+      (r.clearStress===undefined || typeof r.clearStress==='boolean') &&
+      (r.force==='' || !gm && ['hope','fear'].includes(r.force));
+  }
+  function result(r) {
+    const [hope,fear] = r.faces;
+    const kind = !fear ? 'gm' : hope===fear && r.force!=='fear' ? 'critical' : r.force || (hope>fear ? 'hope' : 'fear');
+    return {kind,total:sum(r.faces)+r.edge+r.bonus+r.delta};
+  }
+  // 所有变动都由最后保留的骰组计算，先付经历再领取奖励。
+  function settlement(table,person,r) {
+    const {kind,total} = result(r);
+    const name = person?.name || '主持人';
+    const terms=[...r.faces,r.edge,r.bonus,r.delta].filter(Boolean);
+    const formula=terms.map((n,i)=>i===0?n:(n>0?' + ':' − ')+Math.abs(n)).join('');
+    const title=person?titles[kind]:'';
+    const message = name+' · '+total+(title?' '+title:'')+'  ('+formula+')';
+    const notice={roll:message,name,kind,title,total,formula};
+    if (!person) return {message,notice,apply(){}};
+    const [hope,max] = person.values[3], stress = person.values[2][0];
+    const gain = kind!=='fear';
+    const nextHope = Math.min(max,hope-r.cost+Number(gain));
+    const nextFear = Math.min(12,table.fear+Number(!gain));
+    const nextStress = Math.max(0,stress-Number(kind==='critical' && r.clearStress!==false));
+    const changes = [];
+    if (r.cost) changes.push('经历 −'+r.cost+' 希望');
+    if (gain) changes.push(hope-r.cost<max ? '希望 +1' : '希望已满');
+    else changes.push(table.fear<12 ? '恐惧 +1' : '恐惧已满');
+    return {message,notice,changes,apply(){
+      person.values[3][0]=nextHope;
+      person.values[2][0]=nextStress;
+      table.fear=nextFear;
+    }};
+  }
+  return {titles,die,mainDice,pool,setDice,diceTotal,reroll,valid,result,settlement};
+})();
+
+// 正多面体共用同一套面坐标，数字、镶边和高光都随面一起转动。
+const Dice3D = (() => {
+  const {sin,cos,PI,sqrt,random} = Math;
+  const add = (a,b) => a.map((x,i)=>x+b[i]);
+  const scale = (p,k) => p.map(x=>x*k);
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross = ([x,y,z],[u,v,w]) => [y*w-z*v,z*u-x*w,x*v-y*u];
+  const unit = a => scale(a,1/sqrt(dot(a,a)));
+  const sub = (a,b) => add(a,scale(b,-1));
+  const mean = points => scale(points.reduce(add),1/points.length);
+  const rotate = (p,axis,c,s) => add(add(scale(p,c),scale(cross(axis,p),s)),scale(axis,dot(axis,p)*(1-c)));
+  const zAxis = [0,0,1];
+  const light = unit([-.48,-.68,1]);
+  const half = unit(add(light,zAxis));
+  const skins = {
+    hope:  {sides:12,base:[255,194,74],shine:'#ffe4a0',ink:'#472006',rim:'#fff6c3'},
+    fear:  {sides:12,base:[183,32,54],shine:'#ff7562',ink:'#ffe7bd',rim:'#ffa886'},
+    gm:    {sides:20,base:[32,126,126],shine:'#90f5df',ink:'#fff2bd',rim:'#ffdda2'},
+    edge:  {sides:6,base:[232,213,174],shine:'#fff3cf',ink:'#3e281e',rim:'#fff0d1'}
+  };
+  const mark=new Image();
+  mark.src=window.__DL_ASSETS__.dlh_mark;
+  function emblem(skin) {
+    if (skin.stamp) return skin.stamp;
+    const stamp=document.createElement('canvas');
+    stamp.width=stamp.height=160;
+    const ctx=stamp.getContext('2d');
+    ctx.drawImage(mark,0,0,160,160);
+    ctx.globalCompositeOperation='source-in';
+    ctx.fillStyle=skin.ink;
+    ctx.fillRect(0,0,160,160);
+    return skin.stamp=stamp;
+  }
+  function mesh(sides) {
+    const vertices=[], normals=[], phi=(1+sqrt(5))/2;
+    for (const a of [-1,1]) {
+      for (let i=0;i<3;i++) {
+        const v=[0,0,0];
+        v[i]=a;
+        if (sides===6) normals.push(v);
+        for (const b of [-1,1]) {
+          const w=[0,a,b*phi];
+          vertices.push(unit([...w.slice(i),...w.slice(0,i)]));
+        }
+      }
+    }
+    if (sides===6) {
+      vertices.length=0;
+      for (const a of [-1,1]) for (const b of [-1,1]) for (const c of [-1,1]) vertices.push(unit([a,b,c]));
+    } else {
+      // 二十面体每个三角面的中心就是对偶十二面体的一个顶点。
+      for (const a of vertices) for (const b of vertices) for (const c of vertices) {
+        if (a===b || a===c || b===c || dot(a,b)<.44 || dot(a,c)<.44 || dot(b,c)<.44) continue;
+        const n=unit(add(add(a,b),c));
+        if (!normals.some(v=>dot(v,n)>.999)) normals.push(n);
+      }
+    }
+    const points=sides===12?normals:vertices;
+    const axes=sides===12?vertices:normals;
+    let next=1;
+    const faces=axes.map((n,i)=>{
+      const opposite=axes.findIndex(v=>dot(v,n)<-.999);
+      const value=i<opposite?next++:0;
+      const max=Math.max(...points.map(v=>dot(v,n)));
+      const group=points.filter(v=>dot(v,n)>max-.001);
+      const center=mean(group), y=unit(sub(center,group[0])), x=cross(y,n);
+      const angle=p=>Math.atan2(dot(p,y),dot(p,x));
+      group.sort((a,b)=>angle(a)-angle(b));
+      return {n,x,y,group,center,value,opposite};
+    });
+    for (const f of faces) if (!f.value) f.value=sides+1-faces[f.opposite].value;
+    return faces;
+  }
+  const shapes = {};
+  function model(kind,value) {
+    const skin=skins[kind], sides=skin.sides;
+    const faces=shapes[sides]??=mesh(sides);
+    const up=faces.find(f=>f.value===value);
+    const align=p=>{
+      const q=[dot(p,up.x),dot(p,up.y),dot(p,up.n)];
+      return sides===6?rotate(q,zAxis,Math.SQRT1_2,Math.SQRT1_2):q;
+    };
+    return {skin, faces:faces.map(f=>({
+      n:align(f.n),x:align(f.x),y:align(f.y),center:align(f.center),group:f.group.map(align),value:f.value
+    }))};
+  }
+  function outline(ctx,points,at,k) {
+    ctx.beginPath();
+    for (const p of points) ctx.lineTo(at[0]+(p[0]-at[0])*k,at[1]+(p[1]-at[1])*k);
+    ctx.closePath();
+  }
+  function face(ctx,f,skin,transform,n) {
+    const points=f.group.map(transform), at=transform(f.center);
+    const x=transform(f.x), y=transform(f.y);
+    const lit=Math.max(0,dot(n,light));
+    const glint=Math.pow(Math.max(0,dot(n,half)),16);
+    const shade=(.19+.74*lit+.16*n[2])*(.69+.42*n[2]**6);
+    const color = (k,extra=0)=>'rgb('+skin.base.map(c=>Math.round(c*k+extra)).join(',')+')';
+    const fill=ctx.createLinearGradient(at[0]-.35,at[1]-.48,at[0]+.34,at[1]+.58);
+    fill.addColorStop(0,color(shade*1.14,glint*102+6));
+    fill.addColorStop(.42,color(shade,glint*38));
+    fill.addColorStop(.45,color(shade*.94,glint*34));
+    fill.addColorStop(1,color(shade*.65,3));
+    outline(ctx,points,at,1);
+    ctx.lineJoin='round';
+    ctx.lineWidth=.024;
+    ctx.fillStyle=ctx.strokeStyle=color(shade*.48);
+    ctx.stroke();
+    ctx.fill();
+    outline(ctx,points,at,.965);
+    ctx.fillStyle=fill;
+    ctx.fill();
+    ctx.globalAlpha=.22+lit*.55;
+    ctx.lineWidth=.016;
+    ctx.strokeStyle=skin.rim;
+    ctx.stroke();
+    for (let i=0;i<points.length;i++) {
+      const a=points[i],b=points[(i+1)%points.length];
+      const mid=mean([a,b]);
+      const highlight=Math.max(0,dot(unit(sub(mid,at)),light));
+      ctx.beginPath();
+      ctx.moveTo(...a.slice(0,2));
+      ctx.lineTo(...b.slice(0,2));
+      ctx.lineWidth=.019;
+      ctx.globalAlpha=highlight*(.48+.5*lit);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=.19+glint*.5;
+    outline(ctx,points,at,.84);
+    ctx.lineWidth=.009;
+    ctx.stroke();
+    ctx.globalAlpha=1;
+    if (n[2]<.055) return;
+    ctx.save();
+    ctx.transform(x[0],x[1],y[0],y[1],at[0],at[1]);
+    if (skin.sides===6) ctx.rotate(-PI/4);
+    ctx.globalAlpha=.16+.84*n[2]**2;
+    if (skin.sides!==6 && f.value===skin.sides && mark.naturalWidth) {
+      const r=skin.sides===20?.247:.351;
+      ctx.drawImage(emblem(skin),-r,-r,r*2,r*2);
+      ctx.restore();
+      return;
+    }
+    const size=skin.sides===20?.386:skin.sides===6?.69:.54;
+    const offset=skin.sides===20?.042:0;
+    ctx.scale(.01,.01);
+    ctx.font='700 '+size*100+'px Pulp,Georgia,serif';
+    ctx.textAlign='center';
+    const measure=ctx.measureText(String(f.value));
+    const base=offset*100+(measure.actualBoundingBoxAscent-measure.actualBoundingBoxDescent)/2;
+    ctx.fillStyle=skin.rim;
+    ctx.globalAlpha=.31*n[2];
+    ctx.fillText(f.value,0,base+1.4,size*108);
+    ctx.fillStyle=skin.ink;
+    ctx.globalAlpha=.14+.86*n[2]**2;
+    ctx.fillText(f.value,0,base,size*108);
+    if (f.value===6 || f.value===9) ctx.fillRect(-size*21,base+2,size*42,1.6);
+    if (skin.sides===12) {
+      ctx.beginPath();
+      ctx.moveTo(0,-40);ctx.lineTo(3,-34);ctx.lineTo(0,-29);ctx.lineTo(-3,-34);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function render(ctx,body,x,y,r,yaw,axis,angle,height=0) {
+    const c=cos(angle),s=sin(angle),cz=cos(yaw),sz=sin(yaw);
+    const transform=p=>{
+      const q=rotate(rotate(p,zAxis,cz,sz),axis,c,s);
+      return body.skin===skins.edge?rotate(q,[1,0,0],.975,.222):q;
+    };
+    const surface=body.faces.map(f=>({f,n:transform(f.n)})).filter(p=>p.n[2]>.001).sort((a,b)=>a.n[2]-b.n[2]);
+    const contact=Math.max(...surface.flatMap(({f})=>f.group.map(p=>transform(p)[2])));
+    const spread=1.42+height*.21;
+    ctx.save();
+    ctx.translate(x+r*(.12+height*.23),y+r*(.19+height*.27));
+    ctx.scale(r*spread,r*spread*.87);
+    const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+    shadow.addColorStop(0,'#000');shadow.addColorStop(.43,'#000c');shadow.addColorStop(1,'#0000');
+    ctx.globalAlpha=1/(1+height);
+    ctx.fillStyle=shadow;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x,y);
+    const radius=r*(1+.085*height+.06*(contact-.8));
+    ctx.scale(radius,radius);
+    for (const {f,n} of surface) face(ctx,f,body.skin,transform,n);
+    ctx.restore();
+  }
+  function size(canvas) {
+    const ratio=canvas.clientWidth<300 ? 2 : Math.min(2,devicePixelRatio||1);
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    canvas.width=w*ratio;canvas.height=h*ratio;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(ratio,ratio);
+    return {ctx,w,h};
+  }
+  function pool(faces,edge) {
+    return RollRules.pool({faces,edge}).map(d=>model(d.key,d.value));
+  }
+  function still(canvas,faces,edge,preview=false) {
+    const {ctx,w,h}=size(canvas), bodies=pool(faces,edge);
+    const r=Math.min(h*.435,w/(bodies.length*2.22));
+    bodies.forEach((body,i)=>{
+      const sign=i===0?-1:1;
+      const x=w/2+(i-(bodies.length-1)/2)*r*(preview?1.71:2.19);
+      render(ctx,body,x,h*(preview && i===1?.56:.49),r*(body.skin===skins.edge?.81:1),
+        sign*(preview?.3:.085),unit([1,sign*.7,0]),preview?sign*.28:0);
+    });
+  }
+  // 屏幕是承接骰子的平面。抛物线各段由反弹系数衰减，落地后按剩余路程滚动。
+  function toss(canvas,batches) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    const {ctx,w,h}=size(canvas);
+    const count=batches.length, group=batches[0].length;
+    const cols=Math.max(1,Math.min(count,Math.round(sqrt(count*w/(h*group)))));
+    const rows=Math.ceil(count/cols);
+    const radius=Math.min(97,h/(rows*2.9+4.9),w/(cols*group*2.58+cols*.74+1.25));
+    const direction=random()<.5?-1:1;
+    const vertical=random()<.5?-1:1;
+    const sideways=w>h*1.25;
+    const run=direction*w*(sideways?.29+random()*.12:.18+random()*.15);
+    const throwTime=1240+random()*140;
+    const dice=batches.flatMap((batch,j)=>batch.map(({key,value},i)=>{
+      const row=Math.floor(j/cols), rowSize=Math.min(cols,count-row*cols);
+      const column=j%cols-(rowSize-1)/2;
+      const lane=i-(group-1)/2;
+      const x=w*.5+(column*(2.55*group+.74)+lane*2.55)*radius+(random()-.5)*radius*.38;
+      const y=h*.49+((row-(rows-1)/2)*2.95+(random()-.5)*(count===1?1.64:.4))*radius;
+      const r=radius*(key==='edge' && group>1?.81:1);
+      const dx=run+(random()-.5)*radius*.55;
+      const dy=vertical*h*(sideways?.32+random()*.23:.46+random()*.12);
+      return {body:model(key,value),r,x,y,dx,dy,axis:unit([dy,-dx,0]),yaw:random()*.64-.32,
+        spin:(random()-.5)*10,arc:(random()-.5)*r*1.6,delay:(direction===1?i:group-i-1)*58+j*40+random()*30,duration:throwTime+random()*140};
+    }));
+    function pose(d,t) {
+      const {body,r,x,y,dx,dy,axis,yaw,spin,arc}=d;
+      let height=4.6*(1-t*t/.09);
+      for (const [from,to,peak] of [[.3,.52,1.1],[.52,.66,.38],[.66,.75,.115],[.75,.81,.035]]) {
+        if (t>=from) {
+          const u=(t-from)/(to-from);
+          height=Math.max(0,4*peak*u*(1-u));
+        }
+      }
+      const left=(1-t)**2*(1+.55*t);
+      const bend=sin(left*PI)*arc;
+      const px=x+dx*left+bend*axis[0], py=y+dy*left+bend*axis[1];
+      const angle=-left*Math.hypot(dx,dy)/r*1.26-5*Math.max(0,1-t/.52)**2;
+      const rock=t<.8?0:.12*sin(10*PI*t)*(1-t)*5;
+      return {body,x:px,y:py,r,yaw:yaw+spin*left,axis,angle:angle+rock,height,t};
+    }
+    function draw({body,x,y,r,yaw,axis,angle,height,t}) {
+      if (t>.3 && t<.6) {
+        const k=(t-.3)/.3;
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.fillStyle=body.skin.shine;
+        ctx.globalAlpha=(1-k)**2*.8;
+        for(let i=0;i<17;i++) {
+          ctx.rotate(2.4);
+          ctx.fillRect(r*(.84+k*(1+i%4*.56)),0,r*.12,1.4);
+        }
+        ctx.restore();
+      }
+      render(ctx,body,x,y,r,yaw,axis,angle,height);
+    }
+    return new Promise((resolve,reject)=>{
+      let start;
+      function frame(now) {
+        try {
+          start??=now;
+          ctx.clearRect(0,0,w,h);
+          let done=true;
+          const poses=[];
+          for (const d of dice) {
+            const t=(now-start-d.delay)/d.duration;
+            if (t<1) done=false;
+            if (t>=0) poses.push(pose(d,Math.min(1,t)));
+          }
+          // 投掷路径相交时沿两颗骰子的连心线分开，避免多组骰子穿插。
+          for (let pass=0;pass<3;pass++) for (let i=1;i<poses.length;i++) for (let j=0;j<i;j++) {
+            const a=poses[j],b=poses[i];
+            const distance=a.r*(1+.085*a.height)+b.r*(1+.085*b.height);
+            const dx=b.x-a.x, dy=b.y-a.y, gap=Math.hypot(dx,dy);
+            if (gap>=distance || !gap) continue;
+            const k=(distance-gap)/2/gap;
+            a.x-=dx*k; a.y-=dy*k;
+            b.x+=dx*k; b.y+=dy*k;
+          }
+          poses.forEach(draw);
+          if (done) setTimeout(resolve,370);
+          else requestAnimationFrame(frame);
+        } catch(error) { reject(error); }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  return {toss,still};
+})();
+
+function deskDice({desk,room,links,change,table,esc,btn,toast,tilt}) {
+  const dialog=document.querySelector('#diceDialog');
+  const dock=desk.querySelector('#diceDock'), track=desk.querySelector('#fearTrack');
+  const launch=desk.querySelector('#rollDice'), toggle=desk.querySelector('[data-do=toggle-dice]');
+  const $=selector=>dialog.querySelector(selector);
+  const signed=n=>n>0?'+'+n:String(n);
+  const {titles,settlement}=RollRules;
+  const key='dlht.roll.'+location.pathname+(room.guest?location.hash:'');
+  const options=(entries,choice)=>entries.map(([v,title])=>`<option value="${v}" ${v===choice?'selected':''}>${esc(title)}</option>`).join('');
+  const heading=(name,cls)=>`<div class="dice-heading ${cls}">${name}</div>`;
+  const counter=(name,text,value=0)=>`<div class="roll-counter"><label for="roll-${name}">${text}</label>
+    <div>${btn('decrease','减少'+text,glyph('minus'))}
+    <input id="roll-${name}" name="${name}" type="number" min="-999" max="999" value="${value}" required>
+    ${btn('increase','增加'+text,glyph('plus'))}</div></div>`;
+  const check=(name,text,value,extra='',icon='')=>`<label class="dice-choice">
+    <input type="checkbox" name="${name}" value="${value}">${icon?glyph(icon):''}
+    <i>${glyph('checkmark')}</i><span>${esc(text)}</span><strong>${extra}</strong></label>`;
+  const rule=`<span class="filigree"></span>`;
+  launch.innerHTML=glyph('polyhedron')+'<b>掷骰</b>';
+  const gems=Array.from({length:12},(_,i)=>room.guest?'<i></i>':
+    btn('fear-set','恐惧 '+(i+1),'', '',`data-value="${i+1}"`)).join('');
+  track.innerHTML=`<div class="fear-head">${rule}${glyph('dread')}<b>恐惧</b><strong></strong>${rule}</div>
+    ${room.guest?'':btn('fear-down','减少恐惧',glyph('minus'))}
+    <div class="fear-gems" aria-label="恐惧点" role="group">${gems}</div>
+    ${room.guest?'':btn('fear-up','增加恐惧',glyph('plus'))}`;
+  let draft, busy=false, restore=true, error='', timer;
+  const player=()=>room.guest?room.own():table().players.slice(0,table().playerCount)[draft.index];
+  const link=p=>room.guest?room.bound():p?.link;
+  function problem() {
+    if (!table().diceEnabled) return '本战役已关闭掷骰';
+    if (room.guest && !room.canPlay()) return '未连接到当前座位';
+    if (draft.gm) return '';
+    const p=player();
+    if (!p || p.name!==draft.name || p.seat!==draft.seat || link(p)?.id!==draft.linkId) return '角色或车卡关联已更改';
+    if (room.guest && draft.previous!==room.lastRoll) return '此座位已有其他掷骰结果';
+    if (p.combatState) return p.name+'处于'+p.combatState+'状态';
+    if ((draft.roll?.cost ?? cost())>p.values[3][0]) return '希望不足';
+    return '';
+  }
+  function remember() {
+    try {
+      if (draft?.roll) sessionStorage.setItem(key,JSON.stringify(draft));
+      else sessionStorage.removeItem(key);
+    } catch { /* 临时存储不可用时仍保留当前弹窗。 */ }
+  }
+  function close() {
+    clearTimeout(timer);
+    busy=false;
+    draft=null;
+    remember();
+    dialog.close();
+    dialog.replaceChildren();
+    tilt.sync();
+  }
+  dialog.oncancel=e=>{
+    e.preventDefault();
+    if (!draft?.roll) close();
+  };
+  dialog.onclick=e=>{
+    if (e.target===dialog && !draft?.roll) return close();
+    const b=e.target.closest('button');
+    if (!b || busy) return;
+    const action=b.dataset.do;
+    if (action==='close' && !draft.roll) close();
+    if (action==='decrease' || action==='increase') {
+      const input=b.parentElement.querySelector('input');
+      if (action==='increase') input.stepUp(); else input.stepDown();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if (action==='effect') addEffect();
+    if (action==='remove') {
+      b.closest('.roll-effect').remove();
+      updateSetup();
+    }
+    if (action==='force') {
+      draft.roll.force=b.dataset.force;
+      updateResult();
+    }
+    if (action==='reroll') rollAgain(b.dataset.mode);
+    if (action==='pick-roll') {
+      const values=draft.rolls[Number(b.dataset.pick)];
+      RollRules.setDice(draft.roll,values);
+      updateResult();
+      drawStill();
+    }
+    if (action==='swap') {
+      draft.roll.faces.reverse();
+      updateResult();
+      drawStill();
+    }
+    if (action==='confirm') confirmResult();
+  };
+  function refresh() {
+    const t=table();
+    if (!t) return;
+    toggle.setAttribute('aria-checked',t.diceEnabled);
+    dock.hidden=!t.diceEnabled || room.guest && !room.mine;
+    if (!dock.hidden) {
+      track.querySelector('strong').textContent=t.fear;
+      const meter=track.querySelector('.fear-gems');
+      meter.setAttribute('aria-label','恐惧 '+t.fear+'/12');
+      [...meter.children].forEach((gem,i)=>{
+        gem.classList.toggle('lit',i<t.fear);
+        if (!room.guest) gem.setAttribute('aria-pressed',i<t.fear);
+      });
+      if (!room.guest) {
+        track.querySelector('[data-do=fear-down]').disabled=t.fear===0;
+        track.querySelector('[data-do=fear-up]').disabled=t.fear===12;
+      }
+      launch.disabled=room.guest && !room.canAct();
+    }
+    if (restore && (!room.guest || room.canPlay())) {
+      restore=false;
+      try {
+        const saved=JSON.parse(sessionStorage.getItem(key));
+        if (saved && RoomState.valid(saved.id) && RollRules.valid(saved.roll,saved.gm) &&
+            !(room.guest && (saved.gm || saved.seat!==room.mine || room.lastRoll===saved.id))) {
+          const dice=RollRules.pool(saved.roll);
+          if (!Array.isArray(saved.rolls) || saved.rolls.length>8 || !saved.rolls.every(row=>
+            Array.isArray(row) && row.length===dice.length &&
+            row.every((n,i)=>Number.isInteger(n) && n>=1 && n<=dice[i].sides))) delete saved.rolls;
+          if (!Number.isInteger(saved.count) || saved.count<1 || saved.count>6) saved.count=1;
+          if (!Array.isArray(saved.targets)) delete saved.targets;
+          else saved.targets=dice.filter(d=>saved.targets.includes(d.key)).map(d=>d.key);
+          draft=saved;
+          dialog.showModal();
+          tilt.sync();
+          resultPanel();
+        } else remember();
+      } catch { remember(); }
+    }
+    if (!dialog.open) return;
+    if (room.guest && draft?.id && room.lastRoll===draft.id) return close();
+    if (dialog.dataset.phase==='result') updateResult();
+    if (dialog.dataset.phase==='setup') updateSetup();
+  }
+  room.refreshDice=refresh;
+  room.rollError=(id,message)=>{
+    if (draft?.id!==id) return;
+    busy=false;
+    clearTimeout(timer);
+    error=message;
+    updateResult();
+  };
+  function open() {
+    if (!table().diceEnabled || dialog.open || room.guest && !room.canAct()) return;
+    const t=table(), selected=t.room&&!room.guest?-1:t.selected;
+    const names=[[-1,'主持人'],...t.players.slice(0,t.playerCount).map((p,i)=>[i,p.name])];
+    const identity=room.guest?`<b>${esc(room.own().name)}</b>`:
+      `<select name="roller" aria-label="掷骰者">${options(names,selected)}</select>`;
+    dialog.dataset.phase='setup';
+    dialog.innerHTML=`<form class="dice-panel">
+      ${heading(`<h2 id="diceTitle"></h2><canvas aria-hidden="true"></canvas>
+        <div class="pool-key"></div><div class="dice-identity">${identity}</div>`,'setup-heading')}
+      <div class="dice-controls">
+      <div class="dice-body">
+        <div class="roll-top"><b>掷骰准备</b>${btn('close','关闭',glyph('close'),'dice-close')}</div>
+        <div class="roll-modifiers"></div>
+        ${counter('bonus','额外加值')}
+        <div class="roll-edges">
+          ${check('advantage','优势',1,'+1D6','earlier')}${check('disadvantage','劣势',-1,'−1D6','later')}
+        </div>
+        <div class="roll-effects"></div>
+        ${btn('effect','添加效应',glyph('plus')+'添加效应')}
+        <div class="dice-error" role="alert"></div>
+      </div>
+      <button class="roll-submit" type="submit">${glyph('polyhedron')}<b>掷骰</b><span></span></button>
+      </div>
+    </form>`;
+    printSky($('.dice-heading'));
+    const form=$('form');
+    form.oninput=updateSetup;
+    form.onsubmit=e=>{ e.preventDefault(); start(); };
+    if (!room.guest) form.elements.roller.onchange=()=>choose(+form.elements.roller.value);
+    dialog.showModal();
+    tilt.sync();
+    choose(selected);
+  }
+  function drawStill() {
+    const canvas=$('.dice-heading canvas');
+    if (!canvas || !draft) return;
+    const r=draft.roll;
+    Dice3D.still(canvas,r?.faces || (draft.gm?[20]:[12,8]),r?.edge,!r);
+  }
+  window.addEventListener('resize',drawStill);
+  document.fonts.ready.then(drawStill);
+  async function choose(index) {
+    const gm=index===-1, p=gm?null:room.guest?room.own():table().players[index];
+    const linkId=gm?undefined:link(p)?.id;
+    const active=draft={gm,index,linkId,name:gm?'主持人':p.name,seat:p?.seat,previous:room.lastRoll};
+    $('#diceTitle').textContent=gm?'二十面骰':'二元骰';
+    $('.pool-key').innerHTML=gm?'<span>1D20</span>':
+      `<span class="hope">${glyph('hope')}希望 D12</span><span class="fear">${glyph('dread')}恐惧 D12</span>`;
+    drawStill();
+    const box=$('.roll-modifiers');
+    box.textContent=linkId?'正在读取人物卡…':'';
+    updateSetup();
+    if (!linkId) return;
+    try {
+      const data=await links.request('modifiers',{id:linkId});
+      if (draft!==active || active.roll) return;
+      if (data.id!==linkId) throw Error('人物卡已更改');
+      const names=['敏捷','力量','灵巧','本能','风度','知识'];
+      const number=v=>/^[+-]?\d{1,3}$/.test(String(v).trim())?Number(v):null;
+      const traits=data.traits.map((v,i)=>[names[i],number(v)]).filter(([,v])=>v!=null);
+      const exp=data.experiences.slice(0,5).map(([n,v])=>[String(n??'').trim(),number(v)]).filter(([n])=>n);
+      box.innerHTML=(traits.length?`<div class="roll-traits">${traits.map(([n,v])=>check('trait',n,v,signed(v))).join('')}</div>`:'')+
+        (exp.length?`<div class="exp-title"><b>经历</b>${rule}<span>每项 1 希望</span><span class="hope"></span></div>
+          <div class="roll-exp">${exp.map(([n,v])=>check('experience',n,v??'',v===null?'未填':signed(v))).join('')}</div>`:'');
+      updateSetup();
+    } catch(e) {
+      if (draft===active && !active.roll) box.textContent=e.message+'，可手动填入加值';
+    }
+  }
+  function addEffect() {
+    $('.roll-effects').insertAdjacentHTML('beforeend',`<div class="roll-effect">
+      <input type="checkbox" checked aria-label="使用效应"><input type="text" placeholder="效应名称" maxlength="32" aria-label="效应名称">
+      <input type="number" value="1" min="-999" max="999" required aria-label="效应加值">
+      ${btn('remove','移除效应',glyph('close'))}</div>`);
+    $('.roll-effect:last-child input[type=text]').focus();
+    updateSetup();
+  }
+  const checked=name=>[...dialog.querySelectorAll('input[name="'+name+'"]:checked')];
+  const cost=()=>checked('experience').length;
+  function setupValues() {
+    const f=$('form').elements;
+    let bonus=Number(f.bonus.value);
+    for (const field of [...checked('experience'),...checked('trait')]) bonus+=+field.value;
+    for (const row of dialog.querySelectorAll('.roll-effect')) {
+      const field=row.querySelector('input[type=number]');
+      field.disabled=!row.querySelector('input').checked;
+      if (!field.disabled) bonus+=Number(field.value);
+    }
+    const advantage=Number(f.advantage.checked)-Number(f.disadvantage.checked);
+    return {bonus,advantage};
+  }
+  function updateSetup(e) {
+    if (draft?.roll || !draft) return;
+    if (e?.target.name==='trait' && e.target.checked)
+      for (const box of checked('trait')) if (box!==e.target) box.checked=false;
+    const hope=player()?.values[3][0] || 0;
+    if ($('.exp-title')) {
+      $('.exp-title .hope').innerHTML=glyph('hope')+hope;
+      for (const box of dialog.querySelectorAll('[name=experience]')) box.disabled=!box.value || !box.checked && cost()>=hope;
+    }
+    const {bonus,advantage}=setupValues();
+    const cancel=!advantage && checked('advantage').length;
+    const invalid=problem() || (Math.abs(bonus)>9999?'加值总和超出范围':'');
+    $('.dice-error').textContent=invalid;
+    $('.roll-submit').disabled=!!invalid;
+    $('.roll-submit span').textContent=(draft.gm?'1D20':'2D12')+
+      (advantage===1?' + 1D6':advantage===-1?' − 1D6':cancel?' · 优劣抵消':'')+
+      (bonus?' '+signed(bonus):'');
+  }
+  function start() {
+    if (busy || draft.roll || problem()) return;
+    const {bonus,advantage}=setupValues();
+    draft.id=RoomState.token();
+    draft.roll={faces:RollRules.mainDice(draft.gm),edge:advantage?advantage*RollRules.die(6):0,
+      bonus,cost:cost(),force:'',delta:0,clearStress:true};
+    draft.targets=RollRules.pool(draft.roll).filter(d=>d.key!=='edge').map(d=>d.key);
+    draft.count=1;
+    animate([RollRules.pool(draft.roll)]);
+  }
+  async function animate(batches) {
+    busy=true;
+    error='';
+    remember();
+    dialog.dataset.phase='rolling';
+    dialog.innerHTML='<canvas class="dice-table" id="diceTitle" aria-label="正在掷骰"></canvas>';
+    try { await Dice3D.toss($('.dice-table'),batches); }
+    finally { busy=false; resultPanel(); }
+  }
+  const modes={replace:'重掷',high:'重掷取高',low:'重掷取低'};
+  function rollAgain(mode) {
+    const {roll,targets,count,each}=draft;
+    if (!targets.length || !$('#roll-count').validity.valid) return;
+    const {rolls,batches,combined}=RollRules.reroll(roll,targets,count,mode,each);
+    draft.rolls=rolls;
+    draft.combined=combined;
+    animate(batches);
+  }
+  function resultPanel() {
+    const {gm,roll:r}=draft;
+    const dice=RollRules.pool(r);
+    draft.targets??=dice.filter(d=>d.key!=='edge').map(d=>d.key);
+    draft.count??=1;
+    dialog.dataset.phase='result';
+    const overrides=[['','按骰面','polyhedron'],['hope','改为希望','hope'],['fear','改为恐惧','dread']];
+    const modeIcons={replace:'reroll',high:'earlier',low:'later'};
+    const targets=dice.map(d=>check('target',d.name,d.key,'D'+d.sides)).join('');
+    dialog.innerHTML=`<div class="dice-panel">
+      ${heading(`<div class="result-who">${glyph('polyhedron')}<b>${esc(draft.name)}</b></div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="roll-ticket">
+          <h2 id="diceTitle" aria-live="polite"><strong></strong><span></span></h2>
+          <div class="crit-note">希望结果 · 必定成功</div>
+          <div class="roll-math"></div>
+        </div>`,'result-heading')}
+      <div class="dice-controls">
+        <div class="dice-body">
+          <div class="roll-top"><b>调整结果</b>${gm?'':btn('swap','交换二元骰',glyph('exchange')+'交换骰面')}</div>
+          ${gm?'':`<div class="roll-buttons overrides">${overrides.map(([v,name,icon])=>btn('force',name,glyph(icon)+name,'',`data-force="${v}"`)).join('')}</div>`}
+          ${counter('delta','点数增减',r.delta)}
+          <div class="roll-subhead"><b>重掷</b>${rule}</div>
+          <div class="roll-targets">${targets}</div>
+          <div class="roll-config">
+            ${counter('count','次数',draft.count)}
+            <select name="compare" aria-label="取值方式">
+              <option value="total">按总值</option><option value="each">逐骰取值</option>
+            </select>
+          </div>
+          <div class="roll-buttons rerolls">${Object.entries(modes).map(([v,name])=>btn('reroll',name,glyph(modeIcons[v])+name,'',`data-mode="${v}"`)).join('')}</div>
+          <div class="roll-comparison"></div>
+          <div class="roll-impact">
+            <div class="roll-changes" aria-live="polite"></div>
+            <label class="clear-stress" hidden><input type="checkbox" name="clearStress">清除 1 点压力</label>
+          </div>
+          <div class="dice-error" role="alert"></div>
+        </div>
+        ${btn('confirm','确认结果',glyph('checkmark')+'<b>确认结果</b>','roll-submit')}
+      </div>
+    </div>`;
+    printSky($('.dice-heading'));
+    const count=$('#roll-count');
+    count.min=1;
+    count.max=6;
+    for (const field of dialog.querySelectorAll('[name=target]')) field.checked=draft.targets.includes(field.value);
+    $('.dice-controls').oninput=e=>{
+      const field=e.target;
+      if (field.name==='clearStress') r.clearStress=field.checked;
+      if (field.name==='target') draft.targets=checked('target').map(box=>box.value);
+      if (field.name==='compare') draft.each=field.value==='each';
+      if (field.name==='count' && field.validity.valid) draft.count=field.valueAsNumber;
+      if (field.name==='delta' && field.validity.valid) r.delta=field.valueAsNumber;
+      updateResult();
+    };
+    drawStill();
+    updateResult();
+    dialog.scrollTop=0;
+    const body=$('.dice-body');
+    if (draft.rolls || !$('.clear-stress').hidden) body.scrollTop=body.scrollHeight;
+    dialog.focus({preventScroll:true});
+  }
+  function updateResult() {
+    const {roll:r,gm,targets,rolls}=draft;
+    const {kind,total}=RollRules.result(r);
+    const issue=problem();
+    const dice=RollRules.pool(r);
+    dialog.dataset.outcome=kind;
+    dialog.classList.toggle('long-total',String(total).length>3);
+    $('#diceTitle strong').textContent=total;
+    $('#diceTitle span').textContent=gm?'点':titles[kind];
+    const terms=dice.map(d=>[d.key,d.key==='gm'?'D20':d.name,d.key==='edge'?signed(d.value*d.sign):d.value]);
+    if (r.bonus) terms.push(['','加值',signed(r.bonus)]);
+    if (r.delta) terms.push(['','调整',signed(r.delta)]);
+    $('.roll-math').innerHTML=terms.map(([key,name,v])=>`<span class="${key}">${name}<strong>${v}</strong></span>`).join('');
+    for (const b of dialog.querySelectorAll('[data-force]')) b.setAttribute('aria-pressed',b.dataset.force===r.force);
+    if (rolls) {
+      const box=$('.roll-comparison');
+      const current=dice.map(d=>d.value);
+      const key=JSON.stringify([rolls,current,r.delta]);
+      if (box.dataset.values!==key) {
+        box.dataset.values=key;
+        const picked=rolls.findIndex(row=>RoomState.equal(row,current));
+        box.innerHTML=rolls.map((row,i)=>{
+          const label=draft.combined && i===rolls.length-1?'组合':i?'第 '+i+' 组':'原骰';
+          const points=RollRules.diceTotal(dice,row)+r.bonus+r.delta;
+          const values=row.map((v,j)=>`<span class="${dice[j].key}">${dice[j].sign<0?'−':''}${v}</span>`).join(' ');
+          return btn('pick-roll',label+'合计 '+points+' 点',`<small>${label}<strong>${points}</strong></small><b>${values}</b>`,'',
+            `data-pick="${i}" aria-pressed="${i===picked}"`);
+        }).join('');
+      }
+    }
+    const changes=gm || issue?[]:settlement(table(),player(),r).changes;
+    const impact=$('.roll-changes');
+    impact.textContent=changes.join(' · ');
+    if (changes.length) impact.insertAdjacentHTML('afterbegin',glyph(kind==='fear'?'dread':'hope'));
+    $('.clear-stress').hidden=kind!=='critical' || !!issue || !player()?.values[2][0];
+    $('[name=clearStress]').checked=r.clearStress!==false;
+    const invalid=!$('#roll-delta').validity.valid;
+    const offline=room.guest && room.mine && !room.canPlay();
+    $('.dice-error').textContent=invalid?'请输入 −999 至 999 的整数':offline?'等待重新连接，结果已保留':
+      issue?issue+'，确认后不结算资源':error;
+    for (const b of dialog.querySelectorAll('button,input,select')) b.disabled=busy;
+    const count=$('#roll-count');
+    const badCount=!count.validity.valid;
+    if (!busy && badCount) $('.dice-error').textContent='重掷次数为 1 到 6 次';
+    for (const b of dialog.querySelectorAll('[data-mode]')) b.disabled=busy || !targets.length || badCount || invalid;
+    const canCompare=targets.length>1 || r.edge<0 && targets.includes('edge');
+    $('[name=compare]').value=draft.each && canCompare?'each':'total';
+    $('[name=compare]').disabled=busy || !canCompare;
+    count.previousElementSibling.disabled=busy || draft.count<=1;
+    count.nextElementSibling.disabled=busy || draft.count>=6;
+    const submit=$('[data-do=confirm]');
+    submit.disabled=busy || invalid || !!offline;
+    submit.querySelector('b').textContent=busy?'等待主持端确认':issue && !offline?'确认结果 · 不结算':'确认结果';
+    remember();
+  }
+  function confirmResult() {
+    const {roll:r,gm,id,previous}=draft;
+    if (busy || !RollRules.valid(r,gm) || !$('#roll-delta').validity.valid) return;
+    if (problem()) return close();
+    if (room.guest) {
+      busy=true;
+      error='';
+      updateResult();
+      room.send({type:'roll',roll:r,id,previous,binding:room.bound()?.binding});
+      timer=setTimeout(()=>room.rollError(id,'未收到确认，请重试'),10000);
+    } else {
+      const outcome=settlement(table(),gm?null:player(),r);
+      close();
+      if (!gm || table().room) change(outcome.apply,outcome.message,'scene',outcome.notice);
+      else toast(outcome.message,null,outcome.notice);
+    }
+  }
+  return {refresh,open};
 }
 
 (() => {
@@ -9945,6 +12148,22 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   const pair = (before, after, dec, inc, limits = [false,false]) =>
     btn(before,dec,glyph('minus'),'step',limits[0] ? 'disabled' : '') + btn(after,inc,glyph('plus'),'step',limits[1] ? 'disabled' : '');
   const line = '<span class="filigree"></span>';
+  const conditions = actorConditions({sheet,modal,btn,esc,change});
+  const ruler = battleRuler({
+    desk, scene:$('#scene'), axis:$('#rangeAxis'), label,
+    select(i) {
+      if (room.guest || table.selected === i) return;
+      table.selected = i;
+      db?.save(table);
+    },
+    move(person,cell) {
+      if (room.guest) {
+        if (room.canPlay() && person.seat === room.mine) room.send({type:'move',cell});
+        return;
+      }
+      change(() => { person.battlePos = cell; },'','range');
+    }
+  });
   const menuItems = [
     ['room','link','联机房间'],
     ['undo','undo','撤销上一步'], ['backup','down','备份桌面与卡库'],
@@ -9954,7 +12173,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   let ready = false, openStudio, links, canReadPlayer = false;
   // 各个桌面窗口独立控制显示，主持人和投屏可以使用不同视图。
   const statsKey = 'dlh.hideStats.' + location.pathname;
-  let tilt, room, showRoom;
+  let tilt, room, showRoom, dice;
   // 沿用车卡器的偏好，桌面统一管理，独立于战役和卡库存档。
   const patronKey = 'dlht.sheet.patron';
   const patronPicker = $('.patron-picker');
@@ -10017,6 +12236,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     $('#gear').innerHTML = glyph('gear');
     $('#battle').innerHTML = glyph('swords') + '<b>敌人模式</b><i></i>';
     menu.innerHTML = btn('tilt','倾斜模式',glyph('compass-fill') + '倾斜模式<span></span>') +
+      btn('toggle-dice','掷骰',glyph('polyhedron') + '掷骰<i></i>','','role="switch" aria-checked="false"') +
       menuItems.map(([a,i,n]) => btn(a,n,glyph(i) + n)).join('') +
       '<a href="https://banque.ltd/projects/deadlockheart/#战役机制" rel="noopener noreferrer" target="_blank">异锁之心 · 战役规则 ↗</a>';
     bindPatrons();
@@ -10043,7 +12263,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     db?.save(table,links.commit,effect);
     if (scope === 'replace') scope = 'all';
     draw(scope);
-    if (message) toast(message);
+    if (message) toast(message,null,effect?.roll && effect);
   }
   function undo() {
     if (room.guest || !history.length) return;
@@ -10064,10 +12284,15 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     const all = scope === 'all';
     if (all || scope === 'clocks' || scope === 'heat') drawHeat();
     if (all || scope === 'scene') drawScene();
+    if (scope === 'range') {
+      ruler.draw(table,room);
+      focusPlayer();
+    }
     if (all || scope === 'relations') drawRelations();
     if (all || scope === 'clocks') drawClocks();
     if (all || scope === 'hand' || scope === 'cast') drawHand(scope === 'cast');
     showLinkStatus();
+    dice?.refresh();
     $('[data-do="undo"]').disabled = !history.length;
   }
   function drawHeat() {
@@ -10083,20 +12308,30 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   }
   function drawRelations() {
     $('#relHead .ledger-size').textContent = table.relations.length;
-    $('#relations').innerHTML = table.relations.map((r,i) => {
-      const dots = Array.from({length:r.limit * 2 + 1}, (_,j) => {
-        const n = j - r.limit;
-        const active = n >= Math.min(0,r.value) && n <= Math.max(r.value,0);
-        return `<i class="${active ? 'on ' : ''}${n === r.value ? 'now ' : ''}${!n ? 'origin' : ''}"></i>`;
-      }).join('');
-      const side = r.hostile || r.value < 0 ? 'bad' : r.value > 0 ? 'good' : '';
-      return `<div class="relation item ${side} ${r.hostile ? 'hostile' : ''}" data-index="${i}">
-        ${btn('rel-edit','编辑关系 · ' + r.name,`<span class="crest">${glyph(r.icon)}</span>
-        <span class="who"><b>${esc(r.name)}</b><span class="dots" aria-hidden="true">${dots}</span></span>
-        <strong>${r.hostile ? '敌对' : label(r.value)}</strong>`,'read-rel')}
-        ${r.hostile ? '' : `<div class="steps">${pair('rel-down','rel-up',r.value === -r.limit ? '转为敌对…' : '降低关系','提升关系',[false,r.value === r.limit])}</div>`}
-      </div>`;
-    }).join('') || btn('rel-add','新增关系轴','＋ 添加势力','empty');
+    $('#relations').innerHTML = table.relations.map((r,i) => `<div class="relation item ${r.hostile ? 'hostile' : ''}" data-index="${i}">
+      ${btn('rel-edit','编辑关系 · ' + r.name,`<span class="crest">${glyph(r.icon)}</span>
+      <span class="who"><b>${esc(r.name)}</b><span class="dots" aria-hidden="true"></span></span>
+      <strong></strong>`,'read-rel')}
+      ${r.hostile ? '' : `<div class="steps">${pair('rel-down','rel-up','降低关系','提升关系')}</div>`}
+    </div>`).join('') || btn('rel-add','新增关系轴','＋ 添加势力','empty');
+    for (const row of desk.querySelectorAll('#relations .relation')) updateRelation(row);
+  }
+  function updateRelation(row) {
+    const r=table.relations[row.dataset.index];
+    row.classList.toggle('bad',r.hostile || r.value<0);
+    row.classList.toggle('good',!r.hostile && r.value>0);
+    row.querySelector('strong').textContent=r.hostile?'敌对':label(r.value);
+    row.querySelector('.dots').innerHTML=Array.from({length:r.limit*2+1},(_,j)=>{
+      const n=j-r.limit;
+      const active=n>=Math.min(0,r.value) && n<=Math.max(r.value,0);
+      return `<i class="${active?'on ':''}${n===r.value?'now ':''}${!n?'origin':''}"></i>`;
+    }).join('');
+    if (r.hostile) return;
+    const [down,up]=row.querySelectorAll('.step');
+    down.title=r.value===-r.limit?'转为敌对…':'降低关系';
+    down.setAttribute('aria-label',down.title);
+    if (r.value===r.limit && up.matches(':focus-visible')) down.focus({preventScroll:true});
+    up.disabled=r.value===r.limit;
   }
   const ringMarks = (clock,amount) => clock.timed ? Math.ceil(amount / clock.total * 12) : amount;
   function ring(clock,amount) {
@@ -10221,32 +12456,37 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
           <div class="adjust-tools">
             ${btn('less','减少'+name,glyph('minus'),'step',!current ? 'disabled' : '')}
             ${btn('actor','编辑'+name,`<span>${name}</span><strong>${current}/${max}</strong>`,'stat-title')}
-            ${btn('more','增加'+name,glyph('plus'),'step',current >= max ? 'disabled' : '')}
+            ${btn('more',i===0 && p.combatState==='昏迷' ? '盟友治疗，生命 +1 并苏醒' : '增加'+name,glyph('plus'),'step',current >= max ? 'disabled' : '')}
           </div>
         </div>`;
       }).join('');
       const offset = (2*j - count + 1) / Math.max(count-1,1);
       const angle = offset < 0 ? 'out-left' : 'out-right';
       const frame = art.frames[j % art.frames.length];
-      const split = battle && j === players.length;
       const switchPlayer = isPlayer && !selected;
       const mine=room.guest && room.mine && p.seat===room.mine;
-      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${split ? 'split' : ''} ${mine?'mine':''}" data-actor="${key}" data-pos="${n}"
-          style="--distance:${Math.abs(offset)}">
-        ${split ? battleSeal() : ''}
+      const portrait = battle ? '<button type="button" class="portrait-hit"></button>' :
+        btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
+          '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit');
+      return `<article class="actor ${key} ${angle} ${selected ? 'chosen' : ''} ${mine?'mine':''}" data-actor="${key}" data-pos="${n}"
+          ${p.combatState ? 'data-combat="'+esc(p.combatState)+'"' : ''} style="--distance:${Math.abs(offset)}">
         <div class="paper"><div class="photo"><img draggable="false" alt="${esc(p.name)}"></div>${frame}</div>
-        ${btn(switchPlayer ? 'select-player' : 'actor',switchPlayer ? '选中玩家 · ' + p.name : '编辑' + who + ' · 上传立绘',
-          '<span class="upload">' + (switchPlayer ? glyph('star') + ' 选中' : glyph('image') + ' 立绘') + '</span>','portrait-hit')}
-        <span class="ribbon">${glyph(isPlayer ? 'star' : 'skull')}<span>${mine?'我':who}</span></span>
+        ${portrait}
+        ${conditions.badge(p,room.guest)}
+        ${battle ? '' : '<span class="ribbon">' + glyph('star') + '<span>' + (mine?'我':who) + '</span></span>'}
         ${btn('actor','编辑' + who + ' · ' + p.name,`<b>${esc(p.name)}</b>${glyph('edit')}`,'actor-name')}
         ${isPlayer && p.link ? btn('relink','车卡同步','', 'link-status') : ''}
-        <div class="stats">${stats}</div>
+        <div class="actor-base">
+          ${conditions.bar(p,room.guest)}
+          <div class="stats">${stats}</div>
+        </div>
       </article>`;
     }).join('');
     for (const [j,node] of [...scene.children].entries()) {
       photoStyle(node.querySelector('img'),shown[j]);
     }
     scene.scrollLeft = previousScroll;
+    ruler.draw(table,room);
     updateArrows();
   }
   function showLinkStatus() {
@@ -10278,12 +12518,6 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
       sc.scrollLeft = x - (sc.clientWidth - actor.offsetWidth) / 2;
     }
   }
-  function focusBattle() {
-    const sc = $('#scene'), split = sc.querySelector('.split');
-    if (split && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = split.offsetLeft - sc.clientWidth / 2;
-    else focusPlayer();
-  }
-
   const handArt = new WeakMap();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const casts = new Set();
@@ -10318,7 +12552,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
                 <div class="card-action" inert>
                   <img alt="" draggable="false">
                   <button type="button" data-do="view" class="turn-back" aria-label="翻回正面"></button>
-                  <button type="button" data-do="use"><img class="boon-icon" alt="" draggable="false" src="${library.themeSymbol(card.theme)}"><b>使用恩惠</b></button>
+                  <button type="button" data-do="use" ${room.guest && !room.canAct() ? 'disabled' : ''}><img class="boon-icon" alt="" draggable="false" src="${library.themeSymbol(card.theme)}"><b>使用恩惠</b></button>
                   ${btn('manage','调整次数或归还','×' + count + ' ' + glyph('edit'))}
                 </div>
               </div>
@@ -10398,7 +12632,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     library.poseCard(node,0,0);
     face.inert = back;
     action.inert = !back;
-    (back ? action.querySelector('[data-do="use"]') : face).focus({preventScroll:true});
+    (back ? action.querySelector('[data-do="use"]:enabled') || action.querySelector('.turn-back') : face).focus({preventScroll:true});
   }
   function useBoon(i, by, keyboard = false, confirmed, at) {
     const {card,count} = table.hand[i];
@@ -10468,6 +12702,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         ${btn('close','取消','取消','cancel')}
         <button type="submit" class="primary">${submit}</button>
       </div></form>`;
+    if (['room','relations','relation','clocks','clock'].includes(kind)) printSky(modal.querySelector('.dialog-top'));
     const form = modal.querySelector('form');
     updateSteppers(form);
     form.onsubmit = e => {
@@ -10730,7 +12965,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
           if (v.hostile && v.plot) table.clocks.push({name:'幕后黑手 · ' + rec.name,total:6,marks:0,raise:true,timed:false,end:0});
         });
         if (!old) $('#relations').scrollTop = $('#relations').scrollHeight;
-      },old && ['移除',() => change(() => table.relations.splice(index,1),'关系轴已移除','relations')]);
+      },old && ['移除',() => change(() => table.relations.splice(index,1),'关系轴已移除','relations')],'relation');
     const fields = form.elements;
     function update() {
       const limit = +fields.limit.value;
@@ -10839,7 +13074,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
 
   function roster(start) {
     openRoster({
-      table, modal, sheet, change, focusBattle, characterButton, openStudio, links,
+      table, modal, sheet, change, focusBattle:focusPlayer, characterButton, openStudio, links,
       canReadPlayer, readCurrentPlayer, resources, photoStyle, convert, btn, esc, numInput, check,
       start, saveCards(cards) {
         table.hostCards = cards;
@@ -11119,6 +13354,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   }
   function displayGuest(next,prev,effect) {
     const first=!prev || !prev.players.some(p=>p.seat);
+    conditions.refresh(next,prev);
     desk.classList.remove('no-view');
     const index=effect?.index;
     if (!first && Number.isInteger(index) && prev.hand[index]) useBoon(index,effect.by,false,next,effect.at);
@@ -11126,18 +13362,23 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
       table=next;
       if (first || !RoomState.equal(prev.hand,next.hand)) drawHand();
     }
+    if (effect?.roll) toast(effect.roll,null,effect);
     if (first || !RoomState.equal(prev.relations,next.relations)) drawRelations();
-    if (first || !RoomState.equal(prev.players,next.players) || !RoomState.equal(prev.enemies,next.enemies) ||
-        !RoomState.equal(prev.environments,next.environments) || prev.battle!==next.battle) {
+    const sides = ['players','enemies'];
+    const moved = !first && next.battle && sides.some(key=>next[key].some((p,i)=>p.battlePos!==prev[key][i]?.battlePos));
+    const changed = key => !RoomState.equal(next[key],moved ?
+      prev[key].map((p,i)=>({...p,battlePos:next[key][i]?.battlePos})) : prev[key]);
+    if (first || prev.selected!==next.selected || prev.battle!==next.battle || sides.some(changed) ||
+        !RoomState.equal(prev.environments,next.environments)) {
       const selected=$('.mine .stat.adjusting')?.dataset.index;
       drawScene();
-      if (selected) {
+      if (selected && room.canAct()) {
         const stat=$('.mine .stat[data-index="'+selected+'"]');
         stat?.classList.add('adjusting');
         stat?.querySelector('.amount').setAttribute('aria-expanded','true');
       }
-      if (first || prev.battle!==next.battle) requestAnimationFrame(!first && next.battle?focusBattle:focusPlayer);
-    }
+    } else if (moved) ruler.draw(table,room);
+    if (first || prev.battle!==next.battle || moved) requestAnimationFrame(focusPlayer);
     drawHeat();
     drawClocks();
   }
@@ -11150,6 +13391,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     });
     showRoom=roomPanel({room,table:()=>table,desk,modal,sheet,esc,btn,nameInput,characterButton,studio,openStudio,backup,
       canSave:()=>db && !storageError});
+    dice=deskDice({desk,room,links,change,table:()=>table,esc,btn,toast,tilt});
     if (room.guest) {
       table=Campaign.fresh();
       desk.classList.add('guest','no-view','spectator');
@@ -11165,6 +13407,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     $('#workshop').disabled = false;
     characterButton.disabled = false;
     draw();
+    if (table.battle) focusPlayer();
     if (room.guest) room.initGuest();
     else if (!table.room) room.update();
     if (location.hash === '#host' && !desk.hidden) roster();
@@ -11181,14 +13424,16 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     const actor = b.closest('[data-actor]');
     const key = actor?.dataset.actor, n = +actor?.dataset.pos;
     const rel = table.relations[i], clock = table.clocks[i], h = table.hand[i];
-    if (action !== 'menu' && action !== 'tilt') setMenu(false);
+    if (!['menu','tilt','toggle-dice'].includes(action)) setMenu(false);
+    if (action==='roll') return dice.open();
     if (room.guest) {
+      if (action==='conditions') return conditions.view(actorAt(key,n),key==='player'?'players':'enemies',n);
       if (action==='use') {
-        if (b.closest('.hand-slot.flipped')) room.send({type:'use',index:i});
+        if (room.canAct() && b.closest('.hand-slot.flipped')) room.send({type:'use',index:i});
         return;
       }
       if (['adjust','more','less'].includes(action)) {
-        if (!room.canPlay() || key!=='player' || room.own()!==table.players[n]) return;
+        if (!room.canAct() || key!=='player' || room.own()!==table.players[n]) return;
         if (action!=='adjust') return room.send({type:'stat',index:i,delta:action==='more'?1:-1});
       } else if (action==='environment') {
         const f=sheet('当前环境',table.environments.map(c=>'<b>'+esc(c.name)+'</b><p>'+esc(c.description)+'</p>').join(''),'完成',()=>{});
@@ -11197,6 +13442,19 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
       } else if (!['room','menu','tilt','toggle-stats','characters','back','forward','prev','next','view'].includes(action)) return;
     }
     switch (action) {
+      case 'toggle-dice': change(()=>{ table.diceEnabled=!table.diceEnabled; },'','dice'); break;
+      case 'fear-set': {
+        const value=Number(b.dataset.value);
+        if (table.diceEnabled && Number.isInteger(value) && value>=1 && value<=12)
+          change(()=>{ table.fear=table.fear===value?value-1:value; },'','dice');
+        break;
+      }
+      case 'fear-up':
+      case 'fear-down': {
+        const next=clamp(table.fear+(action==='fear-up'?1:-1),0,12);
+        if (next!==table.fear) change(()=>{ table.fear=next; },'','dice');
+        break;
+      }
       case 'room': showRoom(); break;
       case 'menu':
         setMenu(menu.hidden);
@@ -11204,13 +13462,18 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         break;
       case 'battle':
         change(() => { table.battle = !table.battle; },'','scene');
-        focusBattle();
+        focusPlayer();
         break;
       case 'toggle-stats': toggleStats(); break;
       case 'tilt':
         tilt.toggle().then(enabled => { if (enabled) setMenu(false); });
         break;
       case 'actor': actorSheet(key,n); break;
+      case 'conditions': {
+        const team = key==='player' ? visiblePlayers() : table.enemies.slice(0,table.enemyCount);
+        conditions.edit(team[n],e.target.closest('[data-mark]')?.dataset.mark,actor,team);
+        break;
+      }
       case 'relink': links.retry(table.players[n]); break;
       case 'adjust': {
         const stat = b.closest('.stat');
@@ -11234,7 +13497,11 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         $('#scene').scrollBy({left:$('#scene').clientWidth * (action === 'back' ? -.7 : .7),behavior:'smooth'});
         break;
       case 'more': case 'less': {
-        const value = actorAt(key,n).values[i];
+        const person = actorAt(key,n), value = person.values[i];
+        if (i===0 && action==='more' && person.combatState==='昏迷' && value[0]<value[1]) {
+          change(()=>{ value[0]++; delete person.combatState; },person.name+' 已苏醒','scene');
+          break;
+        }
         change(() => { value[0] = clamp(value[0] + (action === 'more' ? 1 : -1),0,value[1]); },'','stat');
         const stat = b.closest('.stat');
         const [name] = resources(key)[i].slice(1);
@@ -11256,7 +13523,10 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
       case 'rel-edit': editRel(i); break;
       case 'rel-down': case 'rel-up':
         if (rel.value === -rel.limit && action === 'rel-down') editRel(i,true);
-        else change(() => { rel.value += action === 'rel-up' ? 1 : -1; },'','relations');
+        else change(() => {
+          rel.value += action === 'rel-up' ? 1 : -1;
+          updateRelation(b.closest('.relation'));
+        },'','relation-step');
         break;
       case 'clock-add': editClock(); break;
       case 'clear-clock':
@@ -11301,7 +13571,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     if (!e.target.closest('.hand-slot.up')) lower($('.hand-slot.up'));
   });
   document.addEventListener('keydown',e => {
-    if (!ready || desk.hidden || modal.open) return;
+    if (!ready || desk.hidden || modal.open || $('#diceDialog').open) return;
     if (e.key.toLowerCase() === 'h' && !e.repeat && !e.isComposing &&
         !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey &&
         !e.target.closest('input,textarea,select,[contenteditable]')) {

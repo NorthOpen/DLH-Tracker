@@ -2,19 +2,6 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   const button=desk.querySelector('#roomBadge');
   const menu=desk.querySelector('#options [data-do=room]');
   const mark=glyph('broadcast');
-  const skyline=`<svg class="room-sky" aria-hidden="true" viewBox="0 0 300 100" fill="currentColor">
-    <g fill="none" stroke="currentColor" stroke-width=".7" opacity=".3">
-      <circle cx="190" cy="29" r="14"/><circle cx="190" cy="29" r="21"/><circle cx="190" cy="29" r="23"/>
-      <circle cx="190" cy="29" r="39"/><circle cx="190" cy="29" r="61"/><circle cx="190" cy="29" r="65"/>
-      <path d="M30 84 190 29 90 100M140 100 190 29 165 100M209 100 190 29 263 100M290 83 190 29 300 58M88 0 190 29 286 0M24 29H300"/>
-    </g>
-    <path opacity=".15" d="M0 100v-9h35V80h20v9h12V68h4v-7h11v7h4v13h8V52h8v-5h5v5h8v25h25V52h5V41h3v-9h1v9h4v11h4v10h14v14h34V57h12V42h14v14h13V34h6v-9h3v9h6v43h10V62h13v18h18v20Z"/>
-    <path opacity=".45" d="M58 100v-9h33V78h19V64h7V51h2v13h6v16h7v-8h10v16h12V68h17v12h42V69h20v-8h4V46h4v15h6v23h18V72h11v17h24v11Z"/>
-    <path d="m190 17 2 10 9 2-9 2-2 10-2-10-9-2 9-2zM190 38l3 21h3v10h4v13h5v18h-30V82h5V69h4V59h3zM126 21l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM232 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
-    <path fill="var(--sheet)" d="M0 100v-2h53v-4h27v-6h16V74h8v12h17v6h14V80h9v-6h6v6h10V63h3V51h2v12h4v19h4v8h21v-7h4v11h14V75h8V55h3V42h2v13h4v20h2v17h12V72h9v12h10V63h5V49h2v14h7v25h24v12Z"/>
-    <path fill="none" stroke="var(--sheet)" stroke-width="2" d="M190 72v28m-5-28v28m10-28v21"/>
-    <path opacity=".75" d="M149 84h2v10h-2zm14-17h2v11h-2zm58-7h1v14h-1zm4 0h1v14h-1zm22 17h2v10h-2z"/>
-  </svg>`;
   const labels={starting:'正在连接',waiting:'等待主持人',offline:'服务未连接',identify:'申请加入',
     pending:'等待入座',removed:'已离席',storage:'本机存储不可用',busy:'另一窗口正在主持',invalid:'邀请链接无效',full:'房间已满'};
   const active=()=>modal.open && modal.dataset.kind==='room';
@@ -24,7 +11,7 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
   const service=()=>location.protocol==='file:'?'请双击项目目录的「联机服务.cmd」，启动后自动连接。':
     '请检查联机服务与网络，恢复后将自动重连。';
   function heading(role,title,detail='') {
-    return skyline+`<span class="room-kicker">${mark}${role}${detail?`<i></i>${esc(detail)}`:''}</span><span class="room-title">${esc(title)}</span>`;
+    return `<span class="room-kicker">${mark}${role}${detail?`<i></i>${esc(detail)}`:''}</span><span class="room-title">${esc(title)}</span>`;
   }
   function lobby() {
     const form=sheet(heading('异锁之心','联机房间'),
@@ -325,11 +312,11 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
         b.setAttribute('aria-disabled','true');
       }
       for (const b of desk.querySelectorAll('.stat .amount')) {
-        const enabled=room.canPlay() && !!b.closest('.mine');
+        const enabled=room.canAct() && !!b.closest('.mine');
         b.tabIndex=enabled?0:-1;
         b.setAttribute('aria-disabled',String(!enabled));
       }
-      for (const b of desk.querySelectorAll('[data-do=use]')) b.disabled=!room.canPlay();
+      for (const b of desk.querySelectorAll('[data-do=use]')) b.disabled=!room.canAct();
     }
     const visible=room.status==='busy'?'接管主持':waiting?waiting+' 待入座':label.length>5?short:label;
     button.hidden=false;
@@ -345,6 +332,8 @@ function roomPanel({room,table,modal,sheet,esc,btn,nameInput,desk,studio,openStu
     }
     const was=last;
     last=room.status;
+    room.refreshDice?.();
+    if (document.querySelector('#diceDialog').open) return;
     if (guest && live && was!=='online' && active()) modal.close();
     else if (active() && (!guest || guestView!==guestViewKey()) || guest && !room.mine && room.status!==was && !modal.open) show();
   };
